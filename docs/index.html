@@ -125,6 +125,7 @@ tr.sel.win td:first-child{box-shadow:inset 3px 0 0 var(--up)}
   <a href="#qm" data-p="qm"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>분기 · 월별 학습 (v3)</a>
   <a href="#wk" data-p="wk"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>주간 학습</a>
   <a href="#xv" data-p="xv"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg>코스닥 · 생존편향 검증</a>
+  <a href="#cb" data-p="cb"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg>통합 포트폴리오 (v4)</a>
   <h4>1년 · 코스피50</h4>
   <a href="#overview" data-p="overview"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg>1년 성과</a>
   <a href="#review" data-p="review"><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16"/><rect x="4" y="8" width="6" height="7" rx="1"/><rect x="14" y="6" width="6" height="9" rx="1"/></svg>매매 복기</a>
@@ -248,6 +249,26 @@ tr.sel.win td:first-child{box-shadow:inset 3px 0 0 var(--up)}
     <div class="panel"><div class="panel-h"><div><h2>③ 코스닥에서 책 기법 500회</h2><div class="sub">같은 500개 실험을 코스닥에 · 계열별 연수익 중앙값</div></div></div><table id="xvFam"></table></div>
   </div>
   <div class="panel"><div class="panel-h"><div><h2>④ v3 강건성 — 유니버스별</h2><div class="sub">주변 파라미터 54개 · 플라시보 30회 · 비용</div></div></div><table id="xvRob"></table></div>
+</section>
+
+<section class="page" id="p-cb">
+  <h1>코스피+코스닥 통합 → MY v4</h1>
+  <p class="sub" style="margin-top:-8px">v3 신호를 두 시장에서 동시에 · 시장별 시총 상위 200 · 각 종목은 자기 시장 지수 필터 · 슬리피지 코스피 0.05% / 코스닥 0.10% · 종목당 매수 ≤ 당일 거래대금 1% · 상장폐지 포함</p>
+  <div class="strip" id="cbStrip"></div>
+  <div class="panel hero" style="margin-top:16px"><div class="panel-h"><div><h2>평가금 추이 (로그 스케일)</h2><div class="sub">시드 1억 · 통합 계좌 vs 분할 계좌 vs 한 시장만</div></div><div class="legend box" id="cbLegend"></div></div><div id="cbEq"></div></div>
+  <div class="panel"><div class="panel-h"><div><h2>연도별 수익률</h2><div class="sub">MY v4(통합 K5) · 분할 75/25 · 코스피만 v3 · 코스닥만 v3</div></div></div><div id="cbYear"></div></div>
+  <div class="panel"><div class="panel-h"><div><h2>① 후보 비교 — 비용·용량 스트레스</h2><div class="sub">슬리피지 기본(0.05·0.10%) / 중간(0.10·0.20%) / 스트레스(0.15·0.30%) · 거래대금 한도 1% → 0.5% → 0.2%</div></div></div><div class="scroll"><table id="cbCand"></table></div></div>
+  <div class="row2 eq">
+    <div class="panel"><div class="panel-h"><div><h2>② 한 계좌 통합 (36회)</h2><div class="sub">시장 필터 × 순위 방식 × 동시 보유 수 · 월 샤프 순</div></div></div><div class="scroll" style="max-height:520px"><table id="cbA"></table></div></div>
+    <div class="panel"><div class="panel-h"><div><h2>③ 시장별 분할 계좌 (32회)</h2><div class="sub">코스피 비중 × 리밸런싱 × 시장별 동시 보유 수 · 월 샤프 순</div></div></div><div class="scroll" style="max-height:520px"><table id="cbB"></table></div></div>
+  </div>
+  <div class="panel"><div class="panel-h"><h2>MY 매매법 v4 · 두 시장 통합 겹친 돌파 종가베팅</h2><span class="pill ok">스트레스·플라시보 통과</span></div>
+    <div class="cards">
+      <div class="card"><h3>① 대상 · 시장</h3><ul><li>코스피 시총 상위 200 + 코스닥 시총 상위 200</li><li>코스피 종목은 코스피 지수, 코스닥 종목은 코스닥 지수가 20일선·60일선 모두 위일 때만</li></ul></div>
+      <div class="card"><h3>② 신호 (v3 그대로)</h3><ul><li>종가 &gt; 20일 최고가, 몸통 ≥2%, 상단 30% 마감, 거래량 ≥2배</li><li>강한 조건 2개 이상: 거래량 5배 / 몸통 12% / 이격 20% / 5일 +25%</li></ul></div>
+      <div class="card"><h3>③ 자금</h3><ul><li>한 계좌, 동시 <b>5종목</b>, 평가금 1/5씩</li><li>신호가 많으면 코스피 먼저, 그다음 거래량 배수×돌파폭 순</li><li>종목당 매수 ≤ 당일 거래대금 1%</li></ul></div>
+      <div class="card"><h3>④ 매매 · 대안</h3><ul><li>15:30 종가 매수 → 다음 날 09:00 시가 전량 매도</li><li>공격형: 동시 3종목 (연 65%, 뒤 5년 44%)</li><li>안정형: 분할 계좌 코스피 75%/코스닥 25%, 매월 리밸런싱 (손실 연도 0)</li></ul></div>
+    </div></div>
 </section>
 
 <section class="page" id="p-overview">
@@ -737,10 +758,43 @@ function renderXV(){const X=D10.xv,L=X.lab,g=(u,r)=>X.rows.find(z=>z.u===u&&z.ru
   $('#xvRob').innerHTML='<thead><tr><th class="l">유니버스</th><th>주변 54개 연평균 범위</th><th>중앙</th><th>앞·뒤 5년 모두 지수 초과</th><th>플라시보 평균 / 최고</th><th>v3 슬리피지 0.15%</th><th>0.30%</th><th>v2 0.30%</th></tr></thead><tbody>'+us.map(u=>{const b=X.nb[u],i=X.info[u];return `<tr><td class="l">${L[u]}</td><td>${pct(b.min)} ~ ${pct(b.max)}</td><td class="up">${pct(b.med)}</td><td>${b.beat}/${b.n}</td><td>${pct(i.placebo.mean)} / ${pct(i.placebo.max)}</td><td>${pct(i.slip['0.15%']['MY v3'])}</td><td>${pct(i.slip['0.30%']['MY v3'])}</td><td class="${sg(i.slip['0.30%']['MY v2'])}">${pct(i.slip['0.30%']['MY v2'])}</td></tr>`}).join('')+'</tbody>';
 }
 
+/* ---------- 통합 포트폴리오 ---------- */
+function renderCB(){const B=D10.combo,cd=n=>B.cand.find(c=>c.cand===n),v4=cd('통합 K5 코스피우선');
+  $('#cbStrip').innerHTML=stripHTML([['MY v4 연평균 (통합 5종목)',pct(v4.base_cagr),'up'],['최대 낙폭',pct(v4.base_mdd),'down'],['비용 스트레스(0.15·0.30%)',pct(v4.stress_cagr),'up']]);
+  const ser=[['통합 K5 코스피우선','MY v4 (통합 5종목)',C.up,2.8],['통합 K3 코스피우선','공격형 (통합 3종목)','#c9a227',1.6],['분할 75/25 매월','안정형 (분할 75/25)','#4fc3c7',1.6],['KS','v3 코스피만','#6aa8f0',1.3],['KQ','v3 코스닥만','#8f7cf0',1.3],['KOSPI','코스피 지수',C.s2,1.2],['KOSDAQ','코스닥 지수','#d46ab0',1.2]];
+  $('#cbLegend').innerHTML=ser.map(s=>`<span><i style="background:${s[2]}"></i>${s[1]}</span>`).join('');
+  const box=$('#cbEq');box.innerHTML='';const W=box.clientWidth||1000,H=440,m={l:66,r:76,t:16,b:28},P=B.curve,n=P.length;let lo=1e18,hi=0;P.forEach(p=>ser.forEach(s=>{if(p[s[0]]>0){lo=Math.min(lo,p[s[0]]);hi=Math.max(hi,p[s[0]])}}));
+  const L0=Math.log10(lo*.9),L1=Math.log10(hi*1.1),x=i=>m.l+i/(n-1)*(W-m.l-m.r),y=v=>m.t+(1-(Math.log10(v)-L0)/(L1-L0))*(H-m.t-m.b);const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},box);glowDefs(svg);
+  [5e7,1e8,3e8,1e9,3e9,1e10,3e10].filter(v=>v>=lo*.9&&v<=hi*1.1).forEach(v=>{el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:C.grid},svg);txt(svg,m.l-8,y(v)+4,v>=1e8?(v/1e8)+'억':(v/1e4).toLocaleString()+'만',{'text-anchor':'end'})});
+  let ly='';P.forEach((p,i)=>{const yy=p.d.slice(0,4);if(yy!==ly){if(ly)txt(svg,x(i),H-8,yy,{'text-anchor':'middle'});ly=yy}});
+  const mi=P.findIndex(p=>p.d>='2022-01-01');el('line',{x1:x(mi),x2:x(mi),y1:m.t,y2:H-m.b,stroke:C.sub,'stroke-dasharray':'4 4'},svg);
+  const ends=[];ser.slice().reverse().forEach(([k,,c,w])=>{const main=k.startsWith('통합 K5');el('path',{d:P.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(p[k]).toFixed(1)).join(''),fill:'none',stroke:c,'stroke-width':w,opacity:main?1:.7,filter:main?'url(#glow)':''},svg);ends.push([k,y(P[n-1][k])])});
+  ends.sort((a,b)=>a[1]-b[1]);for(let i=1;i<ends.length;i++)if(ends[i][1]-ends[i-1][1]<13)ends[i][1]=ends[i-1][1]+13;
+  ends.forEach(([k,yy])=>txt(svg,W-m.r+8,yy+4,(P[n-1][k]/1e8).toFixed(1)+'억',{style:k.startsWith('통합 K5')?`fill:${C.up};font-weight:700`:`fill:${C.sub}`}));
+  const cr=el('line',{y1:m.t,y2:H-m.b,stroke:C.sub,opacity:0},svg),hit=el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'transparent'},svg);
+  hit.onmousemove=ev=>{const r=svg.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round(((ev.clientX-r.left)*W/r.width-m.l)/(W-m.l-m.r)*(n-1))));cr.setAttribute('x1',x(i));cr.setAttribute('x2',x(i));cr.setAttribute('opacity',.5);
+    showTip(ev,`<b>${dot(P[i].d)} 주</b>`+ser.map(s=>`<div class="r"><span><span style="color:${s[2]}">●</span> ${s[1]}</span><span>${(P[i][s[0]]/1e8).toFixed(2)}억</span></div>`).join(''))};hit.onmouseleave=()=>{hideTip();cr.setAttribute('opacity',0)};
+  // 연도별
+  const yb=$('#cbYear');yb.innerHTML='';const keys=[['통합 K5 코스피우선',C.up,'MY v4'],['분할 75/25 매월','#4fc3c7','분할 75/25'],['KS','#6aa8f0','코스피만'],['KQ','#8f7cf0','코스닥만']];const yrs=Object.keys(B.yearly.KS);
+  const W2=yb.clientWidth||1000,H2=280,m2={l:50,r:8,t:14,b:26},vals=yrs.flatMap(yv=>keys.map(k=>Math.min(250,B.yearly[k[0]][yv]))),lo2=Math.min(0,...vals),hi2=Math.max(...vals),gw=(W2-m2.l-m2.r)/yrs.length,y2=v=>m2.t+(1-(Math.min(250,v)-lo2)/(hi2-lo2))*(H2-m2.t-m2.b);
+  const s2=el('svg',{viewBox:`0 0 ${W2} ${H2}`},yb);ticks(lo2,hi2,5).forEach(v=>{el('line',{x1:m2.l,x2:W2-m2.r,y1:y2(v),y2:y2(v),stroke:v===0?C.sub:C.grid},s2);txt(s2,m2.l-6,y2(v)+4,v+'%',{'text-anchor':'end'})});
+  yrs.forEach((yv,i)=>{const gx=m2.l+i*gw,bw=gw*.19;keys.forEach(([k,c],j)=>{const v=B.yearly[k][yv];el('rect',{x:gx+gw*.1+j*(bw+2),y:Math.min(y2(v),y2(0)),width:bw,height:Math.max(1,Math.abs(y2(v)-y2(0))),rx:2,fill:c,opacity:j?.7:1},s2)});
+    txt(s2,gx+gw/2,H2-8,yv,{'text-anchor':'middle'});const h=el('rect',{x:gx,y:m2.t,width:gw,height:H2-m2.t-m2.b,fill:'transparent'},s2);h.onmousemove=ev=>showTip(ev,`<b>${yv}</b>`+keys.map(([k,c,l])=>`<div class="r"><span><span style="color:${c}">●</span> ${l}</span><span class="${sg(B.yearly[k][yv])}">${pct(B.yearly[k][yv])}</span></div>`).join(''));h.onmouseleave=hideTip});
+  // 후보
+  const sp=B.split;
+  $('#cbCand').innerHTML='<thead><tr><th class="l">후보</th><th>연평균(기본)</th><th>앞 / 뒤 5년</th><th>낙폭</th><th>비용 중간</th><th>비용 스트레스</th><th>스트레스 낙폭</th><th>한도 0.5%</th><th>한도 0.2%</th></tr></thead><tbody>'+
+    B.cand.map(c=>`<tr class="${c.cand==='통합 K5 코스피우선'?'sel win':''}"><td class="l">${c.cand.replace('통합','한 계좌').replace('코스피우선',' · 코스피 우선').replace('점수순',' · 점수 순')}</td><td class="${sg(c.base_cagr)}"><b>${pct(c.base_cagr)}</b></td><td>${pct(c.IS)} / ${pct(c.OOS)}</td><td class="down">${pct(c.base_mdd)}</td><td>${pct(c.mid_cagr)}</td><td>${pct(c.stress_cagr)}</td><td class="down">${pct(c.stress_mdd)}</td><td>${pct(c['cap0.005'])}</td><td>${pct(c['cap0.002'])}</td></tr>`).join('')+
+    `<tr><td class="l">분할 계좌 코스피 75 / 코스닥 25 · 매월</td><td class="up"><b>${pct(sp.base.cagr)}</b></td><td>${pct(sp.base.IS)} / ${pct(sp.base.OOS)}</td><td class="down">${pct(sp.base.mdd)}</td><td>-</td><td>${pct(sp.stress.cagr)}</td><td class="down">${pct(sp.stress.mdd)}</td><td>-</td><td>-</td></tr></tbody>`;
+  $('#cbCand').insertAdjacentHTML('afterend',`<p class="note">플라시보(통합 3종목, 같은 종목·신호 수로 날짜만 무작위 30회): 평균 ${pct(B.placebo.mean)} · 최고 ${pct(B.placebo.max)}. 3종목은 앞 5년 89% → 뒤 5년 44%로 하락폭이 커서 기본안은 5종목</p>`);
+  $('#cbA').innerHTML='<thead><tr><th class="l">필터 · 순위</th><th>K</th><th>연평균</th><th>앞 / 뒤</th><th>낙폭</th><th>손실 연도</th><th>코스닥 비중</th><th>월 샤프</th></tr></thead><tbody>'+B.A.slice().sort((a,b)=>b.msh-a.msh).map(r=>`<tr><td class="l">${r.filt}<div class="note">${r.rank}</div></td><td>${r.K}</td><td class="${sg(r.cagr)}"><b>${pct(r.cagr)}</b></td><td>${pct(r.IS,0)} / ${pct(r.OOS,0)}</td><td class="down">${pct(r.mdd)}</td><td>${r.lossY}</td><td>${r.kqshare}%</td><td>${r.msh.toFixed(2)}</td></tr>`).join('')+'</tbody>';
+  $('#cbB').innerHTML='<thead><tr><th class="l">코스피 비중</th><th>K</th><th>리밸런싱</th><th>연평균</th><th>앞 / 뒤</th><th>낙폭</th><th>손실 연도</th><th>월 샤프</th></tr></thead><tbody>'+B.B.slice().sort((a,b)=>b.msh-a.msh).map(r=>`<tr><td class="l">${Math.round(r.w_kospi*100)}%</td><td>${r.K}</td><td>${r.reb}</td><td class="${sg(r.cagr)}"><b>${pct(r.cagr)}</b></td><td>${pct(r.IS,0)} / ${pct(r.OOS,0)}</td><td class="down">${pct(r.mdd)}</td><td>${r.lossY}</td><td>${r.msh.toFixed(2)}</td></tr>`).join('')+'</tbody>';
+  $('#cbB').insertAdjacentHTML('afterend','<p class="note">두 시장 v3 월수익 상관 0.44 → 섞으면 낙폭이 줄어듦. 코스피 75% 매월 리밸런싱이 월 샤프 1위(손실 연도 0)</p>');
+}
+
 /* ---------- 라우팅 ---------- */
-const PAGES=['qm','wk','xv','y10','y10runs','y10val','y10chart','overview','review','compare','method','books'];
-const RENDER={qm:need10(renderQM),xv:need10(renderXV),wk:need10(renderWK),y10:need10(renderY10),y10runs:need10(renderY10Runs),y10val:need10(renderY10Val),y10chart:need10(renderY10Chart),overview:renderOverview,review:renderReview,compare:renderCompare,method:renderMethod,books:renderBooks};
-const cur=()=>PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'qm';
+const PAGES=['cb','qm','wk','xv','y10','y10runs','y10val','y10chart','overview','review','compare','method','books'];
+const RENDER={cb:need10(renderCB),qm:need10(renderQM),xv:need10(renderXV),wk:need10(renderWK),y10:need10(renderY10),y10runs:need10(renderY10Runs),y10val:need10(renderY10Val),y10chart:need10(renderY10Chart),overview:renderOverview,review:renderReview,compare:renderCompare,method:renderMethod,books:renderBooks};
+const cur=()=>PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'cb';
 function route(){const p=cur();$$('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));$$('.side a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));RENDER[p]();scrollTo(0,0)}
 addEventListener('hashchange',route);
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>D&&RENDER[cur()](),150)});

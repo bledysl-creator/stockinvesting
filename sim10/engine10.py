@@ -10,14 +10,25 @@ SEED = 100_000_000
 START, END = pd.Timestamp('2016-12-05'), pd.Timestamp('2026-12-04')
 SPLIT = pd.Timestamp('2022-01-01')   # 앞 5년 / 뒤 5년
 FEE, SLIP = 0.00015, 0.0005
+SLIPJ = None   # 종목별 슬리피지 배열(설정 시 SLIP 대신 사용)
 TAX = {2015: .003, 2016: .003, 2017: .003, 2018: .003, 2019: .0025, 2020: .0025, 2021: .0023, 2022: .0023, 2023: .002, 2024: .0018, 2025: .0015, 2026: .002}
 
 UNI = os.environ.get('SIM_UNI', 'KS')        # KS: 현재 코스피 상위400 / KQ: 현재 코스닥 상위400 / KSX: 코스피 전체+상장폐지 / KQX: 코스닥 상위400+상장폐지
 STRICT = os.environ.get('SIM_STRICT', '1' if UNI in ('KSX', 'KQX') else '0') == '1'               # 보수적 체결: 급등락을 실제로 인정, 거래정지 중 보유 지속, 데이터 끝(상폐)=−90%
 def _load(pk, mt):
     return pd.read_pickle(os.path.join(HERE, pk)), pd.read_csv(os.path.join(HERE, mt), dtype={'Code': str})
-if UNI in ('KS', 'KSX'): px, META = _load('prices10.pkl', 'meta10.csv')
-else: px, META = _load('pricesKQ.pkl', 'metaKQ.csv')
+if UNI in ('KS', 'KSX', 'ALL'): px, META = _load('prices10.pkl', 'meta10.csv'); META['Market'] = 'KOSPI'
+else: px, META = _load('pricesKQ.pkl', 'metaKQ.csv'); META['Market'] = 'KOSDAQ'
+KQI = None
+if UNI == 'ALL':   # 코스피 전체 + 코스닥 상위400 + 양 시장 상장폐지
+    STRICT = os.environ.get('SIM_STRICT', '1') == '1'
+    p2, m2 = _load('pricesKSX.pkl', 'metaKSX.csv'); m2['Market'] = 'KOSPI'
+    p3, m3 = _load('pricesKQ.pkl', 'metaKQ.csv'); m3['Market'] = 'KOSDAQ'; KQI = p3.pop('KOSPI')
+    p4, m4 = _load('pricesDL.pkl', 'metaDL.csv')
+    for pp, mm in ((p2, m2), (p3, m3), (p4, m4)):
+        mm = mm[~mm.Code.isin(META.Code) & mm.Code.isin(list(pp))]
+        for c in mm.Code: px[c] = pp[c]
+        META = pd.concat([META, mm[['Code', 'Name', 'Shares', 'Market']]], ignore_index=True)
 if UNI in ('KSX', 'KQX'):
     mk = 'KOSPI' if UNI == 'KSX' else 'KOSDAQ'
     extra = [('pricesKSX.pkl', 'metaKSX.csv')] if UNI == 'KSX' and os.path.exists(os.path.join(HERE, 'pricesKSX.pkl')) else []
@@ -26,7 +37,7 @@ if UNI in ('KSX', 'KQX'):
         if 'Market' in m2: m2 = m2[m2.Market == mk]
         m2 = m2[~m2.Code.isin(META.Code) & m2.Code.isin(list(p2))]
         for c in m2.Code: px[c] = p2[c]
-        META = pd.concat([META, m2[['Code', 'Name', 'Shares']]], ignore_index=True)
+        m2 = m2.assign(Market=mk); META = pd.concat([META, m2[['Code', 'Name', 'Shares', 'Market']]], ignore_index=True)
 NAMES = dict(zip(META.Code, META.Name)); SHARES = dict(zip(META.Code, META.Shares))
 KS = px['KOSPI']   # KQ 계열은 이 키에 코스닥 지수가 들어 있음
 DATES = KS.index[(KS.index >= '2015-06-01') & (KS.index <= END)]
@@ -74,18 +85,19 @@ DISP20 = Cl / MA[20] - 1
 UNIV = np.zeros((T, N), bool)
 sh = np.array([SHARES[c] for c in CODES], float)
 years = DATES.year
-for y in range(2016, 2027):
+ISKQ = (META.Market.to_numpy() == 'KOSDAQ')
+for y, grp in [(y, g) for y in range(2016, 2027) for g in ((~ISKQ, ISKQ) if UNI == 'ALL' else (np.ones(N, bool),))]:
     idx = np.where(years == y)[0]
     if not len(idx): continue
     i0 = idx[0]
-    cap = Cl[i0] * sh
+    cap = Cl[i0] * sh; cap[~grp] = -1
     cap[~np.isfinite(cap)] = -1
     # 상장 후 120일 미만 제외
     hist = np.isfinite(Cl[max(0, i0 - 120):i0 + 1]).sum(0) >= 100
     cap[~hist] = -1
     top = np.argsort(-cap)[:200]
     m = np.zeros(N, bool); m[top] = cap[top] > 0
-    UNIV[idx] = m
+    UNIV[idx] |= m
 
 kc = KS.Close.reindex(DATES).to_numpy(float)
 KMA20, KMA60 = pd.Series(kc).rolling(20).mean().to_numpy(), pd.Series(kc).rolling(60).mean().to_numpy()
@@ -107,6 +119,7 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
     if (kind == 'close' or hold != 'day') and not STRICT:   # STRICT: 다음 날 거래정지 여부는 미리 알 수 없음
         order = order & ~BAD_NEXT
     fm = mf if isinstance(mf, np.ndarray) else (MF if kind == 'close' else MF_PREV)[mf]
+    if fm.ndim == 2: order = order & fm; fm = fm.any(1)   # 종목별(시장별) 필터
     peak = float(SEED); pause_until = -1
     score = np.nan_to_num(spec['score'], nan=-1e9)
     lvl, stop, tgt = spec.get('lvl'), spec.get('stop'), spec.get('tgt')
@@ -133,7 +146,8 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
                     px_exit = Cl[t, j]
             if px_exit is None:
                 keep.append(p); continue
-            r = px_exit * (1 - FEE - SLIP - TAXV[t]) / (p['e'] * (1 + FEE + SLIP)) - 1
+            sl = SLIP if SLIPJ is None else SLIPJ[j]
+            r = px_exit * (1 - FEE - sl - TAXV[t]) / (p['e'] * (1 + FEE + sl)) - 1
             eq += p['size'] * r
             trades.append((p['t0'], t, j, r, p['size'] * r, p['e'], px_exit))
         pos = keep
@@ -170,7 +184,8 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
                     if max_part is not None:
                         size = min(eq / K, max_part * Cl[t, j] * V[t, j])   # 유동성 한도: 당일 거래대금의 일정 비율
                     if x is not None:
-                        r = x * (1 - FEE - SLIP - TAXV[t]) / (en * (1 + FEE + SLIP)) - 1
+                        sl = SLIP if SLIPJ is None else SLIPJ[j]
+                        r = x * (1 - FEE - sl - TAXV[t]) / (en * (1 + FEE + sl)) - 1
                         eq += size * r; trades.append((t, t, j, r, size * r, en, x)); continue
                     pos.append(dict(j=j, t0=t, e=en, size=size, stop=st, tgt=tg, maxd=maxd))
         for p in pos:
@@ -214,3 +229,7 @@ KVOL_MED = pd.Series(KVOL20).expanding(250).median().to_numpy()
 KMOM20 = kc / np.r_[np.full(20, np.nan), kc[:-20]] - 1
 KMA = {n: pd.Series(kc).rolling(n).mean().to_numpy() for n in (5, 10, 20, 60, 120)}
 GAPDAYS = np.r_[(DATES[1:] - DATES[:-1]).days, 1]   # 다음 거래일까지 달력일수 (≥3: 주말/연휴 보유)
+
+if KQI is not None:
+    kq = KQI.Close.reindex(DATES).ffill().to_numpy(float)
+    KQMA = {n: pd.Series(kq).rolling(n).mean().to_numpy() for n in (20, 60)}
