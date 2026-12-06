@@ -108,7 +108,7 @@ MF_PREV = {k: np.r_[True, v[:-1]] for k, v in MF.items()}
 S0 = int(np.searchsorted(DATES, START)); TAXV = np.array([TAX[y] for y in years])
 
 
-def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override=None, pause_dd=None, pause_days=10, max_part=None):
+def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override=None, pause_dd=None, pause_days=10, max_part=None, sizer=None, size_cap=2.0, group=None, max_per_group=None):
     """spec: dict(order, score, kind, lvl, stop, tgt, hold, maxd, exit_ma)
     kind: open|stop|limit|close ; hold: 'day'|'next_open'|'next_close'|'nd'(maxd일 보유 후 종가)|'ma'(exit_ma 종가 이탈, maxd 한도)"""
     s = S0 if start is None else int(np.searchsorted(DATES, start))
@@ -137,6 +137,15 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
                 else: px_exit = Cl[t - 1, j]
             elif hold == 'next_open':
                 px_exit = O[t, j]
+            elif hold == 'nx':   # 다음 날 청산 변형: xmode/xp
+                xm, xp = spec['xmode'], spec['xp']; g = O[t, j] / p['e'] - 1
+                if xm == 'gapup_hold': px_exit = Cl[t, j] if g >= xp else O[t, j]          # 갭상승 크면 종가까지
+                elif xm == 'gapdn_hold': px_exit = Cl[t, j] if g <= -xp else O[t, j]       # 갭하락 크면 종가까지
+                elif xm == 'tgt': lv = O[t, j] * (1 + xp); px_exit = lv if H[t, j] >= lv else Cl[t, j]   # 시가 위 지정가, 못 닿으면 종가
+                elif xm == 'stop': lv = O[t, j] * (1 - xp); px_exit = lv if L[t, j] <= lv else Cl[t, j]  # 시가 아래 손절, 아니면 종가
+                elif xm == 'half': px_exit = (O[t, j] + Cl[t, j]) / 2                      # 절반 시가 · 절반 종가
+                elif xm == 'gapup_tgt':   # 갭상승이면 시가 매도, 아니면 시가+xp 지정가 / 종가
+                    lv = O[t, j] * (1 + xp); px_exit = O[t, j] if g > 0 else (lv if H[t, j] >= lv else Cl[t, j])
             else:
                 if p['stop'] is not None and L[t, j] <= p['stop']:
                     px_exit = min(p['stop'], O[t, j])
@@ -160,8 +169,18 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
             cand = np.where(order[t])[0]
             if len(cand):
                 held = {p['j'] for p in pos}
-                cand = [j for j in cand[np.argsort(-score[t, cand])] if j not in held][:slots]
+                cand = [j for j in cand[np.argsort(-score[t, cand])] if j not in held]
+                if max_per_group is not None:
+                    cnt = {}; keep_ = []
+                    for j in cand:
+                        gk = group[j]
+                        if cnt.get(gk, 0) < max_per_group: keep_.append(j); cnt[gk] = cnt.get(gk, 0) + 1
+                    cand = keep_
+                cand = cand[:slots]
                 size = eq / K
+                mult = {j: (min(size_cap, max(0.0, sizer[t, j])) if np.isfinite(sizer[t, j]) else 1.0) for j in cand} if sizer is not None else {j: 1.0 for j in cand}
+                tot = sum(mult.values()) * size
+                if tot > eq * slots / K: mult = {j: m * eq * slots / K / tot for j, m in mult.items()}
                 for j in cand:
                     o_, h_, l_, c_ = O[t, j], H[t, j], L[t, j], Cl[t, j]
                     if kind == 'open': en = o_
@@ -181,8 +200,9 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
                             x = min(st, o_) if kind == 'open' else st
                         elif hold == 'day':
                             x = tg if (tg is not None and kind != 'limit' and h_ >= tg) else c_
+                    size = eq / K * mult[j]
                     if max_part is not None:
-                        size = min(eq / K, max_part * Cl[t, j] * V[t, j])   # 유동성 한도: 당일 거래대금의 일정 비율
+                        size = min(size, max_part * Cl[t, j] * V[t, j])   # 유동성 한도: 당일 거래대금의 일정 비율
                     if x is not None:
                         sl = SLIP if SLIPJ is None else SLIPJ[j]
                         r = x * (1 - FEE - sl - TAXV[t]) / (en * (1 + FEE + sl)) - 1
