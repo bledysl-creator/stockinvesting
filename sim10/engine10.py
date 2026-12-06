@@ -56,6 +56,9 @@ prevC = np.vstack([np.full(N, np.nan), Cl[:-1]])
 jump = (np.abs(Cl / prevC - 1) > 0.31) | (np.abs(O / prevC - 1) > 0.31)
 BAD = bad_bar if STRICT else (bad_bar | jump)
 BAD_NEXT = np.vstack([BAD[1:], np.zeros(N, bool)])
+NOLIM = os.environ.get('SIM_NOLIM', '1') == '1'
+LIMUP_C = np.nan_to_num(Cl / prevC - 1) >= 0.295
+LIMUP_O = np.nan_to_num(O / prevC - 1) >= 0.295
 LASTV = np.array([np.where(~bad_bar[:, j])[0].max() if (~bad_bar[:, j]).any() else -1 for j in range(N)])
 
 def sma(x, n):
@@ -116,6 +119,9 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
     order = spec['order'] if order_override is None else order_override
     kind = spec['kind']; hold = spec['hold']
     order = order & UNIV & ~BAD
+    if NOLIM:   # 상한가에서는 매수 체결 불가로 간주 (종가 진입: 종가 상한가 / 시가 진입: 시가 상한가)
+        if kind == 'close': order = order & ~LIMUP_C
+        elif kind == 'open': order = order & ~LIMUP_O
     if (kind == 'close' or hold != 'day') and not STRICT:   # STRICT: 다음 날 거래정지 여부는 미리 알 수 없음
         order = order & ~BAD_NEXT
     fm = mf if isinstance(mf, np.ndarray) else (MF if kind == 'close' else MF_PREV)[mf]

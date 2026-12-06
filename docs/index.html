@@ -126,6 +126,7 @@ tr.sel.win td:first-child{box-shadow:inset 3px 0 0 var(--up)}
   <a href="#wk" data-p="wk"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>주간 학습</a>
   <a href="#xv" data-p="xv"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg>코스닥 · 생존편향 검증</a>
   <a href="#cb" data-p="cb"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg>통합 포트폴리오 (v4)</a>
+  <a href="#v5" data-p="v5"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg>현실 조건 재검증 (v5)</a>
   <a href="#rl" data-p="rl"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>실전 대비 학습 (v4.1)</a>
   <h4>1년 · 코스피50</h4>
   <a href="#overview" data-p="overview"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg>1년 성과</a>
@@ -137,6 +138,9 @@ tr.sel.win td:first-child{box-shadow:inset 3px 0 0 var(--up)}
   <div class="foot" id="foot"></div>
 </nav>
 <main>
+<div id="fixBanner" style="margin:0 0 18px;padding:12px 16px;border:1px solid #5a2a26;background:#1a0f0e;border-radius:10px;font-size:13px;line-height:1.6">
+  <b style="color:#ff6f61">⚠ 정정 (2026-12-06)</b> — v2~v4.1의 성과는 <b>상한가로 마감한 종목도 종가에 샀다고 가정</b>해 크게 부풀려져 있었습니다(상한가 거래가 손익의 42~82%).
+  현실 조건(상한가 매수 불가)에서 다시 학습한 결과는 <a href="#v5" style="color:var(--up)">현실 조건 재검증 (v5)</a> — 코스피 v5 연 14.1%, 낙폭 −10.9%.</div>
 
 <section class="page" id="p-y10">
   <h1>10년 성과 · 코스피200</h1>
@@ -269,6 +273,31 @@ tr.sel.win td:first-child{box-shadow:inset 3px 0 0 var(--up)}
       <div class="card"><h3>② 신호 (v3 그대로)</h3><ul><li>종가 &gt; 20일 최고가, 몸통 ≥2%, 상단 30% 마감, 거래량 ≥2배</li><li>강한 조건 2개 이상: 거래량 5배 / 몸통 12% / 이격 20% / 5일 +25%</li></ul></div>
       <div class="card"><h3>③ 자금</h3><ul><li>한 계좌, 동시 <b>5종목</b>, 평가금 1/5씩</li><li>신호가 많으면 코스피 먼저, 그다음 거래량 배수×돌파폭 순</li><li>종목당 매수 ≤ 당일 거래대금 1%</li></ul></div>
       <div class="card"><h3>④ 매매 · 대안</h3><ul><li>15:30 종가 매수 → 다음 날 09:00 시가 전량 매도</li><li>공격형: 동시 3종목 (연 65%, 뒤 5년 44%)</li><li>안정형: 분할 계좌 코스피 75%/코스닥 25%, 매월 리밸런싱 (손실 연도 0)</li></ul></div>
+    </div></div>
+</section>
+
+<section class="page" id="p-v5">
+  <h1>현실 조건 재검증 → MY v5</h1>
+  <p class="sub" style="margin-top:-8px">상한가(+29.5% 이상)로 마감한 종목은 종가 동시호가에서 매수가 체결되지 않는다고 보고 처음부터 다시 학습 · 책 기법 500회 × 2시장 · 차트 스터디 17,569건 · 규칙 탐색 648회 · 검증</p>
+  <div class="strip" id="v5Strip"></div>
+  <div class="panel" style="margin-top:16px"><div class="panel-h"><div><h2>① 무엇이 틀렸나 — 상한가 거래 의존도</h2><div class="sub">이전 백테스트는 상한가 마감 종목도 종가에 샀다고 가정 → 다음 날 큰 갭상승을 그대로 수익으로 계산</div></div></div><table id="v5Lim"></table></div>
+  <div class="panel hero"><div class="panel-h"><div><h2>평가금 추이 — 현실 조건 (로그 스케일)</h2><div class="sub">시드 1억 · 슬리피지 코스피 0.05% · 종목당 ≤ 거래대금 1% · 상장폐지 포함</div></div><div class="legend box" id="v5Legend"></div></div><div id="v5Eq"></div></div>
+  <div class="row2 eq">
+    <div class="panel"><div class="panel-h"><div><h2>② 책 기법 500회 다시 (계열별 연수익 중앙값)</h2><div class="sub">상한가 매수 불가 적용 · 코스피 / 코스닥</div></div></div><div class="scroll"><table id="v5Fam"></table></div></div>
+    <div class="panel"><div class="panel-h"><div><h2>③ 규칙 탐색 648회 → 앞 5년 일관성 상위 10</h2><div class="sub">시장 × 겹침 수 × 거래량 × 이격 기준 × 당일 상승 하한 × 필터 × K · 뒤 5년 순위</div></div></div><div class="scroll"><table id="v5Top"></table></div></div>
+  </div>
+  <div class="panel"><div class="panel-h"><div><h2>④ 차트 스터디 다시 (상한가 제외 돌파 신호 17,569건)</h2><div class="sub">다음 날 시가 순수익(비용 차감) · 연하게 = 앞 5년, 진하게 = 뒤 5년 · 코스피(파랑) / 코스닥(보라)</div></div></div><div class="cards" id="v5Chart"></div></div>
+  <div class="row2 eq">
+    <div class="panel"><div class="panel-h"><div><h2>⑤ 후보 검증</h2><div class="sub">비용 스트레스(코스피 0.15% · 코스닥 0.30%) · 플라시보 30회</div></div></div><div class="scroll"><table id="v5Val"></table></div></div>
+    <div class="panel"><div class="panel-h"><div><h2>⑥ 같은 자금 이중 활용</h2><div class="sub">낮엔 코스피 추세 ETF(지수 20·60일선 위일 때) · 신호 날 15:20 ETF 일부 매도 → 종가베팅 → 다음 날 09:00 되돌림</div></div></div><div class="scroll"><table id="v5Ov"></table></div></div>
+  </div>
+  <div class="panel"><div class="panel-h"><div><h2>⑦ 앞으로 1년 (v5 단독, 몬테카를로 5,000회)</h2><div class="sub">20일 묶음 부트스트랩</div></div></div><div id="v5Mc"></div></div>
+  <div class="panel"><div class="panel-h"><h2>MY 매매법 v5 · 현실 조건 겹친 돌파 종가베팅 (코스피)</h2><span class="pill ok">현실 조건 검증</span></div>
+    <div class="cards">
+      <div class="card"><h3>① 대상 · 시장</h3><ul><li>코스피 시총 상위 200 (코스닥 제외: 비용 스트레스에서 무너짐)</li><li>코스피 지수 &gt; 20일선 그리고 &gt; 60일선</li></ul></div>
+      <div class="card"><h3>② 신호</h3><ul><li>종가 &gt; 20일 최고가, 몸통 ≥2%, 상단 30% 마감, 거래량 ≥2배</li><li>강한 조건 2개 이상: <b>당일 +15%</b> / 거래량 5배 / 몸통 12% / 이격 20% / 5일 +25%</li><li><b>상한가 마감 종목은 제외</b> (체결 불가)</li></ul></div>
+      <div class="card"><h3>③ 매매</h3><ul><li>15:20 동시호가 매수 → 다음 날 09:00 시가 전량 매도</li><li>동시 3종목, 1/3씩 균등 (√배분은 효과 사라짐)</li><li>동시호가 예상가가 15:19보다 5% 이상 높으면 취소</li></ul></div>
+      <div class="card"><h3>④ 확장형 v5+</h3><ul><li>같은 자금으로 낮엔 코스피 추세 ETF 보유</li><li>연 20.2% · 낙폭 −23% (v5 단독 14.1% · −10.9%)</li></ul></div>
     </div></div>
 </section>
 
@@ -858,10 +887,49 @@ function renderRL(){const Rl=D10.real,mc=Rl.mc,s=Rl.s41;
   $('#rlD').innerHTML='<thead><tr><th class="l">같은 업종 최대</th><th>K</th><th>연평균</th><th>앞 / 뒤 5년</th><th>낙폭</th></tr></thead><tbody>'+Rl.D.map(r=>`<tr><td class="l">${r.mpg||'제한 없음'}</td><td>${r.K}</td><td>${pct(r.cagr)}</td><td>${pct(r.IS,0)} / ${pct(r.OOS,0)}</td><td class="down">${pct(r.mdd)}</td></tr>`).join('')+'</tbody>';
 }
 
+/* ---------- 현실 조건 v5 ---------- */
+function renderV5(){const X=D10.v5,v=X.val.find(r=>r.cand==='v5 코스피 K3'),ov=k=>X.ov.find(r=>r.k===k);
+  $('#v5Strip').innerHTML=stripHTML([['MY v5 연평균 (코스피 10.3%)',pct(v['균등_기본']),'up'],['최대 낙폭 (코스피 −48.5%)',pct(v['균등_기본_mdd']),'down'],['v5+ 추세 ETF 이중 활용',pct(ov('v5 + 추세 ETF(20·60일선) 이중 활용').cagr),'up']]);
+  $('#v5Lim').innerHTML='<thead><tr><th class="l">유니버스</th><th class="l">매매법</th><th>이전 연평균</th><th>현실 조건</th><th>상한가 거래의 손익 비중</th></tr></thead><tbody>'+X.lim.map(r=>`<tr><td class="l">${r.u}</td><td class="l">${r.rule}</td><td style="text-decoration:line-through;color:var(--sub)">${pct(r.old)}</td><td class="${sg(r.new)}"><b>${pct(r.new)}</b></td><td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end"><div style="width:120px;height:8px;background:#1a1f24;border-radius:4px"><div style="width:${r.share}%;height:100%;background:var(--down);border-radius:4px"></div></div>${r.share}%</div></td></tr>`).join('')+'</tbody>';
+  $('#v5Lim').insertAdjacentHTML('afterend','<p class="note">상한가로 마감하는 종목은 매수 주문이 몰려 15:20에 새로 넣은 주문은 거의 체결되지 않음. v4.1의 거래 311건(17%)이 상한가 마감이었고 손익의 69%를 차지 → 이전 성과(v2~v4.1)는 크게 부풀려져 있었음</p>');
+  const ser=[['dual','v5+ (추세 ETF 이중 활용)','#4fc3c7',2],['v5','MY v5 (코스피 종가베팅)',C.up,2.8],['trend','코스피 추세 ETF만','#6aa8f0',1.3],['bh','코스피 보유',C.s2,1.3]];
+  $('#v5Legend').innerHTML=ser.map(s=>`<span><i style="background:${s[2]}"></i>${s[1]}</span>`).join('');
+  const box=$('#v5Eq');box.innerHTML='';const W=box.clientWidth||1000,H=400,m={l:66,r:70,t:16,b:28},P=X.curve,n=P.length;let lo=1e18,hi=0;P.forEach(p=>ser.forEach(s=>{lo=Math.min(lo,p[s[0]]);hi=Math.max(hi,p[s[0]])}));
+  const L0=Math.log10(lo*.9),L1=Math.log10(hi*1.1),x=i=>m.l+i/(n-1)*(W-m.l-m.r),y=q=>m.t+(1-(Math.log10(q)-L0)/(L1-L0))*(H-m.t-m.b);const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},box);glowDefs(svg);
+  [5e7,7e7,1e8,1.5e8,2e8,3e8,5e8,7e8].filter(q=>q>=lo*.9&&q<=hi*1.1).forEach(q=>{el('line',{x1:m.l,x2:W-m.r,y1:y(q),y2:y(q),stroke:C.grid},svg);txt(svg,m.l-8,y(q)+4,q>=1e8?(q/1e8)+'억':(q/1e4).toLocaleString()+'만',{'text-anchor':'end'})});
+  let ly='';P.forEach((p,i)=>{const yy=p.d.slice(0,4);if(yy!==ly){if(ly)txt(svg,x(i),H-8,yy,{'text-anchor':'middle'});ly=yy}});
+  const mi=P.findIndex(p=>p.d>='2022-01-01');el('line',{x1:x(mi),x2:x(mi),y1:m.t,y2:H-m.b,stroke:C.sub,'stroke-dasharray':'4 4'},svg);
+  const ends=[];ser.slice().reverse().forEach(([k,,c,w])=>{const main=k==='v5';el('path',{d:P.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(p[k]).toFixed(1)).join(''),fill:'none',stroke:c,'stroke-width':w,opacity:main?1:.8,filter:main?'url(#glow)':''},svg);ends.push([k,y(P[n-1][k])])});
+  ends.sort((a,b)=>a[1]-b[1]);for(let i=1;i<ends.length;i++)if(ends[i][1]-ends[i-1][1]<14)ends[i][1]=ends[i-1][1]+14;
+  ends.forEach(([k,yy])=>txt(svg,W-m.r+8,yy+4,(P[n-1][k]/1e8).toFixed(2)+'억',{style:k==='v5'?`fill:${C.up};font-weight:700`:`fill:${C.sub}`}));
+  const cr=el('line',{y1:m.t,y2:H-m.b,stroke:C.sub,opacity:0},svg),hit=el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'transparent'},svg);
+  hit.onmousemove=ev=>{const r=svg.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round(((ev.clientX-r.left)*W/r.width-m.l)/(W-m.l-m.r)*(n-1))));cr.setAttribute('x1',x(i));cr.setAttribute('x2',x(i));cr.setAttribute('opacity',.5);
+    showTip(ev,`<b>${dot(P[i].d)} 주</b>`+ser.map(s=>`<div class="r"><span><span style="color:${s[2]}">●</span> ${s[1]}</span><span>${(P[i][s[0]]/1e8).toFixed(2)}억</span></div>`).join(''))};hit.onmouseleave=()=>{hideTip();cr.setAttribute('opacity',0)};
+  const fams=[...new Set(X.fam.map(f=>f.fam))].sort((a,b)=>X.fam.find(f=>f.fam===b&&f.u==='KS').med-X.fam.find(f=>f.fam===a&&f.u==='KS').med);
+  $('#v5Fam').innerHTML='<thead><tr><th class="l">계열</th><th>코스피 (이전)</th><th>코스피 현실</th><th>코스피 최고</th><th>코스닥 현실</th></tr></thead><tbody>'+fams.map(f=>{const a=X.fam.find(z=>z.fam===f&&z.u==='KS'),b=X.fam.find(z=>z.fam===f&&z.u==='KQ');return `<tr><td class="l"><span style="color:${FAMC[f[0]]}">●</span> ${f}</td><td style="color:var(--sub)">${pct(a.old)}</td><td class="${sg(a.med)}"><b>${pct(a.med)}</b></td><td class="${sg(a.mx)}">${pct(a.mx)}</td><td class="${sg(b.med)}">${pct(b.med)}</td></tr>`}).join('')+'</tbody>';
+  $('#v5Fam').insertAdjacentHTML('afterend','<p class="note">코스피에서 책 기법 500개 중 앞·뒤 5년 모두 지수를 이긴 실험은 0개. 장중 단타가 최하위인 결론은 그대로</p>');
+  $('#v5Top').innerHTML='<thead><tr><th class="l">규칙</th><th>K</th><th>연평균</th><th>앞 / 뒤 5년</th><th>낙폭</th><th>뒤 5년 순위</th></tr></thead><tbody>'+X.istop.map((r,i)=>`<tr class="${i===0?'sel win':''}"><td class="l">${r.mk} · 겹침 ${r.need}개 · 거래량 ${r.vmin}배<div class="note">이격 ${r.dth*100}% · 당일 ≥${r.r1*100}% · 필터 ${r.filt}</div></td><td>${r.K}</td><td class="${sg(r.cagr)}"><b>${pct(r.cagr)}</b></td><td>${pct(r.IS,1)} / ${pct(r.OOS,1)}</td><td class="down">${pct(r.mdd)}</td><td>상위 ${(100-r.ooPct).toFixed(0)}%</td></tr>`).join('')+'</tbody>';
+  $('#v5Top').insertAdjacentHTML('afterend',`<p class="note">앞·뒤 5년 모두 코스피 지수를 이긴 규칙: 코스피 ${X.beat['코스피']}개 · 두 시장 ${X.beat['두 시장']}개 · <b>코스닥 단독 ${X.beat['코스닥']}개</b> (648개 중)</p>`);
+  const ttl={'당일 상승률 %':'당일 상승률 %','거래량 배수':'거래량 배수','몸통 %':'양봉 몸통 %','20일 이격 %':'20일 이격 %','5일 상승 %':'직전 5일 상승 %','윗꼬리 %':'윗꼬리 %','자기 시장 지수 20·60일선 위':'지수 20·60일선 위','주말·연휴 전':'주말·연휴 전날'};
+  $('#v5Chart').innerHTML=Object.keys(X.chart).map((k,i)=>`<div class="card"><h3>${ttl[k]}</h3><div id="v5c${i}"></div></div>`).join('');
+  Object.entries(X.chart).forEach(([k,rows],i)=>{const bs=[...new Set(rows.map(r=>r.b))],box=$('#v5c'+i),W=box.clientWidth||500,rh=30,m={l:96,r:10,t:6,b:4},H=m.t+m.b+bs.length*rh;
+    const vs=rows.flatMap(r=>[r.avgIS,r.avgOOS]).filter(q=>q!=null).map(q=>Math.max(-2,Math.min(3,q))),lo=Math.min(-.5,...vs),hi=Math.max(.5,...vs),x=q=>m.l+(Math.max(lo,Math.min(hi,q))-lo)/(hi-lo)*(W-m.l-m.r);const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},box);
+    el('line',{x1:x(0),x2:x(0),y1:0,y2:H,stroke:C.sub},svg);
+    bs.forEach((b,bi)=>{const yy=m.t+bi*rh;const lab=b.replace(/\(|\]/g,'').replace(', ','~').replace('1000000000.0','∞').replace(/\.0(?=~|$)/g,'').replace('True','예').replace('False','아니오');txt(svg,m.l-8,yy+rh/2+4,lab,{'text-anchor':'end',style:`fill:${C.text}`});
+      ['코스피','코스닥'].forEach((mk,mj)=>{const r=rows.find(z=>z.b===b&&z.mk===mk);if(!r)return;[[r.avgIS,.45],[r.avgOOS,1]].forEach(([q,op],z)=>{if(q==null)return;el('rect',{x:Math.min(x(0),x(q)),y:yy+2+(mj*2+z)*6.5,width:Math.max(1,Math.abs(x(q)-x(0))),height:5.5,rx:1,fill:mj?'#8f7cf0':'#6aa8f0',opacity:op},svg)})});
+      const h=el('rect',{x:0,y:yy,width:W,height:rh,fill:'transparent'},svg);h.onmousemove=ev=>showTip(ev,`<b>${ttl[k]}: ${lab}</b>`+['코스피','코스닥'].map(mk=>{const r=rows.find(z=>z.b===b&&z.mk===mk);return r?`<div class="r"><span>${mk} (${r.n}건)</span><span>${pct(r.avgIS,2)} / ${pct(r.avgOOS,2)}</span></div>`:''}).join(''));h.onmouseleave=hideTip})});
+  $('#v5Val').innerHTML='<thead><tr><th class="l">후보</th><th>기본</th><th>앞 / 뒤 5년</th><th>낙폭</th><th>스트레스</th><th>스트레스 낙폭</th><th>√배분</th><th>플라시보 최고</th></tr></thead><tbody>'+X.val.map(r=>`<tr class="${r.cand==='v5 코스피 K3'?'sel win':''}"><td class="l">${r.cand}</td><td class="${sg(r['균등_기본'])}"><b>${pct(r['균등_기본'])}</b></td><td>${pct(r['균등_IS'],1)} / ${pct(r['균등_OOS'],1)}</td><td class="down">${pct(r['균등_기본_mdd'])}</td><td class="${sg(r['균등_스트레스'])}">${pct(r['균등_스트레스'])}</td><td class="down">${pct(r['균등_스트레스_mdd'])}</td><td>${pct(r['√_기본'])}</td><td>${pct(r.placebo_max)}</td></tr>`).join('')+'</tbody>';
+  $('#v5Val').insertAdjacentHTML('afterend','<p class="note">코스닥을 섞으면 비용 스트레스에서 연 0~4%, 낙폭 −40~−50%로 무너짐 → 코스피만. 플라시보 최고가 모두 0 이하 → 신호 자체는 진짜</p>');
+  $('#v5Ov').innerHTML='<thead><tr><th class="l">구성</th><th>연평균</th><th>앞 / 뒤 5년</th><th>낙폭</th><th>최악 연도</th></tr></thead><tbody>'+X.ov.filter(r=>!r.k.includes('항상')).map(r=>`<tr class="${r.k.startsWith('v5 + 추세 ETF(20·60')?'sel win':''}"><td class="l">${r.k}</td><td class="${sg(r.cagr)}"><b>${pct(r.cagr)}</b></td><td>${pct(r.IS,1)} / ${pct(r.OOS,1)}</td><td class="down">${pct(r.mdd)}</td><td class="${sg(r.worstY)}">${pct(r.worstY)}</td></tr>`).join('')+'</tbody>';
+  $('#v5Ov').insertAdjacentHTML('afterend','<p class="note">v5는 10년 중 13.8%의 밤에만 자금을 씀 → 나머지 시간에 추세 ETF를 들면 수익 +6%p, 대신 낙폭 −11% → −23%. ETF 분배금(연 1.5~2%)은 미반영</p>');
+  const mc=X.mc;histo($('#v5Mc'),X.mc1,{lo:-30,hi:80,bw:2,H:260,marks:[[mc.p5,'하위 5% '+pct(mc.p5,0),C.sub,0],[mc.p50,'중앙 '+pct(mc.p50,0),C.up,0],[mc.p95,'상위 5% '+pct(mc.p95,0),C.sub,0],[10.3,'코스피',C.s2,14]]});
+  $('#v5Mc').insertAdjacentHTML('beforeend',`<p class="note">1년 손실 확률 ${mc.loss.toFixed(1)}% · 코스피 평균(10.3%) 미달 확률 ${mc.ltk.toFixed(0)}% · 1년 내 최대 낙폭 중앙 ${pct(mc.dd50)} / 나쁜 5% ${pct(mc.dd95)} — 수익은 지수 +4%p 수준, 강점은 낮은 낙폭</p>`);
+}
+
 /* ---------- 라우팅 ---------- */
-const PAGES=['rl','cb','qm','wk','xv','y10','y10runs','y10val','y10chart','overview','review','compare','method','books'];
-const RENDER={rl:need10(renderRL),cb:need10(renderCB),qm:need10(renderQM),xv:need10(renderXV),wk:need10(renderWK),y10:need10(renderY10),y10runs:need10(renderY10Runs),y10val:need10(renderY10Val),y10chart:need10(renderY10Chart),overview:renderOverview,review:renderReview,compare:renderCompare,method:renderMethod,books:renderBooks};
-const cur=()=>PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'rl';
+const PAGES=['v5','rl','cb','qm','wk','xv','y10','y10runs','y10val','y10chart','overview','review','compare','method','books'];
+const RENDER={v5:need10(renderV5),rl:need10(renderRL),cb:need10(renderCB),qm:need10(renderQM),xv:need10(renderXV),wk:need10(renderWK),y10:need10(renderY10),y10runs:need10(renderY10Runs),y10val:need10(renderY10Val),y10chart:need10(renderY10Chart),overview:renderOverview,review:renderReview,compare:renderCompare,method:renderMethod,books:renderBooks};
+const cur=()=>PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'v5';
 function route(){const p=cur();$$('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));$$('.side a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));RENDER[p]();scrollTo(0,0)}
 addEventListener('hashchange',route);
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>D&&RENDER[cur()](),150)});
