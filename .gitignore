@@ -1,0 +1,8 @@
+# 책 원본(저작권) — 절대 업로드 금지
+Reference/
+# 책 내용 요약 노트(저작권 고려, 로컬 보관)
+knowledge/notes_*.md
+# 캐시·대용량 데이터
+**/cache/
+*.pkl
+__pycache__/
