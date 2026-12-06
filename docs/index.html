@@ -6,9 +6,9 @@
 <title>주식 자동매매 시뮬레이션 · 대시보드</title>
 <style>
 :root{color-scheme:dark;
-  --bg:#0d1013;--panel:#14181c;--panel-2:#1a1f24;--border:#2a3037;--grid:#20262c;
+  --bg:#000000;--panel:#0b0d10;--panel-2:#14181c;--border:#1e242a;--grid:#15191e;
   --text:#f1f3f4;--sub:#9aa4ad;--muted:#6b757e;
-  --up:#6ee7a8;--down:#f2766b;--up-bg:rgba(110,231,168,.12);--down-bg:rgba(242,118,107,.14);
+  --up:#5ef0a6;--down:#ff6f61;--up-bg:rgba(110,231,168,.12);--down-bg:rgba(242,118,107,.14);
   --accent:#6ee7a8}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);
@@ -55,6 +55,10 @@ button.chip[aria-pressed="true"]{color:var(--bg);background:var(--accent);border
 .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px 20px;min-width:0}
 .panel+.panel,.row2+.panel,.panel+.row2{margin-top:16px}
 .row2>.panel{margin-top:0!important}
+.panel.hero{background:radial-gradient(120% 90% at 50% 0%,#11171c 0%,#07090b 70%);border-color:#2a333b;
+  box-shadow:0 0 0 1px rgba(94,240,166,.05),0 18px 50px rgba(0,0,0,.85)}
+.panel.hero h2{font-size:20px}
+.top{background:rgba(0,0,0,.92);backdrop-filter:blur(6px)}
 .panel-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
 .row2.eq{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -127,7 +131,7 @@ tr.sel.win td:first-child{box-shadow:inset 3px 0 0 var(--up)}
   <h1>투자 성과</h1>
   <div class="strip" id="ovStrip"></div>
   <div class="bar" id="ovBar"></div>
-  <div class="panel">
+  <div class="panel hero">
     <div class="panel-h"><div><h2>평가금액 추이</h2><div class="sub" id="eqSub"></div></div><div class="legend box" id="eqLegend"></div></div>
     <div id="eq"></div>
   </div>
@@ -149,7 +153,7 @@ tr.sel.win td:first-child{box-shadow:inset 3px 0 0 var(--up)}
     <div class="stat"><span class="k">평균 순손익</span><span class="v" id="rvAvg"></span></div>
   </div>
   <div class="row2">
-    <div class="panel">
+    <div class="panel hero">
       <div class="panel-h"><div class="sub" id="rvChartSub"></div>
         <div class="legend box"><span><span class="up">▲</span> 매수</span><span><span class="down">▼</span> 매도</span><span><i style="background:#f5a25d"></i>5일선</span><span><i style="background:#6aa8f0"></i>20일선</span></div></div>
       <div id="candle"></div>
@@ -167,7 +171,7 @@ tr.sel.win td:first-child{box-shadow:inset 3px 0 0 var(--up)}
   <h1>전략 비교</h1>
   <div class="strip" id="cpStrip"></div>
   <div class="bar" id="roundFilter"></div>
-  <div class="panel">
+  <div class="panel hero">
     <div class="panel-h"><div><h2>시뮬레이션 50회 · 1년 수익률</h2><div class="sub">1R 책 원형 → 2R 야간 구조 재학습 → 3R 조합·청산 개선 → 4R 최종안 강건성</div></div>
       <div class="legend box"><span><i style="background:var(--up)"></i>플러스</span><span><i style="background:var(--down)"></i>마이너스</span><span><i style="background:var(--text);height:2px"></i>코스피 +27.8%</span></div></div>
     <div id="runsChart"></div>
@@ -210,7 +214,9 @@ tr.sel.win td:first-child{box-shadow:inset 3px 0 0 var(--up)}
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const NS='http://www.w3.org/2000/svg';
-const C={up:'#6ee7a8',down:'#f2766b',grid:'#20262c',sub:'#9aa4ad',text:'#f1f3f4',s2:'#f5a25d',s3:'#6aa8f0',s4:'#7d8790',panel:'#14181c',hold:'rgba(242,118,107,.13)',holdUp:'rgba(110,231,168,.11)'};
+const C={up:'#5ef0a6',down:'#ff6f61',grid:'#161b20',sub:'#8d97a0',text:'#f4f6f7',s2:'#f5a25d',s3:'#6aa8f0',s4:'#6b747c',panel:'#07090b',hold:'rgba(255,111,97,.14)',holdUp:'rgba(94,240,166,.10)'};
+function glowDefs(svg){const d=el('defs',{},svg);const f=el('filter',{id:'glow',x:'-20%',y:'-20%',width:'140%',height:'140%'},d);el('feGaussianBlur',{stdDeviation:'3.2',result:'b'},f);const m=el('feMerge',{},f);el('feMergeNode',{in:'b'},m);el('feMergeNode',{in:'SourceGraphic'},m);
+  const g=el('linearGradient',{id:'area',x1:0,y1:0,x2:0,y2:1},d);el('stop',{offset:'0%','stop-color':C.up,'stop-opacity':.28},g);el('stop',{offset:'100%','stop-color':C.up,'stop-opacity':0},g)}
 const won=v=>Math.round(v).toLocaleString('ko-KR')+'원';
 const man=v=>Math.round(v/1e4).toLocaleString('ko-KR')+'만';
 const pct=(v,d=1)=>(v>0?'+':v<0?'−':'')+Math.abs(Number(v)).toFixed(d)+'%';
@@ -238,19 +244,20 @@ function renderOverview(){
   renderEquity();renderMonthly();renderDecomp();
 }
 function renderEquity(){
-  const box=$('#eq');box.innerHTML='';const W=box.clientWidth||1000,H=360,m={l:62,r:70,t:20,b:28};
-  const ser=[['my','MY 매매법',C.up,2.6],['kospi','코스피 보유',C.s2,1.8],['ew','50종목 동일비중',C.s3,1.8],['nof','MY (필터 없음)',C.s4,1.4]];
+  const box=$('#eq');box.innerHTML='';const W=box.clientWidth||1000,H=430,m={l:62,r:70,t:20,b:28};
+  const ser=[['my','MY 매매법',C.up,3],['kospi','코스피 보유',C.s2,1.5],['ew','50종목 동일비중',C.s3,1.5],['nof','MY (필터 없음)',C.s4,1.3]];
   $('#eqLegend').innerHTML=ser.map(s=>`<span><i style="background:${s[2]}"></i>${s[1]}</span>`).join('');
   const P=D.curve,n=P.length;let lo=1e18,hi=0;P.forEach(p=>ser.forEach(s=>{lo=Math.min(lo,p[s[0]]);hi=Math.max(hi,p[s[0]])}));lo=Math.floor(lo/1e7)*1e7;hi=Math.ceil(hi/1e7)*1e7;
-  const x=i=>m.l+i/(n-1)*(W-m.l-m.r),y=v=>m.t+(1-(v-lo)/(hi-lo))*(H-m.t-m.b);const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},box);
+  const x=i=>m.l+i/(n-1)*(W-m.l-m.r),y=v=>m.t+(1-(v-lo)/(hi-lo))*(H-m.t-m.b);const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},box);glowDefs(svg);
   ticks(lo,hi,6).forEach(v=>{el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:C.grid},svg);txt(svg,m.l-8,y(v)+4,man(v),{'text-anchor':'end'})});
   let lm='';P.forEach((p,i)=>{const mm=p.d.slice(0,7);if(mm!==lm){if(lm)txt(svg,x(i),H-8,dot(p.d.slice(2,7)),{'text-anchor':'middle'});lm=mm}});
   el('line',{x1:m.l,x2:W-m.r,y1:y(D.summary.seed),y2:y(D.summary.seed),stroke:C.sub,'stroke-dasharray':'2 4',opacity:.6},svg);
   const mi=P.findIndex(p=>p.d>=D.summary.mid);el('line',{x1:x(mi),x2:x(mi),y1:m.t,y2:H-m.b,stroke:C.sub,'stroke-dasharray':'4 4'},svg);
   txt(svg,x(mi)-8,m.t-6,'← 전반기(학습)',{'text-anchor':'end'});txt(svg,x(mi)+8,m.t-6,'후반기(검증) →');
-  const ends=[];ser.slice().reverse().forEach(([k,,c,w])=>{el('path',{d:P.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(p[k]).toFixed(1)).join(''),fill:'none',stroke:c,'stroke-width':w,'stroke-linejoin':'round'},svg);ends.push([k,y(P[n-1][k])])});
+  const myPath=P.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(p.my).toFixed(1)).join('');el('path',{d:myPath+`L${x(n-1)},${H-m.b}L${x(0)},${H-m.b}Z`,fill:'url(#area)'},svg);
+  const ends=[];ser.slice().reverse().forEach(([k,,c,w])=>{const main=k==='my';el('path',{d:P.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(p[k]).toFixed(1)).join(''),fill:'none',stroke:c,'stroke-width':w,'stroke-linejoin':'round',opacity:main?1:.55,filter:main?'url(#glow)':''},svg);ends.push([k,y(P[n-1][k])])});
   ends.sort((a,b)=>a[1]-b[1]);for(let i=1;i<ends.length;i++)if(ends[i][1]-ends[i-1][1]<14)ends[i][1]=ends[i-1][1]+14;
-  ends.forEach(([k,yy])=>txt(svg,W-m.r+8,yy+4,man(P[n-1][k]),{style:`fill:${C.text}`}));
+  ends.forEach(([k,yy])=>txt(svg,W-m.r+8,yy+4,man(P[n-1][k]),{style:k==='my'?`fill:${C.up};font-weight:700;font-size:13px`:`fill:${C.sub}`}));
   const cr=el('line',{y1:m.t,y2:H-m.b,stroke:C.sub,opacity:0},svg);const dots=ser.map(s=>el('circle',{r:4.5,fill:s[2],stroke:C.panel,'stroke-width':2,opacity:0},svg));
   const hit=el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'transparent'},svg);
   hit.onmousemove=ev=>{const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)*W/r.width,i=Math.max(0,Math.min(n-1,Math.round((px-m.l)/(W-m.l-m.r)*(n-1))));
@@ -315,9 +322,9 @@ function renderReview(){
   renderCandle(O,ca,cb,all);renderSel();renderRvTable(all);
 }
 function renderCandle(O,a,b,trades){
-  const box=$('#candle');box.innerHTML='';const W=box.clientWidth||800,H=380,m={l:70,r:10,t:16,b:28};const n=b-a+1;
+  const box=$('#candle');box.innerHTML='';const W=box.clientWidth||800,H=440,m={l:70,r:10,t:16,b:28};const n=b-a+1;
   let lo=Infinity,hi=-Infinity;for(let i=a;i<=b;i++){lo=Math.min(lo,O.l[i]);hi=Math.max(hi,O.h[i])}const pd=(hi-lo)*.08;lo-=pd;hi+=pd;
-  const bw=(W-m.l-m.r)/n,x=i=>m.l+(i-a+.5)*bw,y=v=>m.t+(1-(v-lo)/(hi-lo))*(H-m.t-m.b);const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},box);
+  const bw=(W-m.l-m.r)/n,x=i=>m.l+(i-a+.5)*bw,y=v=>m.t+(1-(v-lo)/(hi-lo))*(H-m.t-m.b);const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},box);glowDefs(svg);
   ticks(lo,hi,6).forEach(v=>{el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:C.grid},svg);txt(svg,m.l-8,y(v)+4,v.toLocaleString('ko-KR'),{'text-anchor':'end'})});
   const step=Math.max(1,Math.round(n/9));for(let i=a;i<=b;i+=step)txt(svg,x(i),H-8,dot(O.d[i].slice(5)),{'text-anchor':'middle'});
   el('line',{x1:m.l,x2:m.l,y1:m.t,y2:H-m.b,stroke:C.sub,opacity:.5},svg);el('line',{x1:m.l,x2:W-m.r,y1:H-m.b,y2:H-m.b,stroke:C.sub,opacity:.5},svg);
@@ -327,11 +334,11 @@ function renderCandle(O,a,b,trades){
     [x0,x1].forEach(xx=>el('line',{x1:xx,x2:xx,y1:m.t,y2:H-m.b,stroke:win?C.up:C.down,'stroke-dasharray':'4 3',opacity:.8},svg));
     if(x1-x0>46){const yy=H-m.b-16;el('path',{d:`M${x0+4},${yy}L${x1-4},${yy}M${x0+9},${yy-4}L${x0+4},${yy}L${x0+9},${yy+4}M${x1-9},${yy-4}L${x1-4},${yy}L${x1-9},${yy+4}`,stroke:C.text,fill:'none'},svg);txt(svg,(x0+x1)/2,yy-7,'보유 구간',{'text-anchor':'middle',style:`fill:${C.text}`})}
     else txt(svg,(x0+x1)/2,m.t-4,'보유',{'text-anchor':'middle',style:`fill:${C.text}`})}}
-  [['ma5',C.s2],['ma20',C.s3]].forEach(([k,c])=>{let p='';for(let i=a;i<=b;i++){const v=O[k][i];if(v==null||isNaN(v))continue;p+=(p?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)}el('path',{d:p,fill:'none',stroke:c,'stroke-width':1.3,opacity:.85},svg)});
-  const cw=Math.max(1.5,Math.min(9,bw*.62));
-  for(let i=a;i<=b;i++){const up=O.c[i]>=O.o[i],col=up?C.up:C.down;el('line',{x1:x(i),x2:x(i),y1:y(O.h[i]),y2:y(O.l[i]),stroke:col,'stroke-width':1},svg);
+  [['ma5',C.s2],['ma20',C.s3]].forEach(([k,c])=>{let p='';for(let i=a;i<=b;i++){const v=O[k][i];if(v==null||isNaN(v))continue;p+=(p?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)}el('path',{d:p,fill:'none',stroke:c,'stroke-width':1.3,opacity:.6},svg)});
+  const cw=Math.max(1.5,Math.min(11,bw*.66));
+  for(let i=a;i<=b;i++){const up=O.c[i]>=O.o[i],col=up?C.up:C.down;el('line',{x1:x(i),x2:x(i),y1:y(O.h[i]),y2:y(O.l[i]),stroke:col,'stroke-width':1.2},svg);
     el('rect',{x:x(i)-cw/2,y:Math.min(y(O.o[i]),y(O.c[i])),width:cw,height:Math.max(1,Math.abs(y(O.o[i])-y(O.c[i]))),fill:col},svg)}
-  const tri=(cx,cy,upw,col,big)=>{const r=big?8:5.5;el('path',{d:upw?`M${cx},${cy-r}L${cx+r},${cy+r*.75}L${cx-r},${cy+r*.75}Z`:`M${cx},${cy+r}L${cx+r},${cy-r*.75}L${cx-r},${cy-r*.75}Z`,fill:col,stroke:C.panel,'stroke-width':1.5},svg)};
+  const tri=(cx,cy,upw,col,big)=>{const r=big?8:5.5;el('path',{d:upw?`M${cx},${cy-r}L${cx+r},${cy+r*.75}L${cx-r},${cy+r*.75}Z`:`M${cx},${cy+r}L${cx+r},${cy-r*.75}L${cx-r},${cy-r*.75}Z`,fill:col,stroke:C.panel,'stroke-width':1.5,filter:big?'url(#glow)':''},svg)};
   trades.forEach(t=>{const i=O.d.indexOf(t.e),j=O.d.indexOf(t.x),big=s&&t.no===s.no;
     if(i>=a&&i<=b)tri(x(i),y(O.l[i])+13,true,C.up,big);if(j>=a&&j<=b)tri(x(j),y(O.h[j])-13,false,C.down,big)});
   const cr=el('line',{y1:m.t,y2:H-m.b,stroke:C.sub,opacity:0},svg);const hit=el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'transparent',style:'cursor:crosshair'},svg);
@@ -370,7 +377,7 @@ function renderCompare(){
   $('#roundFilter').innerHTML=R.map(([v,l])=>`<button class="chip" data-r="${v}" aria-pressed="${RR===v}">${l}</button>`).join('');
   $$('[data-r]').forEach(b=>b.onclick=()=>{RR=b.dataset.r;renderCompare()});
   const rows=D.runs.filter(r=>RR==='all'||String(r.round)===RR);
-  const box=$('#runsChart');box.innerHTML='';const W=box.clientWidth||1000,H=260,m={l:48,r:10,t:18,b:24};const s=rows.slice().sort((a,b)=>b.ret-a.ret);
+  const box=$('#runsChart');box.innerHTML='';const W=box.clientWidth||1000,H=300,m={l:48,r:10,t:18,b:24};const s=rows.slice().sort((a,b)=>b.ret-a.ret);
   const lo=Math.min(0,...s.map(r=>r.ret)),hi=Math.max(30,...s.map(r=>r.ret)),bw=(W-m.l-m.r)/s.length,y=v=>m.t+(1-(v-lo)/(hi-lo))*(H-m.t-m.b);
   const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},box);
   ticks(lo,hi,5).forEach(v=>{el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:v===0?C.sub:C.grid},svg);txt(svg,m.l-8,y(v)+4,v+'%',{'text-anchor':'end'})});
