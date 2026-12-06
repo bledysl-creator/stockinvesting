@@ -105,7 +105,7 @@ def run(strategy, K=5, mfilter=None, label=None, start=START, end=END, record=Fa
                 still.append(p); continue
             r = px_exit * (1 - SELL_COST) / (p['entry'] * (1 + BUY_COST)) - 1
             eq += p['size'] * r
-            trades.append(dict(code=p['code'], entry_date=p['date'], exit_date=t, ret=r, pnl=p['size'] * r, kind=p['kind']))
+            trades.append(dict(code=p['code'], entry_date=p['date'], exit_date=t, ret=r, pnl=p['size'] * r, kind=p['kind'], entry=p['entry'], exit=px_exit, size=p['size']))
         open_pos = still
         # 2) 신규 주문
         if mfilter is not None and not mfilter(t):
@@ -136,14 +136,14 @@ def run(strategy, K=5, mfilter=None, label=None, start=START, end=END, record=Fa
                     x = intraday_exit(b.Open, b.High, b.Low, b.Close, e, stop, tgt, kind)
                     r = x * (1 - SELL_COST) / (e * (1 + BUY_COST)) - 1
                     eq += size * r
-                    trades.append(dict(code=o.code, entry_date=t, exit_date=t, ret=r, pnl=size * r, kind=kind))
+                    trades.append(dict(code=o.code, entry_date=t, exit_date=t, ret=r, pnl=size * r, kind=kind, entry=e, exit=x, size=size))
                 else:
                     # 진입 당일 손절(종가 진입 제외)
                     if kind != 'close' and stop is not None and b.Low <= stop:
                         x = stop if kind != 'open' else min(stop, b.Open)
                         r = x * (1 - SELL_COST) / (e * (1 + BUY_COST)) - 1
                         eq += size * r
-                        trades.append(dict(code=o.code, entry_date=t, exit_date=t, ret=r, pnl=size * r, kind=kind)); continue
+                        trades.append(dict(code=o.code, entry_date=t, exit_date=t, ret=r, pnl=size * r, kind=kind, entry=e, exit=x, size=size)); continue
                     maxd = o.hold if isinstance(o.hold, (int, np.integer)) else 1
                     open_pos.append(dict(code=o.code, date=t, entry=e, size=size, stop=stop, tgt=tgt, hold=o.hold,
                                          days=0, maxd=maxd, kind=kind, exit_fn=o.get('exit_fn') if 'exit_fn' in o else None))

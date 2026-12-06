@@ -15,7 +15,21 @@ T['m']=pd.to_datetime(T.entry_date).dt.strftime('%Y-%m')
 months=pd.period_range('2025-12','2026-12',freq='M').strftime('%Y-%m')
 mg=T.groupby('m').agg(n=('ret','size'),pnl=('pnl','sum'),win=('ret',lambda x:(x>0).mean()*100))
 monthly=[dict(m=m,n=int(mg.n.get(m,0)),pnl=round(float(mg.pnl.get(m,0))),win=round(float(mg.win.get(m,0)),1)) for m in months]
-trades=[dict(e=str(pd.Timestamp(r.entry_date).date()),x=str(pd.Timestamp(r.exit_date).date()),code=r.code,name=r.name,ret=round(r.ret*100,2),pnl=round(r.pnl)) for r in T.itertuples()]
+sigs={}
+for x in D:
+    a=CB(x,D[x]); b=VBC(x,D[x]); sigs[x]=(a.order.fillna(False).astype(bool),b.order.fillna(False).astype(bool),D[x].Volume/D[x].vma20.shift(1))
+def sigtype(code,t):
+    a,b,v=sigs[code]; return ('종가베팅' if a.get(t,False) else '변동성돌파 확정' if b.get(t,False) else '-'), round(float(v.get(t,np.nan)),2)
+trades=[]
+for i,r in enumerate(T.itertuples(),1):
+    st,vx=sigtype(r.code,pd.Timestamp(r.entry_date))
+    trades.append(dict(no=i,e=str(pd.Timestamp(r.entry_date).date()),x=str(pd.Timestamp(r.exit_date).date()),code=r.code,name=r.name,
+        ep=round(float(r.entry)),xp=round(float(r.exit)),ret=round(r.ret*100,2),gross=round((r.exit/r.entry-1)*100,2),pnl=round(r.pnl),size=round(r.size),sig=st,volx=vx,reason='익일 시가 청산'))
+ohlc={}
+for x in D:
+    d=D[x][(D[x].index>=START-pd.Timedelta(days=45))&(D[x].index<=END)]
+    ohlc[x]=dict(d=[str(t.date()) for t in d.index],o=d.Open.round(2).tolist(),h=d.High.round(2).tolist(),l=d.Low.round(2).tolist(),c=d.Close.round(2).tolist(),
+                 ma5=d.ma5.round(1).tolist(),ma20=d.ma20.round(1).tolist())
 st=T.groupby('name').agg(n=('ret','size'),pnl=('pnl','sum'),avg=('ret','mean')).sort_values('pnl')
 stocks=[dict(name=n,n=int(r.n),pnl=round(r.pnl),avg=round(r.avg*100,2)) for n,r in st.iterrows()]
 R=pd.read_csv('all_50_runs.csv')
@@ -34,6 +48,12 @@ summary=dict(seed=SEED,final=int(c.iloc[-1]),ret=best['ret'],H1=best['H1'],H2=be
              kospi=round((kc.iloc[-1]/a-1)*100,1),kospiH1=round((m/a-1)*100,1),kospiH2=round((kc.iloc[-1]/m-1)*100,1),ew=round((ew.iloc[-1]/SEED-1)*100,1),
              start=str(START.date()),end=str(END.date()),mid=str(MID.date()),peak=int(c.max()),peakDate=str(c.idxmax().date()))
 uni=[dict(code=r.Code,name=r.Name,marcap=round(r.MarcapAtStart/1e12,1)) for r in U.itertuples()]
-json.dump(dict(summary=summary,curve=curve,monthly=monthly,trades=trades,stocks=stocks,runs=runs,decomp=decomp,universe=uni,generated='2026-12-06'),
-          open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','docs','data.json'),'w',encoding='utf-8'),ensure_ascii=False)
+def clean(o):
+    if isinstance(o,dict): return {k:clean(v) for k,v in o.items()}
+    if isinstance(o,list): return [clean(v) for v in o]
+    if isinstance(o,(float,np.floating)): return None if not np.isfinite(o) else float(o)
+    if isinstance(o,np.integer): return int(o)
+    return o
+json.dump(clean(dict(ohlc=ohlc,summary=summary,curve=curve,monthly=monthly,trades=trades,stocks=stocks,runs=runs,decomp=decomp,universe=uni,generated='2026-12-06')),
+          open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','docs','data.json'),'w',encoding='utf-8'),ensure_ascii=False,allow_nan=False)
 print(summary); print(decomp); print(len(trades),'trades')
