@@ -1,0 +1,179 @@
+"""10년 코스피200 고속 시뮬레이터 (numpy 행렬)
+- 날짜×종목 행렬. 유니버스: 매년 첫 거래일 '종가×현재 상장주식수' 상위 200 (생존편향 있음)
+- 주문은 전일 정보(+당일 시가)로만 결정, 체결은 당일 OHLC로 판정(손절 우선, 지정가는 목표 미인정)
+- 비용: 수수료 0.015%×2 + 슬리피지 0.05%×2 + 연도별 증권거래세(농특세 포함)
+- 데이터 오류(일간 ±31% 초과) 구간: 진입 금지, 보유 중이면 전일 종가로 청산
+"""
+import os, numpy as np, pandas as pd
+HERE = os.path.dirname(os.path.abspath(__file__))
+SEED = 100_000_000
+START, END = pd.Timestamp('2016-12-05'), pd.Timestamp('2026-12-04')
+SPLIT = pd.Timestamp('2022-01-01')   # 앞 5년 / 뒤 5년
+FEE, SLIP = 0.00015, 0.0005
+TAX = {2015: .003, 2016: .003, 2017: .003, 2018: .003, 2019: .0025, 2020: .0025, 2021: .0023, 2022: .0023, 2023: .002, 2024: .0018, 2025: .0015, 2026: .002}
+
+px = pd.read_pickle(os.path.join(HERE, 'prices10.pkl'))
+META = pd.read_csv(os.path.join(HERE, 'meta10.csv'), dtype={'Code': str})
+NAMES = dict(zip(META.Code, META.Name)); SHARES = dict(zip(META.Code, META.Shares))
+KS = px['KOSPI']
+DATES = KS.index[(KS.index >= '2015-06-01') & (KS.index <= END)]
+CODES = list(META.Code)
+T, N = len(DATES), len(CODES)
+
+
+def mat(col):
+    return np.column_stack([px[c][col].reindex(DATES).to_numpy(dtype=float) for c in CODES])
+
+
+O, H, L, Cl, V = mat('Open'), mat('High'), mat('Low'), mat('Close'), mat('Volume')
+# 거래 정지/결측 처리
+bad_bar = ~np.isfinite(Cl) | (V <= 0) | (O <= 0) | ~np.isfinite(O)
+prevC = np.vstack([np.full(N, np.nan), Cl[:-1]])
+jump = (np.abs(Cl / prevC - 1) > 0.31) | (np.abs(O / prevC - 1) > 0.31)
+BAD = bad_bar | jump
+BAD_NEXT = np.vstack([BAD[1:], np.zeros(N, bool)])
+
+def sma(x, n):
+    df = pd.DataFrame(x); return df.rolling(n, min_periods=n).mean().to_numpy()
+
+def rmax(x, n):
+    return pd.DataFrame(x).rolling(n, min_periods=n).max().to_numpy()
+
+def shift(x, k=1):
+    out = np.full_like(x, np.nan, dtype=float) if x.dtype != bool else np.zeros_like(x)
+    if k > 0: out[k:] = x[:-k]
+    else: out[:k] = x[-k:]
+    return out
+
+MA = {n: sma(Cl, n) for n in (5, 10, 20, 60, 120)}
+VMA20 = sma(V, 20)
+HH = {n: rmax(H, n) for n in (20, 60)}
+BODY = (Cl - O) / O
+RNG = H - L
+CLV = np.where(RNG > 0, (Cl - L) / np.where(RNG > 0, RNG, 1), 0.5)
+UPW = (H - np.maximum(O, Cl)) / O
+GAP = O / prevC - 1
+RET = Cl / prevC - 1
+DISP20 = Cl / MA[20] - 1
+
+# 유니버스: 매년 첫 거래일 시총 상위 200
+UNIV = np.zeros((T, N), bool)
+sh = np.array([SHARES[c] for c in CODES], float)
+years = DATES.year
+for y in range(2016, 2027):
+    idx = np.where(years == y)[0]
+    if not len(idx): continue
+    i0 = idx[0]
+    cap = Cl[i0] * sh
+    cap[~np.isfinite(cap)] = -1
+    # 상장 후 120일 미만 제외
+    hist = np.isfinite(Cl[max(0, i0 - 120):i0 + 1]).sum(0) >= 100
+    cap[~hist] = -1
+    top = np.argsort(-cap)[:200]
+    m = np.zeros(N, bool); m[top] = cap[top] > 0
+    UNIV[idx] = m
+
+kc = KS.Close.reindex(DATES).to_numpy(float)
+KMA20, KMA60 = pd.Series(kc).rolling(20).mean().to_numpy(), pd.Series(kc).rolling(60).mean().to_numpy()
+MF = {'none': np.ones(T, bool), 'ma20': kc > KMA20, 'ma60': kc > KMA60}
+# 필터는 '결정 시점' 기준: 종가 진입 전략은 당일 종가, 시가/장중 진입은 전일 종가 사용
+MF_PREV = {k: np.r_[True, v[:-1]] for k, v in MF.items()}
+
+S0 = int(np.searchsorted(DATES, START)); TAXV = np.array([TAX[y] for y in years])
+
+
+def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override=None):
+    """spec: dict(order, score, kind, lvl, stop, tgt, hold, maxd, exit_ma)
+    kind: open|stop|limit|close ; hold: 'day'|'next_open'|'next_close'|'nd'(maxd일 보유 후 종가)|'ma'(exit_ma 종가 이탈, maxd 한도)"""
+    s = S0 if start is None else int(np.searchsorted(DATES, start))
+    e = T - 1 if end is None else int(np.searchsorted(DATES, end, side='right')) - 1
+    order = spec['order'] if order_override is None else order_override
+    kind = spec['kind']; hold = spec['hold']
+    order = order & UNIV & ~BAD
+    if kind == 'close' or hold != 'day':
+        order = order & ~BAD_NEXT
+    fm = (MF if kind == 'close' else MF_PREV)[mf]
+    score = np.nan_to_num(spec['score'], nan=-1e9)
+    lvl, stop, tgt = spec.get('lvl'), spec.get('stop'), spec.get('tgt')
+    maxd = spec.get('maxd', 1); exit_ma = spec.get('exit_ma')
+    eq = float(SEED); pos = []; trades = []; curve = np.empty(e - s + 1)
+    for t in range(s, e + 1):
+        # 1) 보유 청산
+        keep = []
+        for p in pos:
+            j = p['j']; px_exit = None
+            if BAD[t, j]:
+                px_exit = Cl[t - 1, j]
+            elif hold == 'next_open':
+                px_exit = O[t, j]
+            else:
+                if p['stop'] is not None and L[t, j] <= p['stop']:
+                    px_exit = min(p['stop'], O[t, j])
+                elif p['tgt'] is not None and H[t, j] >= p['tgt']:
+                    px_exit = max(p['tgt'], O[t, j])
+                elif hold == 'next_close' or (t - p['t0']) >= p['maxd'] or (exit_ma is not None and Cl[t, j] < exit_ma[t, j]):
+                    px_exit = Cl[t, j]
+            if px_exit is None:
+                keep.append(p); continue
+            r = px_exit * (1 - FEE - SLIP - TAXV[t]) / (p['e'] * (1 + FEE + SLIP)) - 1
+            eq += p['size'] * r
+            trades.append((p['t0'], t, j, r, p['size'] * r, p['e'], px_exit))
+        pos = keep
+        # 2) 신규
+        slots = K - len(pos)
+        if slots > 0 and fm[t]:
+            cand = np.where(order[t])[0]
+            if len(cand):
+                held = {p['j'] for p in pos}
+                cand = [j for j in cand[np.argsort(-score[t, cand])] if j not in held][:slots]
+                size = eq / K
+                for j in cand:
+                    o_, h_, l_, c_ = O[t, j], H[t, j], L[t, j], Cl[t, j]
+                    if kind == 'open': en = o_
+                    elif kind == 'stop':
+                        if h_ < lvl[t, j]: continue
+                        en = max(o_, lvl[t, j])
+                    elif kind == 'limit':
+                        if l_ > lvl[t, j]: continue
+                        en = min(o_, lvl[t, j])
+                    else: en = c_
+                    st = None if stop is None or not np.isfinite(stop[t, j]) else stop[t, j]
+                    tg = None if tgt is None or not np.isfinite(tgt[t, j]) else tgt[t, j]
+                    if st is not None and st >= en: continue
+                    x = None
+                    if kind != 'close':
+                        if st is not None and l_ <= st:
+                            x = min(st, o_) if kind == 'open' else st
+                        elif hold == 'day':
+                            x = tg if (tg is not None and kind != 'limit' and h_ >= tg) else c_
+                    if x is not None:
+                        r = x * (1 - FEE - SLIP - TAXV[t]) / (en * (1 + FEE + SLIP)) - 1
+                        eq += size * r; trades.append((t, t, j, r, size * r, en, x)); continue
+                    pos.append(dict(j=j, t0=t, e=en, size=size, stop=st, tgt=tg, maxd=maxd))
+        mtm = eq + sum(p['size'] * (Cl[t, p['j']] / p['e'] - 1) for p in pos if np.isfinite(Cl[t, p['j']]))
+        curve[t - s] = mtm
+    return report(curve, trades, s, e, record)
+
+
+def report(curve, trades, s, e, record):
+    c = np.r_[SEED, curve]
+    dd = (c / np.maximum.accumulate(c) - 1).min() * 100
+    tr = np.array([x[3] for x in trades]) if trades else np.zeros(0)
+    yrs = (e - s + 1) / 245
+    out = dict(ret=round((c[-1] / SEED - 1) * 100, 1), cagr=round(((c[-1] / SEED) ** (1 / yrs) - 1) * 100, 2), mdd=round(dd, 1),
+               n=len(tr), win=round((tr > 0).mean() * 100, 1) if len(tr) else 0, avg=round(tr.mean() * 100, 3) if len(tr) else 0,
+               pf=round(tr[tr > 0].sum() / -tr[tr < 0].sum(), 2) if (tr < 0).any() else np.nan, final=int(c[-1]))
+    # 연도별 수익률
+    d = DATES[s:e + 1]; ser = pd.Series(curve, index=d)
+    yr = ser.groupby(d.year).last(); prev = np.r_[SEED, yr.values[:-1]]
+    out['yearly'] = dict(zip(yr.index.astype(int), np.round((yr.values / prev - 1) * 100, 1)))
+    pre = ser[ser.index < SPLIT]
+    if len(pre) and len(pre) < len(ser):
+        v0 = pre.iloc[-1]; ny1 = len(pre) / 245; ny2 = (len(ser) - len(pre)) / 245
+        out['IS'] = round(((v0 / SEED) ** (1 / ny1) - 1) * 100, 2); out['OOS'] = round(((ser.iloc[-1] / v0) ** (1 / ny2) - 1) * 100, 2)
+    t0 = np.array([x[0] for x in trades]) if trades else np.zeros(0, int); si = np.searchsorted(DATES, SPLIT)
+    out['avgIS'] = round(tr[t0 < si].mean() * 100, 3) if (t0 < si).any() else np.nan
+    out['avgOOS'] = round(tr[t0 >= si].mean() * 100, 3) if (t0 >= si).any() else np.nan
+    if record:
+        out['curve'] = ser; out['trades'] = pd.DataFrame(trades, columns=['t0', 't1', 'j', 'ret', 'pnl', 'entry', 'exit'])
+    return out

@@ -112,23 +112,81 @@ tr.sel.win td:first-child{box-shadow:inset 3px 0 0 var(--up)}
 <body>
 <header class="top">
   <div class="brand">주식 자동매매 시뮬레이션</div>
-  <div class="badge-live"><i></i>가상 데이터 · 코스피50 · 1년</div>
+  <div class="badge-live"><i></i>가상 데이터 · 백테스트</div>
 </header>
 <div class="layout">
 <nav class="side" id="side">
-  <h4>대시보드</h4>
-  <a href="#overview" data-p="overview"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg>투자 성과</a>
+  <h4>10년 · 코스피200</h4>
+  <a href="#y10" data-p="y10"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg>10년 성과</a>
+  <a href="#y10runs" data-p="y10runs"><svg viewBox="0 0 24 24"><circle cx="7" cy="15" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="17" cy="13" r="2"/><path d="M3 21h18"/></svg>500회 실험</a>
+  <a href="#y10val" data-p="y10val"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7.5-7 9-4-1.5-7-5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>검증 · 반대 검증</a>
+  <a href="#y10chart" data-p="y10chart"><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16"/><rect x="4" y="8" width="6" height="7" rx="1"/><rect x="14" y="6" width="6" height="9" rx="1"/></svg>차트 분석 · 재학습</a>
+  <h4>1년 · 코스피50</h4>
+  <a href="#overview" data-p="overview"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg>1년 성과</a>
   <a href="#review" data-p="review"><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16"/><rect x="4" y="8" width="6" height="7" rx="1"/><rect x="14" y="6" width="6" height="9" rx="1"/></svg>매매 복기</a>
   <a href="#compare" data-p="compare"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>전략 비교</a>
   <h4>학습</h4>
-  <a href="#method" data-p="method"><svg viewBox="0 0 24 24"><path d="M12 3l8 4-8 4-8-4 8-4z"/><path d="M4 12l8 4 8-4M4 17l8 4 8-4"/></svg>MY 매매법</a>
+  <a href="#method" data-p="method"><svg viewBox="0 0 24 24"><path d="M12 3l8 4-8 4-8-4 8-4z"/><path d="M4 12l8 4 8-4M4 17l8 4 8-4"/></svg>MY 매매법 v1</a>
   <a href="#books" data-p="books"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13"/></svg>책 vs 시뮬레이션</a>
   <div class="foot" id="foot"></div>
 </nav>
 <main>
 
+<section class="page" id="p-y10">
+  <h1>10년 성과 · 코스피200</h1>
+  <p class="sub" style="margin-top:-8px" id="y10Sub"></p>
+  <div class="strip" id="y10Strip"></div>
+  <div class="bar" id="y10Bar"></div>
+  <div class="panel hero">
+    <div class="panel-h"><div><h2>평가금액 추이 (로그 스케일)</h2><div class="sub">시드 1억원 · 점선 = 앞 5년 / 뒤 5년 경계 · 로그 축이라 같은 높이 = 같은 수익률</div></div><div class="legend box" id="y10Legend"></div></div>
+    <div id="y10Eq"></div>
+  </div>
+  <div class="panel"><div class="panel-h"><div><h2>연도별 수익률</h2><div class="sub">MY v2 · MY v1(1년 결과) · 코스피</div></div><div class="legend box"><span><i style="background:var(--up)"></i>MY v2</span><span><i style="background:#6aa8f0"></i>MY v1</span><span><i style="background:#f5a25d"></i>코스피</span></div></div><div id="y10Year"></div></div>
+</section>
+
+<section class="page" id="p-y10runs">
+  <h1>500회 실험</h1>
+  <div class="strip" id="y10rStrip"></div>
+  <div class="panel hero" style="margin-top:16px">
+    <div class="panel-h"><div><h2>앞 5년 vs 뒤 5년 연수익률 (500개 실험)</h2><div class="sub">오른쪽 위 = 두 기간 모두 좋음 · 점선 = 코스피 연수익률 · 점에 마우스를 올리면 상세</div></div><div class="legend box" id="scLegend"></div></div>
+    <div id="y10Scatter"></div>
+  </div>
+  <div class="panel"><div class="panel-h"><h2>계열별 결과</h2><span class="sub">13개 책 기법 계열 · 연수익률(CAGR) 기준</span></div><table id="famTable"></table></div>
+  <div class="panel"><div class="panel-h"><h2>전체 실험 표</h2><select id="famSel"></select></div><div class="scroll"><table id="y10RunsTable"></table></div></div>
+</section>
+
+<section class="page" id="p-y10val">
+  <h1>검증 · 반대 검증</h1>
+  <div class="strip" id="valStrip"></div>
+  <div class="row2 eq" style="margin-top:16px">
+    <div class="panel"><div class="panel-h"><div><h2>① 자체 검증: 앞 5년 1등 → 뒤 5년</h2><div class="sub">앞 5년 성적만 보고 고른 상위 10개의 뒤 5년 성적</div></div></div><table id="vTopIS"></table></div>
+    <div class="panel"><div class="panel-h"><div><h2>② 반대 검증: 뒤 5년 1등 → 앞 5년</h2><div class="sub">시간을 뒤집어 고른 상위 10개의 앞 5년 성적</div></div></div><table id="vTopOOS"></table></div>
+  </div>
+  <div class="panel hero"><div class="panel-h"><div><h2>③ 플라시보 · 운 검증</h2><div class="sub">같은 종목·같은 신호 수로 날짜만 무작위(플라시보 100회) / 완전 무작위 진입 200회 / 후보 매매법</div></div>
+    <div class="legend box"><span><i style="background:#6aa8f0"></i>플라시보</span><span><i style="background:#7d8790"></i>무작위 진입</span><span><i style="background:var(--up)"></i>후보</span></div></div><div id="vHist"></div></div>
+  <div class="row2 eq">
+    <div class="panel"><div class="panel-h"><div><h2>④ 신호 반전 · 타이밍 이동</h2><div class="sub">후보 대비 연수익률 — 신호를 뒤집거나 하루 늦추면?</div></div></div><div id="vTiming"></div></div>
+    <div class="panel"><div class="panel-h"><div><h2>⑤ 체결 비용 민감도</h2><div class="sub">편도 슬리피지에 따른 연수익률</div></div></div><div id="vCost"></div></div>
+  </div>
+  <div class="panel"><div class="panel-h"><div><h2>⑥ 파라미터 주변 안정성</h2><div class="sub">돌파 기준(20/60일) × 거래량 배수 × 몸통 — 연수익률(앞 5년 / 뒤 5년)</div></div></div><div id="vNeighbor"></div></div>
+</section>
+
+<section class="page" id="p-y10chart">
+  <h1>차트 분석 · 재학습</h1>
+  <p class="sub" style="margin-top:-8px">종가베팅 신호 8,856건의 다음 날 시가 순수익(비용 차감)을 차트 조건별로 나눔 · 앞 5년/뒤 5년 모두 같은 방향이어야 '규칙'으로 채택</p>
+  <div class="cards" id="chartCards"></div>
+  <div class="panel" style="margin-top:16px"><div class="panel-h"><h2>재학습 규칙 비교 (K=3, 코스피&gt;20일선)</h2></div><table id="relearnTable"></table></div>
+  <div class="panel"><div class="panel-h"><h2>MY 매매법 v2 · 강한 돌파 종가베팅</h2><span class="pill ok">10년 검증 통과</span></div>
+    <div class="cards">
+      <div class="card"><h3>① 시장</h3><ul><li>코스피 종가 &gt; 20일선일 때만</li><li>코스피 시총 상위 200 종목</li></ul></div>
+      <div class="card"><h3>② 기본 돌파 (모두 충족)</h3><ul><li>종가 &gt; 20일 최고가</li><li>양봉 몸통 2% 이상, 종가가 당일 범위 상위 30%</li><li>거래량 ≥ 20일 평균 1.5배</li></ul></div>
+      <div class="card"><h3>③ 강한 돌파 (하나 이상)</h3><ul><li>거래량 ≥ 20일 평균 5배</li><li>몸통 ≥ 12%</li><li>20일선 이격 ≥ 20%</li><li>5일 상승률 ≥ 25%</li></ul></div>
+      <div class="card"><h3>④ 매매</h3><ul><li>15:30 종가 매수 → 다음 날 09:00 시가 전량 매도</li><li>동시 3종목, 평가금 1/3씩 · 거래량 배수 큰 순</li></ul></div>
+    </div></div>
+</section>
+
 <section class="page" id="p-overview">
-  <h1>투자 성과</h1>
+  <h1>1년 성과 · 코스피50</h1>
   <div class="strip" id="ovStrip"></div>
   <div class="bar" id="ovBar"></div>
   <div class="panel hero">
@@ -180,8 +238,8 @@ tr.sel.win td:first-child{box-shadow:inset 3px 0 0 var(--up)}
 </section>
 
 <section class="page" id="p-method">
-  <h1>MY 매매법 · 종가 돌파 확정 베팅</h1>
-  <p class="sub" style="margin-top:-8px">시뮬레이션에서 5% 이상 수익을 낸 기법을 합쳐 내재화한 규칙</p>
+  <h1>MY 매매법 v1 · 종가 돌파 확정 베팅</h1>
+  <p class="sub" style="margin-top:-8px">1년 시뮬레이션에서 만든 규칙 · <b class="down">10년 검증에서 변동성돌파 부분이 약해</b> <a href="#y10chart">MY v2</a>로 대체됨 (10년 연 9.3%, 최대 낙폭 −50.8%)</p>
   <div class="cards">
     <div class="card"><h3>① 시장 조건</h3><ul><li>코스피 종가 &gt; 20일선일 때만 매매</li><li>아니면 전액 현금 (후반기 폭락장 −39%를 −3%로 방어)</li></ul></div>
     <div class="card"><h3>② 매수 — 종가 (15:20 판단, 15:30 체결)</h3><ul>
@@ -427,15 +485,115 @@ function renderBooks(){
     BOOKS.map(b=>`<tr><td class="l"><b>${b[0]}</b></td><td class="l note">${b[1]}</td><td><span class="pill ${b[2]}">${L[b[2]]}</span></td><td class="l" style="white-space:normal">${b[3]}</td></tr>`).join('')+'</tbody>';
 }
 
+/* ---------- 10년 · 코스피200 ---------- */
+let D10=null;
+const FAMC={A:'#5ef0a6',B:'#6aa8f0',C:'#8f7cf0',D:'#ff6f61',E:'#e3504a',F:'#f5a25d',G:'#c9a227',H:'#d46ab0',I:'#9a7b5a',J:'#7d8790',K:'#4fc3c7',L:'#b8e986',M:'#ffffff'};
+const famKey=f=>f[0];
+function renderY10(){const S=D10.summary;
+  $('#y10Sub').textContent=`${dot(S.start)} – ${dot(S.end)} · 매년 시총 상위 200 · 시드 1억원 · 연도별 증권거래세 반영 · MY 매매법 v2(강한 돌파 종가베팅)`;
+  $('#y10Strip').innerHTML=stripHTML([['연평균 수익률 (10년)',pct(S.cagr,1),sg(S.cagr)],['코스피 연평균',pct(S.kospiCagr,1),sg(S.kospiCagr)],['최대 낙폭',pct(S.mdd),'down']]);
+  $('#y10Bar').innerHTML=`<div class="stat"><span class="k">최종 평가금</span><span class="v">${(S.final/1e8).toFixed(2)}억원</span></div>
+   <div class="stat"><span class="k">누적</span><span class="v up">${pct(S.ret,0)}</span></div>
+   <div class="stat"><span class="k">앞 5년 / 뒤 5년</span><span class="v"><span class="${sg(S.IS)}">${pct(S.IS)}</span> / <span class="${sg(S.OOS)}">${pct(S.OOS)}</span></span></div>
+   <div class="stat"><span class="k">거래 · 승률</span><span class="v">${S.n.toLocaleString()}회 · ${S.win}%</span></div><div class="stat"><span class="k">손익비</span><span class="v">${S.pf}</span></div>`;
+  const ser=[['my','MY v2',C.up,3],['kospi','코스피',C.s2,1.6],['old','MY v1 (1년 규칙)',C.s3,1.6]];
+  $('#y10Legend').innerHTML=ser.map(s=>`<span><i style="background:${s[2]}"></i>${s[1]}</span>`).join('');
+  const box=$('#y10Eq');box.innerHTML='';const W=box.clientWidth||1000,H=440,m={l:66,r:76,t:20,b:28};const P=D10.curve,n=P.length;
+  let lo=1e18,hi=0;P.forEach(p=>ser.forEach(s=>{lo=Math.min(lo,p[s[0]]);hi=Math.max(hi,p[s[0]])}));const L0=Math.log10(lo*0.9),L1=Math.log10(hi*1.1);
+  const x=i=>m.l+i/(n-1)*(W-m.l-m.r),y=v=>m.t+(1-(Math.log10(v)-L0)/(L1-L0))*(H-m.t-m.b);const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},box);glowDefs(svg);
+  [5e7,1e8,2e8,3e8,5e8,1e9,2e9].filter(v=>v>=lo*0.9&&v<=hi*1.1).forEach(v=>{el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:C.grid},svg);txt(svg,m.l-8,y(v)+4,v>=1e8?(v/1e8)+'억':(v/1e4).toLocaleString()+'만',{'text-anchor':'end'})});
+  let ly='';P.forEach((p,i)=>{const yy=p.d.slice(0,4);if(yy!==ly){if(ly)txt(svg,x(i),H-8,yy,{'text-anchor':'middle'});ly=yy}});
+  el('line',{x1:m.l,x2:W-m.r,y1:y(1e8),y2:y(1e8),stroke:C.sub,'stroke-dasharray':'2 4',opacity:.6},svg);
+  const mi=P.findIndex(p=>p.d>='2022-01-01');el('line',{x1:x(mi),x2:x(mi),y1:m.t,y2:H-m.b,stroke:C.sub,'stroke-dasharray':'4 4'},svg);
+  txt(svg,x(mi)-8,m.t-6,'← 앞 5년',{'text-anchor':'end'});txt(svg,x(mi)+8,m.t-6,'뒤 5년 →');
+  const myPath=P.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(p.my).toFixed(1)).join('');el('path',{d:myPath+`L${x(n-1)},${H-m.b}L${x(0)},${H-m.b}Z`,fill:'url(#area)'},svg);
+  const ends=[];ser.slice().reverse().forEach(([k,,c,w])=>{const main=k==='my';el('path',{d:P.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(p[k]).toFixed(1)).join(''),fill:'none',stroke:c,'stroke-width':w,opacity:main?1:.6,filter:main?'url(#glow)':''},svg);ends.push([k,y(P[n-1][k])])});
+  ends.sort((a,b)=>a[1]-b[1]);for(let i=1;i<ends.length;i++)if(ends[i][1]-ends[i-1][1]<14)ends[i][1]=ends[i-1][1]+14;
+  ends.forEach(([k,yy])=>txt(svg,W-m.r+8,yy+4,(P[n-1][k]/1e8).toFixed(2)+'억',{style:k==='my'?`fill:${C.up};font-weight:700;font-size:13px`:`fill:${C.sub}`}));
+  const cr=el('line',{y1:m.t,y2:H-m.b,stroke:C.sub,opacity:0},svg);const hit=el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'transparent'},svg);
+  hit.onmousemove=ev=>{const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)*W/r.width,i=Math.max(0,Math.min(n-1,Math.round((px-m.l)/(W-m.l-m.r)*(n-1))));cr.setAttribute('x1',x(i));cr.setAttribute('x2',x(i));cr.setAttribute('opacity',.5);
+    showTip(ev,`<b>${dot(P[i].d)}</b>`+ser.map(s=>`<div class="r"><span><span style="color:${s[2]}">●</span> ${s[1]}</span><span>${(P[i][s[0]]/1e8).toFixed(2)}억 <span class="${sg(P[i][s[0]]-1e8)}">${pct((P[i][s[0]]/1e8-1)*100,0)}</span></span></div>`).join(''))};
+  hit.onmouseleave=()=>{hideTip();cr.setAttribute('opacity',0)};
+  // 연도별 그룹 막대
+  const yb=$('#y10Year');yb.innerHTML='';const Y=D10.yearly.filter(r=>r.y>=2017),W2=yb.clientWidth||1000,H2=280,m2={l:50,r:8,t:14,b:26};const keys=[['my',C.up],['old',C.s3],['kospi',C.s2]];
+  const vals=Y.flatMap(r=>keys.map(k=>r[k[0]]??0)),lo2=Math.min(0,...vals),hi2=Math.max(0,...vals);const gw=(W2-m2.l-m2.r)/Y.length,y2=v=>m2.t+(1-(v-lo2)/(hi2-lo2))*(H2-m2.t-m2.b);
+  const s2=el('svg',{viewBox:`0 0 ${W2} ${H2}`},yb);ticks(lo2,hi2,5).forEach(v=>{el('line',{x1:m2.l,x2:W2-m2.r,y1:y2(v),y2:y2(v),stroke:v===0?C.sub:C.grid},s2);txt(s2,m2.l-6,y2(v)+4,v+'%',{'text-anchor':'end'})});
+  Y.forEach((r,i)=>{const gx=m2.l+i*gw,bw=gw*.24;keys.forEach(([k,c],j)=>{const v=r[k]??0;el('rect',{x:gx+gw*.12+j*(bw+2),y:Math.min(y2(v),y2(0)),width:bw,height:Math.max(1,Math.abs(y2(v)-y2(0))),rx:2,fill:c,opacity:k==='my'?1:.7},s2)});
+    txt(s2,gx+gw/2,H2-8,(r.y===2026?'2026*':r.y),{'text-anchor':'middle'});const h=el('rect',{x:gx,y:m2.t,width:gw,height:H2-m2.t-m2.b,fill:'transparent'},s2);
+    h.onmousemove=ev=>showTip(ev,`<b>${r.y}${r.y===2026?' (12/4까지)':''}</b>`+[['MY v2','my'],['MY v1','old'],['코스피','kospi']].map(([l,k])=>`<div class="r"><span>${l}</span><span class="${sg(r[k])}">${pct(r[k]??0)}</span></div>`).join(''));h.onmouseleave=hideTip});
+}
+let FAM='all';
+function renderY10Runs(){const R=D10.runs,S=D10.summary,ok=R.filter(r=>r.n>=200),both=ok.filter(r=>r.IS>S.kospiCagr&&r.OOS>S.kospiCagr).length;
+  $('#y10rStrip').innerHTML=stripHTML([['코스피 이긴 실험 (10년)',R.filter(r=>r.cagr>S.kospiCagr).length+' / 500',''],['두 기간 모두 이김',both+' / 500','up'],['손실 난 실험',R.filter(r=>r.cagr<0).length+' / 500','down']]);
+  const fams=[...new Set(R.map(r=>r.fam))].sort();$('#scLegend').innerHTML=fams.map(f=>`<span><i style="background:${FAMC[famKey(f)]};height:8px;width:8px;border-radius:50%"></i>${f.split(' ')[0]} ${f.split(' ')[1]}</span>`).join('');
+  const box=$('#y10Scatter');box.innerHTML='';const W=box.clientWidth||1000,H=460,m={l:56,r:16,t:14,b:40};
+  const lo=-60,hi=45,x=v=>m.l+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(W-m.l-m.r),y=v=>m.t+(1-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo))*(H-m.t-m.b);const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},box);glowDefs(svg);
+  ticks(lo,hi,7).forEach(v=>{el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:v===0?'#2a3037':C.grid},svg);el('line',{x1:x(v),x2:x(v),y1:m.t,y2:H-m.b,stroke:v===0?'#2a3037':C.grid},svg);txt(svg,m.l-6,y(v)+4,v+'%',{'text-anchor':'end'});txt(svg,x(v),H-m.b+16,v+'%',{'text-anchor':'middle'})});
+  txt(svg,(W+m.l)/2,H-4,'앞 5년 연수익률 (2017–2021)',{'text-anchor':'middle',style:`fill:${C.text}`});txt(svg,14,(H)/2,'뒤 5년',{'text-anchor':'middle',style:`fill:${C.text}`,transform:`rotate(-90 14 ${H/2})`});
+  el('rect',{x:x(S.kospiCagr),y:m.t,width:W-m.r-x(S.kospiCagr),height:y(S.kospiCagr)-m.t,fill:'rgba(94,240,166,.05)'},svg);
+  el('line',{x1:x(S.kospiCagr),x2:x(S.kospiCagr),y1:m.t,y2:H-m.b,stroke:C.s2,'stroke-dasharray':'4 4',opacity:.7},svg);el('line',{x1:m.l,x2:W-m.r,y1:y(S.kospiCagr),y2:y(S.kospiCagr),stroke:C.s2,'stroke-dasharray':'4 4',opacity:.7},svg);
+  txt(svg,W-m.r-4,m.t+14,'두 기간 모두 코스피 초과',{'text-anchor':'end',style:`fill:${C.up}`});
+  el('line',{x1:x(lo),y1:y(lo),x2:x(hi),y2:y(hi),stroke:'#3a424a','stroke-dasharray':'2 5'},svg);
+  ok.concat(R.filter(r=>r.n<200)).forEach(r=>{if(r.IS==null||r.OOS==null)return;const c=FAMC[famKey(r.fam)];const dt=el('circle',{cx:x(r.IS),cy:y(r.OOS),r:r.IS>S.kospiCagr&&r.OOS>S.kospiCagr?5.5:4,fill:c,'fill-opacity':.75,stroke:'#000','stroke-width':1},svg);
+    dt.onmousemove=ev=>showTip(ev,`<b>#${r.run} ${r.name}</b><div class="note">${r.fam} · K=${r.K} · 필터 ${r.mf}</div><div class="r"><span>앞 5년 / 뒤 5년</span><span>${pct(r.IS)} / ${pct(r.OOS)}</span></div><div class="r"><span>10년 연평균</span><span class="${sg(r.cagr)}">${pct(r.cagr)}</span></div><div class="r"><span>최대 낙폭</span><span>${pct(r.mdd)}</span></div><div class="r"><span>거래 · 승률</span><span>${r.n} · ${r.win}%</span></div>`);dt.onmouseleave=hideTip});
+  $('#famTable').innerHTML='<thead><tr><th class="l">계열</th><th>실험 수</th><th>중앙값</th><th>최고</th><th>앞 5년 중앙</th><th>뒤 5년 중앙</th><th>플러스 비율</th></tr></thead><tbody>'+D10.fam.slice().sort((a,b)=>b.med-a.med).map(f=>`<tr><td class="l"><span style="color:${FAMC[famKey(f.fam)]}">●</span> <b>${f.fam}</b></td><td>${f.n}</td><td class="${sg(f.med)}">${pct(f.med)}</td><td class="${sg(f.max)}">${pct(f.max)}</td><td class="${sg(f.IS)}">${pct(f.IS)}</td><td class="${sg(f.OOS)}">${pct(f.OOS)}</td><td>${f.pos.toFixed(0)}%</td></tr>`).join('')+'</tbody>';
+  $('#famSel').innerHTML='<option value="all">전체 계열</option>'+fams.map(f=>`<option value="${f}" ${FAM===f?'selected':''}>${f}</option>`).join('');$('#famSel').onchange=e=>{FAM=e.target.value;renderY10Runs()};
+  const rows=R.filter(r=>FAM==='all'||r.fam===FAM).slice().sort((a,b)=>b.cagr-a.cagr);
+  $('#y10RunsTable').innerHTML='<thead><tr><th>#</th><th class="l">전략</th><th>K</th><th>시장필터</th><th>10년 연평균</th><th>앞 5년</th><th>뒤 5년</th><th>최대 낙폭</th><th>거래</th><th>승률</th><th>평균</th></tr></thead><tbody>'+
+   rows.map(r=>`<tr><td>${r.run}</td><td class="l" style="white-space:normal;min-width:240px">${r.name}</td><td>${r.K}</td><td>${r.mf}</td><td class="${sg(r.cagr)}"><b>${pct(r.cagr)}</b></td><td class="${sg(r.IS)}">${r.IS==null?'-':pct(r.IS)}</td><td class="${sg(r.OOS)}">${r.OOS==null?'-':pct(r.OOS)}</td><td class="down">${pct(r.mdd)}</td><td>${r.n}</td><td>${r.win}%</td><td class="${sg(r.avg)}">${pct(r.avg,2)}</td></tr>`).join('')+'</tbody>';
+}
+function renderY10Val(){const V=D10.val,c=V.cand;
+  $('#valStrip').innerHTML=stripHTML([['후보 연평균 (종가베팅 3배)',pct(c.cagr),'up'],['플라시보 최고 (100회)',pct(V.placebo.max),'down'],['무작위 최고 (200회)',pct(V.random.max),'down']]);
+  const tb=(rows,first)=>'<thead><tr><th class="l">전략</th><th>'+(first==='IS'?'앞 5년':'뒤 5년')+'</th><th>'+(first==='IS'?'→ 뒤 5년':'→ 앞 5년')+'</th><th>낙폭</th></tr></thead><tbody>'+
+    rows.map(r=>{const a=first==='IS'?r.IS:r.OOS,b=first==='IS'?r.OOS:r.IS;return `<tr><td class="l" style="white-space:normal">${r.name}<div class="note">K=${r.K} · ${r.mf}</div></td><td class="${sg(a)}">${pct(a)}</td><td class="${sg(b)}"><b>${pct(b)}</b></td><td class="down">${pct(r.mdd)}</td></tr>`}).join('')+'</tbody>';
+  $('#vTopIS').innerHTML=tb(V.top_is,'IS');$('#vTopOOS').innerHTML=tb(V.top_oos,'OOS');
+  // histogram
+  const box=$('#vHist');box.innerHTML='';const W=box.clientWidth||1000,H=260,m={l:44,r:16,t:20,b:30};const lo=-35,hi=25,bwv=1;
+  const x=v=>m.l+(v-lo)/(hi-lo)*(W-m.l-m.r);const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},box);glowDefs(svg);
+  const bins=(vals)=>{const b={};vals.forEach(v=>{const k=Math.floor(v/bwv)*bwv;b[k]=(b[k]||0)+1});return b};const bp=bins(V.placebo.vals),br=bins(V.random.vals);
+  const mx=Math.max(...Object.values(bp),...Object.values(br));const y=v=>H-m.b-(v/mx)*(H-m.t-m.b);
+  ticks(lo,hi,6).forEach(v=>{el('line',{x1:x(v),x2:x(v),y1:m.t,y2:H-m.b,stroke:C.grid},svg);txt(svg,x(v),H-m.b+16,v+'%',{'text-anchor':'middle'})});
+  [[br,C.s4],[bp,C.s3]].forEach(([b,col])=>Object.entries(b).forEach(([k,v])=>el('rect',{x:x(+k)+1,y:y(v),width:Math.max(1,x(+k+bwv)-x(+k)-2),height:H-m.b-y(v),rx:2,fill:col,opacity:.85},svg)));
+  el('line',{x1:x(c.cagr),x2:x(c.cagr),y1:m.t,y2:H-m.b,stroke:C.up,'stroke-width':3,filter:'url(#glow)'},svg);txt(svg,x(c.cagr)-6,m.t+10,`후보 ${pct(c.cagr)}`,{'text-anchor':'end',style:`fill:${C.up};font-weight:700;font-size:13px`});
+  el('line',{x1:x(D10.summary.kospiCagr),x2:x(D10.summary.kospiCagr),y1:m.t,y2:H-m.b,stroke:C.s2,'stroke-dasharray':'4 4'},svg);txt(svg,x(D10.summary.kospiCagr)-4,m.t+28,'코스피',{'text-anchor':'end',style:`fill:${C.s2}`});
+  txt(svg,x(-25),m.t+10,`무작위 진입 평균 ${pct(V.random.mean)}`,{'text-anchor':'middle'});txt(svg,x(-11),m.t+10,`플라시보 평균 ${pct(V.placebo.mean)}`,{'text-anchor':'middle'});
+  // timing bars
+  const items=[{k:'후보 (신호 당일 종가→익일 시가)',v:c.cagr},{k:'거울 신호 (하락 돌파 매수)',v:V.mirror.cagr},{k:'하루 늦게 매수',v:V.late1.cagr},{k:'익일 종가 매도',v:V.exits.next_close.cagr},{k:'2일 보유',v:V.exits.nd2.cagr},{k:'5일 보유',v:V.exits.nd5.cagr}];
+  hbars($('#vTiming'),items,{label:it=>it.k.length>12?it.k.slice(0,12)+'…':it.k,value:it=>it.v,fmt:v=>pct(v),tipf:it=>`<b>${it.k}</b><div class="r"><span>10년 연평균</span><span>${pct(it.v)}</span></div>`});
+  const ci=[{k:'0.05% (기본)',v:c.cagr},{k:'0.10%',v:V.slip['0.10%'].cagr},{k:'0.20%',v:V.slip['0.20%'].cagr}];
+  hbars($('#vCost'),ci,{label:it=>it.k,value:it=>it.v,fmt:v=>pct(v),tipf:it=>`<b>슬리피지 ${it.k}</b><div class="r"><span>10년 연평균</span><span>${pct(it.v)}</span></div>`});
+  $('#vCost').insertAdjacentHTML('beforeend','<p class="note">⚠ 가장 큰 약점. 종가·시가 동시호가로 체결해야 슬리피지를 0.05~0.10%로 묶을 수 있음. 재학습 규칙(MY v2)은 0.15%에서도 연 13.9% 유지.</p>');
+  // neighbors heat table
+  const nb=V.neighbors,vxs=[...new Set(nb.map(r=>r.vx))];const cell=v=>{const a=Math.max(0,Math.min(1,(v-10)/14));return `background:rgba(94,240,166,${(0.08+a*.5).toFixed(2)})`};
+  let h='<table><thead><tr><th class="l">돌파 · 몸통</th>'+vxs.map(v=>`<th>거래량 ${v}배</th>`).join('')+'</tr></thead><tbody>';
+  [[20,.02],[20,.03],[60,.02],[60,.03]].forEach(([hh,b])=>{h+=`<tr><td class="l"><b>${hh}일 고점</b> · 몸통 ${b*100}%</td>`+vxs.map(v=>{const r=nb.find(z=>z.hh===hh&&z.vx===v&&z.b===b);return `<td style="${cell(r.cagr)}"><b>${pct(r.cagr)}</b><div class="note">${pct(r.IS,0)} / ${pct(r.OOS,0)} · 낙폭 ${pct(r.mdd,0)}</div></td>`}).join('')+'</tr>'});
+  $('#vNeighbor').innerHTML=h+'</tbody></table><p class="note">주변 파라미터 20개 모두 연 13~22% · 앞/뒤 5년 모두 플러스 → 특정 숫자에 맞춘 우연(과최적화)이 아님</p>';
+}
+function renderY10Chart(){const CH=D10.chart;
+  const pick=[['거래량 배수','volx'],['양봉 몸통 %','body'],['20일 이격 %','disp20'],['직전 5일 수익 %','ret5'],['종가 위치(CLV)','clv'],['시총 순위','caprank'],['코스피>20일선','mkt20'],['60일 고점도 돌파','brk60']];
+  const lab=(k,v)=>{v=String(v);if(v==='True')return '예';if(v==='False')return '아니오';return v.replace(/\(|\]/g,'').replace(', ','~').replace('1000000000.0','∞').replace('.0~','~').replace(/\.0$/,'')};
+  $('#chartCards').innerHTML=pick.map(([t],i)=>`<div class="card"><h3>${t}</h3><div id="cc${i}"></div></div>`).join('');
+  pick.forEach(([t,col],i)=>{const rows=CH[t];if(!rows)return;const box=$('#cc'+i),W=box.clientWidth||500,rh=26,m={l:84,r:12,t:18,b:4},H=m.t+m.b+rows.length*rh;
+    const vs=rows.flatMap(r=>[r.avgIS,r.avgOOS]),lo=Math.min(-0.4,...vs),hi=Math.max(0.4,...vs),x=v=>m.l+(v-lo)/(hi-lo)*(W-m.l-m.r);const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},box);
+    el('line',{x1:x(0),x2:x(0),y1:m.t-4,y2:H-m.b,stroke:C.sub},svg);txt(svg,x(0),10,'0',{'text-anchor':'middle'});txt(svg,W-m.r,10,'■ 앞5년 ■ 뒤5년',{'text-anchor':'end'});
+    rows.forEach((r,k)=>{const yy=m.t+k*rh,key=Object.keys(r)[0];txt(svg,m.l-8,yy+rh/2+4,lab(key,r[key]),{'text-anchor':'end',style:`fill:${C.text}`});
+      [[r.avgIS,0],[r.avgOOS,1]].forEach(([v,j])=>el('rect',{x:Math.min(x(0),x(v)),y:yy+4+j*9,width:Math.max(1,Math.abs(x(v)-x(0))),height:8,rx:2,fill:v>0?C.up:C.down,opacity:j?1:.55},svg));
+      const h=el('rect',{x:0,y:yy,width:W,height:rh,fill:'transparent'},svg);h.onmousemove=ev=>showTip(ev,`<b>${t}: ${lab(key,r[key])}</b><div class="r"><span>신호 수</span><span>${r.n.toLocaleString()}</span></div><div class="r"><span>평균 순수익</span><span class="${sg(r.avg)}">${pct(r.avg,3)}</span></div><div class="r"><span>앞 5년 / 뒤 5년</span><span>${pct(r.avgIS,3)} / ${pct(r.avgOOS,3)}</span></div><div class="r"><span>승률</span><span>${r.win.toFixed(1)}%</span></div>`);h.onmouseleave=hideTip})});
+  const RL=D10.relearn.filter(r=>r.K===3);
+  $('#relearnTable').innerHTML='<thead><tr><th class="l">규칙</th><th>10년 연평균</th><th>앞 5년</th><th>뒤 5년</th><th>최대 낙폭</th><th>거래</th><th>승률</th><th>거래당 평균</th><th>손익비</th></tr></thead><tbody>'+
+    RL.map(r=>`<tr class="${r.rule.startsWith('R1')?'sel win':''}"><td class="l" style="white-space:normal">${r.rule}</td><td class="${sg(r.cagr)}"><b>${pct(r.cagr)}</b></td><td class="${sg(r.IS)}">${pct(r.IS)}</td><td class="${sg(r.OOS)}">${pct(r.OOS)}</td><td class="down">${pct(r.mdd)}</td><td>${r.n}</td><td>${r.win}%</td><td class="${sg(r.avg)}">${pct(r.avg,2)}</td><td>${r.pf}</td></tr>`).join('')+'</tbody>';
+}
+function need10(fn){return ()=>{if(D10)return fn();fetch('data10.json').then(r=>r.json()).then(d=>{D10=d;fn()})}}
+
 /* ---------- 라우팅 ---------- */
-const PAGES=['overview','review','compare','method','books'];
-const RENDER={overview:renderOverview,review:renderReview,compare:renderCompare,method:renderMethod,books:renderBooks};
-const cur=()=>PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'overview';
+const PAGES=['y10','y10runs','y10val','y10chart','overview','review','compare','method','books'];
+const RENDER={y10:need10(renderY10),y10runs:need10(renderY10Runs),y10val:need10(renderY10Val),y10chart:need10(renderY10Chart),overview:renderOverview,review:renderReview,compare:renderCompare,method:renderMethod,books:renderBooks};
+const cur=()=>PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'y10';
 function route(){const p=cur();$$('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));$$('.side a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));RENDER[p]();scrollTo(0,0)}
 addEventListener('hashchange',route);
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>D&&RENDER[cur()](),150)});
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;
-  $('#foot').innerHTML=`기간 ${dot(d.summary.start)} – ${dot(d.summary.end)}<br>시드 5,000만원 · 비용 왕복 0.33%<br>데이터 생성 ${dot(d.generated)}<br><a href="https://github.com/bledysl-creator/stockinvesting">GitHub 저장소</a>`;
+  $('#foot').innerHTML=`10년: 2016.12 – 2026.12 · 시드 1억<br>1년: ${dot(d.summary.start)} – ${dot(d.summary.end)} · 시드 5천만<br>데이터 생성 ${dot(d.generated)}<br><a href="https://github.com/bledysl-creator/stockinvesting">GitHub 저장소</a>`;
   initReview();route()}).catch(e=>{$('main').innerHTML=`<p class="down">data.json을 불러오지 못했습니다 (${e}). GitHub Pages 또는 로컬 서버로 열어 주세요.</p>`});
 </script>
 </body>
