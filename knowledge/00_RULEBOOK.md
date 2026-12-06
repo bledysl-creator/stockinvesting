@@ -1,6 +1,6 @@
 # 차트 매매 타이밍 룰북 (10권 학습 + 백테스트 검증본)
 
-작성 2026-12-06. 출처 노트: notes_01~08. 검증 코드/데이터: 스크래치패드 bt/ (engine.py, strategies.py, run.py, sellstudy.py, s4fix.py)
+작성 2026-12-06. 출처 노트: notes_01~08. 검증 코드: knowledge/backtest/ (engine.py, strategies.py, run.py, sellstudy.py, s4fix.py). 책 노트(notes_*)는 저작권 때문에 로컬에만 보관
 
 ## 0. 검증 방법
 - 데이터: KRX 일봉 750종목(코스피 시총상위 250 + 코스닥 상위 250 + 기타 무작위 250), 2014~2026.12, 지수 KS11/KQ11.
