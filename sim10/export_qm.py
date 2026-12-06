@@ -1,13 +1,7 @@
 import json, numpy as np, pandas as pd, warnings; warnings.filterwarnings('ignore')
+from jsonclean import clean
 q = pd.read_pickle('q500_all.pkl'); m = pd.read_pickle('m500_all.pkl'); v = pd.read_pickle('v3val.pkl')
 p = '../docs/data10.json'; D = json.load(open(p, encoding='utf-8'))
-def clean(o):
-    if isinstance(o, dict): return {str(k): clean(x) for k, x in o.items()}
-    if isinstance(o, (list, tuple)): return [clean(x) for x in o]
-    if isinstance(o, (np.integer,)): return int(o)
-    if isinstance(o, (float, np.floating)): return None if not np.isfinite(o) else round(float(o), 3)
-    if isinstance(o, (np.bool_,)): return bool(o)
-    return o
 cv = v['curve']; c3 = dict(zip(cv.index.strftime('%Y-%m-%d'), cv.v3))
 for r in D['curve']: r['v3'] = round(c3.get(r['d'], np.nan)) if r['d'] in c3 else None
 QM = q['QM']; R = q['R']

@@ -12,10 +12,23 @@ SPLIT = pd.Timestamp('2022-01-01')   # 앞 5년 / 뒤 5년
 FEE, SLIP = 0.00015, 0.0005
 TAX = {2015: .003, 2016: .003, 2017: .003, 2018: .003, 2019: .0025, 2020: .0025, 2021: .0023, 2022: .0023, 2023: .002, 2024: .0018, 2025: .0015, 2026: .002}
 
-px = pd.read_pickle(os.path.join(HERE, 'prices10.pkl'))
-META = pd.read_csv(os.path.join(HERE, 'meta10.csv'), dtype={'Code': str})
+UNI = os.environ.get('SIM_UNI', 'KS')        # KS: 현재 코스피 상위400 / KQ: 현재 코스닥 상위400 / KSX: 코스피 전체+상장폐지 / KQX: 코스닥 상위400+상장폐지
+STRICT = os.environ.get('SIM_STRICT', '1' if UNI in ('KSX', 'KQX') else '0') == '1'               # 보수적 체결: 급등락을 실제로 인정, 거래정지 중 보유 지속, 데이터 끝(상폐)=−90%
+def _load(pk, mt):
+    return pd.read_pickle(os.path.join(HERE, pk)), pd.read_csv(os.path.join(HERE, mt), dtype={'Code': str})
+if UNI in ('KS', 'KSX'): px, META = _load('prices10.pkl', 'meta10.csv')
+else: px, META = _load('pricesKQ.pkl', 'metaKQ.csv')
+if UNI in ('KSX', 'KQX'):
+    mk = 'KOSPI' if UNI == 'KSX' else 'KOSDAQ'
+    extra = [('pricesKSX.pkl', 'metaKSX.csv')] if UNI == 'KSX' and os.path.exists(os.path.join(HERE, 'pricesKSX.pkl')) else []
+    for pk, mt in extra + [('pricesDL.pkl', 'metaDL.csv')]:
+        p2, m2 = _load(pk, mt)
+        if 'Market' in m2: m2 = m2[m2.Market == mk]
+        m2 = m2[~m2.Code.isin(META.Code) & m2.Code.isin(list(p2))]
+        for c in m2.Code: px[c] = p2[c]
+        META = pd.concat([META, m2[['Code', 'Name', 'Shares']]], ignore_index=True)
 NAMES = dict(zip(META.Code, META.Name)); SHARES = dict(zip(META.Code, META.Shares))
-KS = px['KOSPI']
+KS = px['KOSPI']   # KQ 계열은 이 키에 코스닥 지수가 들어 있음
 DATES = KS.index[(KS.index >= '2015-06-01') & (KS.index <= END)]
 CODES = list(META.Code)
 T, N = len(DATES), len(CODES)
@@ -30,8 +43,9 @@ O, H, L, Cl, V = mat('Open'), mat('High'), mat('Low'), mat('Close'), mat('Volume
 bad_bar = ~np.isfinite(Cl) | (V <= 0) | (O <= 0) | ~np.isfinite(O)
 prevC = np.vstack([np.full(N, np.nan), Cl[:-1]])
 jump = (np.abs(Cl / prevC - 1) > 0.31) | (np.abs(O / prevC - 1) > 0.31)
-BAD = bad_bar | jump
+BAD = bad_bar if STRICT else (bad_bar | jump)
 BAD_NEXT = np.vstack([BAD[1:], np.zeros(N, bool)])
+LASTV = np.array([np.where(~bad_bar[:, j])[0].max() if (~bad_bar[:, j]).any() else -1 for j in range(N)])
 
 def sma(x, n):
     df = pd.DataFrame(x); return df.rolling(n, min_periods=n).mean().to_numpy()
@@ -82,7 +96,7 @@ MF_PREV = {k: np.r_[True, v[:-1]] for k, v in MF.items()}
 S0 = int(np.searchsorted(DATES, START)); TAXV = np.array([TAX[y] for y in years])
 
 
-def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override=None, pause_dd=None, pause_days=10):
+def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override=None, pause_dd=None, pause_days=10, max_part=None):
     """spec: dict(order, score, kind, lvl, stop, tgt, hold, maxd, exit_ma)
     kind: open|stop|limit|close ; hold: 'day'|'next_open'|'next_close'|'nd'(maxd일 보유 후 종가)|'ma'(exit_ma 종가 이탈, maxd 한도)"""
     s = S0 if start is None else int(np.searchsorted(DATES, start))
@@ -90,7 +104,7 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
     order = spec['order'] if order_override is None else order_override
     kind = spec['kind']; hold = spec['hold']
     order = order & UNIV & ~BAD
-    if kind == 'close' or hold != 'day':
+    if (kind == 'close' or hold != 'day') and not STRICT:   # STRICT: 다음 날 거래정지 여부는 미리 알 수 없음
         order = order & ~BAD_NEXT
     fm = mf if isinstance(mf, np.ndarray) else (MF if kind == 'close' else MF_PREV)[mf]
     peak = float(SEED); pause_until = -1
@@ -104,7 +118,10 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
         for p in pos:
             j = p['j']; px_exit = None
             if BAD[t, j]:
-                px_exit = Cl[t - 1, j]
+                if STRICT:
+                    if t > LASTV[j]: px_exit = p['last'] * 0.1      # 상장폐지: 남은 가격 없음 → −90%
+                    else: keep.append(p); continue                  # 거래정지: 재개될 때까지 보유
+                else: px_exit = Cl[t - 1, j]
             elif hold == 'next_open':
                 px_exit = O[t, j]
             else:
@@ -150,11 +167,15 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
                             x = min(st, o_) if kind == 'open' else st
                         elif hold == 'day':
                             x = tg if (tg is not None and kind != 'limit' and h_ >= tg) else c_
+                    if max_part is not None:
+                        size = min(eq / K, max_part * Cl[t, j] * V[t, j])   # 유동성 한도: 당일 거래대금의 일정 비율
                     if x is not None:
                         r = x * (1 - FEE - SLIP - TAXV[t]) / (en * (1 + FEE + SLIP)) - 1
                         eq += size * r; trades.append((t, t, j, r, size * r, en, x)); continue
                     pos.append(dict(j=j, t0=t, e=en, size=size, stop=st, tgt=tg, maxd=maxd))
-        mtm = eq + sum(p['size'] * (Cl[t, p['j']] / p['e'] - 1) for p in pos if np.isfinite(Cl[t, p['j']]))
+        for p in pos:
+            if np.isfinite(Cl[t, p['j']]): p['last'] = Cl[t, p['j']]
+        mtm = eq + sum(p['size'] * (p.get('last', p['e']) / p['e'] - 1) for p in pos)
         curve[t - s] = mtm
     return report(curve, trades, s, e, record)
 
@@ -171,6 +192,7 @@ def report(curve, trades, s, e, record):
     d = DATES[s:e + 1]; ser = pd.Series(curve, index=d)
     yr = ser.groupby(d.year).last(); prev = np.r_[SEED, yr.values[:-1]]
     out['yearly'] = dict(zip(yr.index.astype(int), np.round((yr.values / prev - 1) * 100, 1)))
+    we = ser.groupby(d.to_period('W-FRI')).last(); out['weekly'] = pd.Series(np.r_[we.values[0] / SEED, we.values[1:] / we.values[:-1]] - 1, index=we.index.astype(str))
     me = ser.groupby(d.to_period('M')).last(); out['monthly'] = pd.Series(np.r_[me.values[0] / SEED, me.values[1:] / me.values[:-1]] - 1, index=me.index.astype(str))
     pre = ser[ser.index < SPLIT]
     if len(pre) and len(pre) < len(ser):
