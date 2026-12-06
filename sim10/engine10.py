@@ -82,7 +82,7 @@ MF_PREV = {k: np.r_[True, v[:-1]] for k, v in MF.items()}
 S0 = int(np.searchsorted(DATES, START)); TAXV = np.array([TAX[y] for y in years])
 
 
-def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override=None):
+def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override=None, pause_dd=None, pause_days=10):
     """spec: dict(order, score, kind, lvl, stop, tgt, hold, maxd, exit_ma)
     kind: open|stop|limit|close ; hold: 'day'|'next_open'|'next_close'|'nd'(maxd일 보유 후 종가)|'ma'(exit_ma 종가 이탈, maxd 한도)"""
     s = S0 if start is None else int(np.searchsorted(DATES, start))
@@ -92,7 +92,8 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
     order = order & UNIV & ~BAD
     if kind == 'close' or hold != 'day':
         order = order & ~BAD_NEXT
-    fm = (MF if kind == 'close' else MF_PREV)[mf]
+    fm = mf if isinstance(mf, np.ndarray) else (MF if kind == 'close' else MF_PREV)[mf]
+    peak = float(SEED); pause_until = -1
     score = np.nan_to_num(spec['score'], nan=-1e9)
     lvl, stop, tgt = spec.get('lvl'), spec.get('stop'), spec.get('tgt')
     maxd = spec.get('maxd', 1); exit_ma = spec.get('exit_ma')
@@ -120,8 +121,11 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
             trades.append((p['t0'], t, j, r, p['size'] * r, p['e'], px_exit))
         pos = keep
         # 2) 신규
+        if pause_dd is not None:
+            peak = max(peak, eq)
+            if eq / peak - 1 < -pause_dd and t > pause_until: pause_until = t + pause_days; peak = eq
         slots = K - len(pos)
-        if slots > 0 and fm[t]:
+        if slots > 0 and fm[t] and t > pause_until:
             cand = np.where(order[t])[0]
             if len(cand):
                 held = {p['j'] for p in pos}
@@ -167,6 +171,7 @@ def report(curve, trades, s, e, record):
     d = DATES[s:e + 1]; ser = pd.Series(curve, index=d)
     yr = ser.groupby(d.year).last(); prev = np.r_[SEED, yr.values[:-1]]
     out['yearly'] = dict(zip(yr.index.astype(int), np.round((yr.values / prev - 1) * 100, 1)))
+    me = ser.groupby(d.to_period('M')).last(); out['monthly'] = pd.Series(np.r_[me.values[0] / SEED, me.values[1:] / me.values[:-1]] - 1, index=me.index.astype(str))
     pre = ser[ser.index < SPLIT]
     if len(pre) and len(pre) < len(ser):
         v0 = pre.iloc[-1]; ny1 = len(pre) / 245; ny2 = (len(ser) - len(pre)) / 245
@@ -177,3 +182,13 @@ def report(curve, trades, s, e, record):
     if record:
         out['curve'] = ser; out['trades'] = pd.DataFrame(trades, columns=['t0', 't1', 'j', 'ret', 'pnl', 'entry', 'exit'])
     return out
+
+
+# ---- 시장 상태 지표 ----
+BREADTH = np.nanmean(np.where(UNIV, (Cl > MA[20]).astype(float), np.nan), axis=1)
+_kr = pd.Series(kc).pct_change()
+KVOL20 = _kr.rolling(20).std().to_numpy()
+KVOL_MED = pd.Series(KVOL20).expanding(250).median().to_numpy()
+KMOM20 = kc / np.r_[np.full(20, np.nan), kc[:-20]] - 1
+KMA = {n: pd.Series(kc).rolling(n).mean().to_numpy() for n in (5, 10, 20, 60, 120)}
+GAPDAYS = np.r_[(DATES[1:] - DATES[:-1]).days, 1]   # 다음 거래일까지 달력일수 (≥3: 주말/연휴 보유)
