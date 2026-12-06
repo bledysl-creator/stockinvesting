@@ -6,3 +6,8 @@ knowledge/notes_*.md
 **/cache/
 *.pkl
 __pycache__/
+# 증권사 API 키·토큰 — 절대 업로드 금지
+.env
+.env.*
+!.env.example
+**/kis_token*.json
