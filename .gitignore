@@ -11,3 +11,5 @@ __pycache__/
 .env.*
 !.env.example
 **/kis_token*.json
+# DART 재무 원본(대용량)
+sim10/fin/
