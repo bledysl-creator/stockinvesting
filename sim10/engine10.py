@@ -111,7 +111,14 @@ MF_PREV = {k: np.r_[True, v[:-1]] for k, v in MF.items()}
 S0 = int(np.searchsorted(DATES, START)); TAXV = np.array([TAX[y] for y in years])
 
 
-def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override=None, pause_dd=None, pause_days=10, max_part=None, sizer=None, size_cap=2.0, group=None, max_per_group=None):
+def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override=None, pause_dd=None, pause_days=10, max_part=None, sizer=None, size_cap=2.0, group=None, max_per_group=None,
+        mloss=None, lossk=None, risk=None):
+    """(책 2차 추가, 기본값 None = 기존과 동일)
+    mloss: 월 손실 한도(엘더 6% 규칙) — 이번 달 시작 대비 평가자산이 −mloss 이하면 그 달 신규 진입 중단
+    lossk: (n, m) 연속 n번 손실이면 다음 진입 비중 ×m (미너비니 점진 노출), 이익 나면 원복
+    risk: 거래당 위험 비율(타프·엘더·터틀) — 비중 = min(eq/K, eq·risk / 손절폭)
+    spec['be']: 종가가 진입가 + be×(진입가−최초손절) 이상이면 손절을 본전으로 (미너비니)
+    spec['oneil8']: 진입 15일 안에 +20% 도달 시 목표가 해제하고 최소 40일 보유 (오닐 8주 규칙)"""
     """spec: dict(order, score, kind, lvl, stop, tgt, hold, maxd, exit_ma)
     kind: open|stop|limit|close ; hold: 'day'|'next_open'|'next_close'|'nd'(maxd일 보유 후 종가)|'ma'(exit_ma 종가 이탈, maxd 한도)"""
     s = S0 if start is None else int(np.searchsorted(DATES, start))
@@ -131,6 +138,8 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
     lvl, stop, tgt = spec.get('lvl'), spec.get('stop'), spec.get('tgt')
     maxd = spec.get('maxd', 1); exit_ma = spec.get('exit_ma')
     eq = float(SEED); pos = []; trades = []; curve = np.empty(e - s + 1)
+    be = spec.get('be'); oneil8 = spec.get('oneil8', False)
+    mstart = eq; mcur = DATES[s].month; mblock = False; nloss = 0
     for t in range(s, e + 1):
         # 1) 보유 청산
         keep = []
@@ -155,9 +164,9 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
             else:
                 if p['stop'] is not None and L[t, j] <= p['stop']:
                     px_exit = min(p['stop'], O[t, j])
-                elif p['tgt'] is not None and H[t, j] >= p['tgt']:
+                elif p['tgt'] is not None and H[t, j] >= p['tgt'] and not (oneil8 and t - p['t0'] <= 15):
                     px_exit = max(p['tgt'], O[t, j])
-                elif hold == 'next_close' or (t - p['t0']) >= p['maxd'] or (exit_ma is not None and Cl[t, j] < exit_ma[t, j]):
+                elif hold == 'next_close' or ((t - p['t0']) >= p['maxd'] or (exit_ma is not None and Cl[t, j] < exit_ma[t, j])) and t >= p.get('minhold', 0):
                     px_exit = Cl[t, j]
             if px_exit is None:
                 keep.append(p); continue
@@ -165,13 +174,20 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
             r = px_exit * (1 - FEE - sl - TAXV[t]) / (p['e'] * (1 + FEE + sl)) - 1
             eq += p['size'] * r
             trades.append((p['t0'], t, j, r, p['size'] * r, p['e'], px_exit))
+            nloss = nloss + 1 if r < 0 else 0
         pos = keep
         # 2) 신규
         if pause_dd is not None:
             peak = max(peak, eq)
             if eq / peak - 1 < -pause_dd and t > pause_until: pause_until = t + pause_days; peak = eq
+        if DATES[t].month != mcur:
+            mcur = DATES[t].month; mblock = False
+            mstart = eq + sum(p['size'] * (p.get('last', p['e']) / p['e'] - 1) for p in pos)
+        if mloss is not None and not mblock:
+            mtm0 = eq + sum(p['size'] * (p.get('last', p['e']) / p['e'] - 1) for p in pos)
+            if mtm0 / mstart - 1 <= -mloss: mblock = True
         slots = K - len(pos)
-        if slots > 0 and fm[t] and t > pause_until:
+        if slots > 0 and fm[t] and t > pause_until and not mblock:
             cand = np.where(order[t])[0]
             if len(cand):
                 held = {p['j'] for p in pos}
@@ -207,15 +223,23 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
                         elif hold == 'day':
                             x = tg if (tg is not None and kind != 'limit' and h_ >= tg) else c_
                     size = eq / K * mult[j]
+                    if risk is not None and st is not None:
+                        size = min(size, eq * risk / max(1 - st / en, 0.005))
+                    if lossk is not None and nloss >= lossk[0]:
+                        size *= lossk[1]
                     if max_part is not None:
                         size = min(size, max_part * Cl[t, j] * V[t, j])   # 유동성 한도: 당일 거래대금의 일정 비율
                     if x is not None:
                         sl = SLIP if SLIPJ is None else SLIPJ[j]
                         r = x * (1 - FEE - sl - TAXV[t]) / (en * (1 + FEE + sl)) - 1
                         eq += size * r; trades.append((t, t, j, r, size * r, en, x)); continue
-                    pos.append(dict(j=j, t0=t, e=en, size=size, stop=st, tgt=tg, maxd=maxd))
+                    pos.append(dict(j=j, t0=t, e=en, size=size, stop=st, tgt=tg, maxd=maxd, st0=st))
         for p in pos:
             if np.isfinite(Cl[t, p['j']]): p['last'] = Cl[t, p['j']]
+            if be is not None and p.get('st0') is not None and np.isfinite(Cl[t, p['j']]) and Cl[t, p['j']] >= p['e'] + be * (p['e'] - p['st0']):
+                p['stop'] = max(p['stop'] or 0, p['e'] * 1.003)
+            if oneil8 and not p.get('o8') and t - p['t0'] <= 15 and np.isfinite(H[t, p['j']]) and H[t, p['j']] >= p['e'] * 1.2:
+                p['o8'] = True; p['tgt'] = None; p['minhold'] = p['t0'] + 40
         mtm = eq + sum(p['size'] * (p.get('last', p['e']) / p['e'] - 1) for p in pos)
         curve[t - s] = mtm
     return report(curve, trades, s, e, record)
