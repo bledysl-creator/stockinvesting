@@ -126,6 +126,7 @@ tr.sel.win td:first-child{box-shadow:inset 3px 0 0 var(--up)}
   <a href="#wk" data-p="wk"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>주간 학습</a>
   <a href="#xv" data-p="xv"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg>코스닥 · 생존편향 검증</a>
   <a href="#cb" data-p="cb"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg>통합 포트폴리오 (v4)</a>
+  <a href="#bear" data-p="bear"><svg viewBox="0 0 24 24"><path d="M4 6l6 6 4-3 6 8"/><path d="M20 13v4h-4"/></svg>하락장 대비 (인버스)</a>
   <a href="#day" data-p="day"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M4 21h16"/></svg>단타 학습 (분기·반기·10년)</a>
   <a href="#v5" data-p="v5"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg>현실 조건 재검증 (v5)</a>
   <a href="#rl" data-p="rl"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>실전 대비 학습 (v4.1)</a>
@@ -275,6 +276,34 @@ tr.sel.win td:first-child{box-shadow:inset 3px 0 0 var(--up)}
       <div class="card"><h3>③ 자금</h3><ul><li>한 계좌, 동시 <b>5종목</b>, 평가금 1/5씩</li><li>신호가 많으면 코스피 먼저, 그다음 거래량 배수×돌파폭 순</li><li>종목당 매수 ≤ 당일 거래대금 1%</li></ul></div>
       <div class="card"><h3>④ 매매 · 대안</h3><ul><li>15:30 종가 매수 → 다음 날 09:00 시가 전량 매도</li><li>공격형: 동시 3종목 (연 65%, 뒤 5년 44%)</li><li>안정형: 분할 계좌 코스피 75%/코스닥 25%, 매월 리밸런싱 (손실 연도 0)</li></ul></div>
     </div></div>
+</section>
+
+<section class="page" id="p-bear">
+  <h1>하락장 대비 — 인버스 ETF와 대응 프로토콜</h1>
+  <p class="sub" style="margin-top:-8px">국내 인버스 ETF 5종 · 하락장 판정 규칙 1,000회(2010~2026, 앞 8년 선택 → 뒤 9년 확인) · 현금 vs 인버스 · 폭락 6구간 · ETF 단타(거래세 없음) · 우리 전략의 폭락 구간 성적</p>
+  <div class="strip" id="bearStrip"></div>
+  <div class="panel" style="margin-top:16px"><div class="panel-h"><div><h2>① 인버스 ETF의 성질 — 하락장엔 무기, 오래 들면 독</h2><div class="sub">KODEX 인버스(114800) −1배 · KODEX 200선물인버스2X(252670) −2배 · KODEX 코스닥150선물인버스(251340) — 거래대금 하루 1,900억~1.3조</div></div></div><div class="scroll"><table id="bearEtf"></table></div>
+    <p class="note">하루 추종은 정확(상관 −0.996). 그러나 매일 배수를 맞추는 구조라 <b>오래 들면 녹는다</b>(10년 −83%). 2배는 출렁이는 하락장에서 덜 벌고(2026 하반기 +52% vs 단순 −2배 +81%), <b>2026-07-31 하루 −43%</b>(코스피 +18% 반등) — 2배는 밤을 넘겨 들지 말 것</p></div>
+  <div class="row2 eq">
+    <div class="panel"><div class="panel-h"><div><h2>② 하락장 판정 → 인버스 보유, 1,000회</h2><div class="sub">판정 25가지 × 청산 5 × 확인 1·3일 × 1배·2배 × 변동성 필터 · 판정 다음 날 시가 매매</div></div></div><div class="scroll"><table id="bearFac"></table></div><p class="note" id="bearFacNote"></p></div>
+    <div class="panel"><div class="panel-h"><div><h2>앞 8년 상위 10 → 뒤 9년</h2><div class="sub">유일하게 일관된 규칙 = "신저가가 이어지는 동안만"</div></div></div><div class="scroll"><table id="bearTop"></table></div></div>
+  </div>
+  <div class="panel"><div class="panel-h"><div><h2>③ 코스피200 보유자의 대응: 현금으로 피하기 vs 인버스로 갈아타기 — 폭락·상승 구간별</h2><div class="sub">구간 수익률 % · 초록 = 그냥 보유보다 나음</div></div></div><div class="scroll" style="max-height:none"><table id="bearEpi"></table></div>
+    <p class="note"><b>급락형(2020·2024-08·2026 하반기)은 일봉 규칙으로 못 피한다</b> — 신호가 나올 때는 바닥 근처, 곧바로 급반등. <b>완만한 약세장(2021~22)에서만</b> 추세 규칙이 통함(60일선 → 인버스 −7%, 120일선 → 인버스 −0.1% vs 보유 −31.5%). 대가는 상승장 반등을 놓치는 것(2020-04~21 +82% → +32~59%)</p></div>
+  <div class="row2 eq">
+    <div class="panel"><div class="panel-h"><div><h2>④ ETF 단타 (거래세 없음 → 비용 0.07%)</h2><div class="sub">60분봉 2024~26: 10시 매수 → 종가 매도 · 조합 중앙값 (거래당 %)</div></div></div><div class="scroll" style="max-height:none"><table id="bearEd"></table></div><div class="scroll"><table id="bearD16"></table></div>
+      <p class="note">하락 출발 날 인버스 단타는 2024~26엔 통했지만 <b>16년으로 넓히면 2010~2022엔 손실</b> — 최근 고변동 장세에서만 나타난 현상. 관찰 목록에만 둠</p></div>
+    <div class="panel"><div class="panel-h"><div><h2>⑤ 우리 전략은 폭락 때 어땠나 + 새 방어 필터</h2><div class="sub">구간 수익률 % · D1 = 단타 기본 매매법 (2024~ 데이터)</div></div></div><div class="scroll" style="max-height:none"><table id="bearCrash"></table><table id="bearD1" style="margin-top:12px"></table><table id="bearG" style="margin-top:12px"></table></div>
+      <p class="note">v5는 지수 필터 덕에 폭락 때 이미 현금. D1은 2026 하반기 반등마다 들어가 −16%. <b>"지수가 60일 고점 대비 −10% 안쪽일 때만"</b>을 더하면 D1 +55.8%·낙폭 −11.5%, 단타 50개 중 45개 개선(필터를 고르게 한 2026 하반기를 빼도 37개)</p></div>
+  </div>
+  <div class="panel"><div class="panel-h"><h2>하락장 대비 프로토콜 (매일 장 마감 후, 코스피·코스닥 각각 판정)</h2><span class="pill ok">검증된 규칙 위주</span></div>
+    <div class="cards">
+      <div class="card"><h3 style="color:var(--up)">● 정상</h3><ul><li>지수 &gt; 20일선 <b>그리고</b> 60일 고점 대비 −10% 이내</li><li>v5 종가베팅 · D1 단타 정상 운용</li></ul></div>
+      <div class="card"><h3 style="color:#f5c26b">● 경계</h3><ul><li>지수 &lt; 20일선 <b>또는</b> 60일 고점 −10% 넘게 하락</li><li>신규 매수 전면 중단 → 현금</li><li>인버스로 "반대 베팅" 하지 않기 (1,000회 중앙값 연 −5.8%)</li></ul></div>
+      <div class="card"><h3 style="color:#f59a5d">● 약세장 (완만)</h3><ul><li>지수 &lt; 120일선 + 60일선 하락</li><li>장기 보유분이 있으면 현금으로 (인버스는 최대 절반)</li><li>청산: 지수 &gt; 60일선</li></ul></div>
+      <div class="card"><h3 style="color:var(--down)">● 급락 진행</h3><ul><li>20일 신저가 3일 연속 → 선택: KODEX 인버스 1배 최대 30%</li><li>신저가 멈춘 다음 날 시가에 바로 청산</li><li>2배는 밤 보유 금지, 인버스 장기 보유 금지</li></ul></div>
+    </div>
+    <p class="note" style="margin-top:12px">급락은 미리 피할 수 없다 → 방어는 <b>평소 구조</b>에서: 종목당 1/3 이하, 밤 보유는 종가베팅 하룻밤만, 지수 필터 2개(20일선·고점 −10%). 미검증 운영 규칙(KIS 모의투자에서 확인 예정): 하루 계좌 −3%면 그날 매매 중단</p></div>
 </section>
 
 <section class="page" id="p-day">
@@ -997,10 +1026,26 @@ function renderDAY(){const X=D10.day,c1=X.cand.find(r=>r.cand.startsWith('D1')&&
   $('#dayCandNote').innerHTML=`플라시보(같은 날·같은 수·무작위 종목, 200회): 평균 ${pct(X.placebo.mean)}, 최고 ${pct(X.placebo.mx)} ↔ D1 ${pct(c1.total)} → 종목 선택(큰 갭 + 첫 봉 확인)은 진짜. 그러나 <b>슬리피지 2배면 D1 ${pct(X.stress)}</b> — 우위가 비용 바로 위. 같은 기간 코스피는 강세장(+79%)이라 단타가 보유를 이기지 못함`;
 }
 
+/* ---------- 하락장 대비 ---------- */
+function renderBEAR(){const X=D10.bear;const cl=v=>`<td class="${sg(v)}">${pct(v,1)}</td>`;
+  $('#bearStrip').innerHTML=stripHTML([['인버스 10년 그냥 보유',pct(X.etf.find(e=>e.ep==='10년 보유').i1),'down'],['인버스 규칙 중 이익 (1,000개)',X.pos+'개','down'],['D1 + 고점 −10% 필터 · 3년','+55.8%','up'],['필터로 좋아진 단타 기법','45 / 50','up']]);
+  $('#bearEtf').innerHTML='<thead><tr><th class="l">구간</th><th>코스피200</th><th>인버스 1배</th><th>인버스 2배</th><th>코스닥150</th><th>코스닥 인버스</th></tr></thead><tbody>'+X.etf.map(e=>`<tr><td class="l">${e.ep}</td>${cl(e.k200)}${cl(e.i1)}${cl(e.i2)}${cl(e.kq)}${cl(e.iq)}</tr>`).join('')+'</tbody>';
+  const f=X.fac.ent;$('#bearFac').innerHTML='<thead><tr><th class="l">하락장 판정 (중앙값)</th><th>앞 8년</th><th>뒤 9년</th><th>낙폭</th><th>보유 일수</th></tr></thead><tbody>'+f.map(r=>`<tr><td class="l">${r.ent}</td>${cl(r.IS)}${cl(r.OOS)}<td class="down">${pct(r.mdd,0)}</td><td>${r.days.toFixed(0)}%</td></tr>`).join('')+'</tbody>';
+  $('#bearFacNote').innerHTML=`인버스만 들 때 연수익 플러스 ${X.pos}/${X.n}, 앞·뒤 모두 플러스 ${X.both}. 코스피 보유 중 신호 때 인버스로 갈아타기: 낙폭이 줄어든 경우 ${X.hm}/${X.n} — <b>이평선·데드크로스 신호는 늦고, 급반등에 맞는다</b>. 1배 중앙값 ${pct(X.fac.inst.find(r=>r.inst==='인버스 1배').OOS)} · 2배 ${pct(X.fac.inst.find(r=>r.inst==='인버스 2배').OOS)}`;
+  $('#bearTop').innerHTML='<thead><tr><th class="l">규칙</th><th>보유일</th><th>앞 8년</th><th>뒤 9년</th><th>뒤 순위</th><th>낙폭</th></tr></thead><tbody>'+X.top.map((r,i)=>`<tr class="${i===7?'sel win':''}"><td class="l">${r.ent} → ${r.ex}<div class="note">${r.conf}일 확인 · ${r.inst}${r.vol?' · 고변동만':''}</div></td><td>${r.days.toFixed(1)}%</td>${cl(r.IS)}${cl(r.OOS)}<td>상위 ${(100-r.oop).toFixed(1)}%</td><td class="down">${pct(r.mdd,0)}</td></tr>`).join('')+'</tbody>';
+  const eps=['2011 미국 신용등급 강등','2018 무역분쟁','2020 코로나','2021~22 긴축 약세장','2024-08 블랙먼데이','2026 하반기 급락','2017 상승','2020-04~2021-06 반등','2025 상승'],base=X.epi[0];
+  $('#bearEpi').innerHTML='<thead><tr><th class="l">규칙</th><th class="l">대응</th><th>연평균</th><th>낙폭</th>'+eps.map(e=>`<th>${e}</th>`).join('')+'</tr></thead><tbody>'+X.epi.map((r,i)=>{const m=X.mode[i];return `<tr><td class="l" style="color:${i&&(i-1)%3?'transparent':'var(--text)'}">${r.rule}</td><td class="l">${r.mode}</td><td class="${sg(m.cagr)}">${pct(m.cagr,1)}</td><td class="down">${pct(m.mdd,0)}</td>${eps.map(e=>{const v=r[e],b=base[e],better=i>0&&v>b+0.5,worse=i>0&&v<b-0.5;return `<td style="background:${better?'rgba(94,240,166,.16)':worse?'rgba(255,111,97,.12)':'transparent'}">${pct(v,1)}</td>`}).join('')}</tr>`}).join('')+'</tbody>';
+  $('#bearEd').innerHTML='<thead><tr><th class="l">방향</th><th class="l">ETF</th><th>2024~25</th><th>2026</th></tr></thead><tbody>'+X.ed.map(r=>`<tr><td class="l">${r.side}</td><td class="l">${r.inst}</td><td class="${sg(r.IS)}">${pct(r.IS,2)}</td><td class="${sg(r.OOS)}">${pct(r.OOS,2)}</td></tr>`).join('')+'</tbody>';
+  $('#bearD16').innerHTML='<thead><tr><th class="l">16년 일봉: 갭 하락 시가 → 인버스 → 종가</th><th>건수</th><th>2010~17</th><th>2018~22</th><th>2023~26</th></tr></thead><tbody>'+X.d16.filter(r=>r.gap<0&&[-0.005,-0.01].includes(r.gap)).map(r=>`<tr><td class="l">갭 ≤ ${(r.gap*100).toFixed(1)}% · ${r.filt} · ${r.inst}</td><td>${r.n}</td><td class="${sg(r['2010~17'])}">${r['2010~17']==null?'-':pct(r['2010~17'],2)}</td><td class="${sg(r['2018~22'])}">${pct(r['2018~22'],2)}</td><td class="${sg(r['2023~26'])}">${pct(r['2023~26'],2)}</td></tr>`).join('')+'</tbody>';
+  $('#bearCrash').innerHTML='<thead><tr><th class="l">폭락 구간</th><th>코스피</th><th>v5 종가베팅</th><th>D1 단타</th></tr></thead><tbody>'+X.crash.map(r=>`<tr><td class="l">${r.ep}</td>${cl(r.ks)}${cl(r.v5)}${r.d1==null?'<td style="color:var(--sub)">-</td>':cl(r.d1)}</tr>`).join('')+'</tbody>';
+  const hs=['24H1','24H2','25H1','25H2','26H1','26H2'];$('#bearD1').innerHTML='<thead><tr><th class="l">D1 시장 필터</th><th>3년</th><th>낙폭</th><th>거래당</th>'+hs.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+X.d1f.map((r,i)=>`<tr class="${i===2?'sel win':''}"><td class="l">${r.f}</td><td class="${sg(r.tot)}"><b>${pct(r.tot)}</b></td><td class="down">${pct(r.mdd)}</td><td>${pct(r.avg,2)}</td>${r.h.map(v=>cl(v)).join('')}</tr>`).join('')+'</tbody>';
+  const gl={total:'3년 수익 (중앙값)',mdd:'최대 낙폭',h26:'2026 하반기',pre:'2026 하반기 전까지'};$('#bearG').innerHTML='<thead><tr><th class="l">단타 50개에 고점 필터 추가</th><th>전</th><th>후</th><th>좋아진 기법</th></tr></thead><tbody>'+X.gsum.map(r=>`<tr><td class="l">${gl[r.m]}</td><td>${pct(r.a,1)}</td><td class="up">${pct(r.b,1)}</td><td><b>${r.imp}/50</b></td></tr>`).join('')+'</tbody>';
+}
+
 /* ---------- 라우팅 ---------- */
-const PAGES=['day','v5','rl','cb','qm','wk','xv','y10','y10runs','y10val','y10chart','overview','review','compare','method','books'];
-const RENDER={day:need10(renderDAY),v5:need10(renderV5),rl:need10(renderRL),cb:need10(renderCB),qm:need10(renderQM),xv:need10(renderXV),wk:need10(renderWK),y10:need10(renderY10),y10runs:need10(renderY10Runs),y10val:need10(renderY10Val),y10chart:need10(renderY10Chart),overview:renderOverview,review:renderReview,compare:renderCompare,method:renderMethod,books:renderBooks};
-const cur=()=>PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'day';
+const PAGES=['bear','day','v5','rl','cb','qm','wk','xv','y10','y10runs','y10val','y10chart','overview','review','compare','method','books'];
+const RENDER={bear:need10(renderBEAR),day:need10(renderDAY),v5:need10(renderV5),rl:need10(renderRL),cb:need10(renderCB),qm:need10(renderQM),xv:need10(renderXV),wk:need10(renderWK),y10:need10(renderY10),y10runs:need10(renderY10Runs),y10val:need10(renderY10Val),y10chart:need10(renderY10Chart),overview:renderOverview,review:renderReview,compare:renderCompare,method:renderMethod,books:renderBooks};
+const cur=()=>PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'bear';
 function route(){const p=cur();$$('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));$$('.side a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));RENDER[p]();scrollTo(0,0)}
 addEventListener('hashchange',route);
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>D&&RENDER[cur()](),150)});
