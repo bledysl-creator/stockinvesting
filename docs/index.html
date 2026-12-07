@@ -126,6 +126,7 @@ tr.sel.win td:first-child{box-shadow:inset 3px 0 0 var(--up)}
   <a href="#wk" data-p="wk"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>주간 학습</a>
   <a href="#xv" data-p="xv"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg>코스닥 · 생존편향 검증</a>
   <a href="#cb" data-p="cb"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg>통합 포트폴리오 (v4)</a>
+  <a href="#day" data-p="day"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M4 21h16"/></svg>단타 학습 (분기·반기·10년)</a>
   <a href="#v5" data-p="v5"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg>현실 조건 재검증 (v5)</a>
   <a href="#rl" data-p="rl"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>실전 대비 학습 (v4.1)</a>
   <h4>1년 · 코스피50</h4>
@@ -273,6 +274,29 @@ tr.sel.win td:first-child{box-shadow:inset 3px 0 0 var(--up)}
       <div class="card"><h3>② 신호 (v3 그대로)</h3><ul><li>종가 &gt; 20일 최고가, 몸통 ≥2%, 상단 30% 마감, 거래량 ≥2배</li><li>강한 조건 2개 이상: 거래량 5배 / 몸통 12% / 이격 20% / 5일 +25%</li></ul></div>
       <div class="card"><h3>③ 자금</h3><ul><li>한 계좌, 동시 <b>5종목</b>, 평가금 1/5씩</li><li>신호가 많으면 코스피 먼저, 그다음 거래량 배수×돌파폭 순</li><li>종목당 매수 ≤ 당일 거래대금 1%</li></ul></div>
       <div class="card"><h3>④ 매매 · 대안</h3><ul><li>15:30 종가 매수 → 다음 날 09:00 시가 전량 매도</li><li>공격형: 동시 3종목 (연 65%, 뒤 5년 44%)</li><li>안정형: 분할 계좌 코스피 75%/코스닥 25%, 매월 리밸런싱 (손실 연도 0)</li></ul></div>
+    </div></div>
+</section>
+
+<section class="page" id="p-day">
+  <h1>차트 분석 단타 학습 — 분기 · 반기 · 10년, 각 1,000회</h1>
+  <p class="sub" style="margin-top:-8px">당일 매수 → 당일 매도만 (밤 보유 없음) · 책의 단타 기법 12계열 50개 · 60분봉(2024~2026) + 일봉(2017~2026, 상장폐지 포함) · 5분봉으로 근사 검증 · 비용 = 수수료 + 슬리피지 + 거래세</p>
+  <div class="strip" id="dayStrip"></div>
+  <div class="panel" style="margin-top:16px"><div class="panel-h"><div><h2>① 차트 신호는 진짜, 비용이 더 크다 — 기법별 거래당 평균 (2024~2026, 60분봉)</h2><div class="sub">회색 = 비용 전 · 색 = 비용 후 · 거래당 비용 약 0.36% (거래세 0.15~0.20% + 슬리피지 + 수수료)</div></div></div><div id="dayGross"></div>
+    <p class="note">비용 전 플러스는 <b>추세(모멘텀) 쪽</b>: 강한 갭상승 + 첫 봉 확인, 장중 신고가, 시초 범위 돌파. <b>역추세(눌림·반등·지지선) 쪽은 비용 전에도 마이너스</b> — 단타에서 "떨어질 때 사기"는 통하지 않음</p></div>
+  <div class="panel"><div class="panel-h"><div><h2>② 단계별 1,000회 요약</h2><div class="sub">한 기간을 빼고 나머지로 고른 상위 10개가 뺀 기간에서 플러스였던 비율 = 교차검증</div></div></div><div class="scroll"><table id="dayStages"></table></div></div>
+  <div class="panel"><div class="panel-h"><div><h2>③ 기법 하나씩 — 기간별 거래당 평균 (비용 후, 손절 없음)</h2><div class="sub" id="dayEvSub"></div></div><div id="dayTabs"></div></div><div class="scroll" style="max-height:none"><table id="dayEv"></table></div></div>
+  <div class="row2 eq">
+    <div class="panel"><div class="panel-h"><div><h2>④ 근사 방식 교차검증 (최근 58일, 5분봉 = 실제)</h2><div class="sub">같은 기법·같은 날을 세 가지 데이터로 계산한 거래당 평균</div></div></div><table id="dayVal"></table>
+      <p class="note" id="dayValNote"></p></div>
+    <div class="panel"><div class="panel-h"><div><h2>⑤ 모멘텀 겹치기 1,944조합 — 2024~25로 고르고 2026 확인</h2><div class="sub">조건별 거래당 평균 중앙값 (2024~25 / 2026)</div></div></div><div class="scroll"><table id="dayFac"></table></div><p class="note" id="dayFacNote"></p></div>
+  </div>
+  <div class="panel hero"><div class="panel-h"><div><h2>⑥ 단타 기본 매매법 후보 — 평가금 (2024~2026, 동시 3종목, 지수 20일선 위)</h2><div class="sub">시드 1억 · 로그 스케일 · 신호 없는 날은 현금</div></div><div class="legend box" id="dayLegend"></div></div><div id="dayEq"></div><div class="scroll"><table id="dayCand"></table></div><p class="note" id="dayCandNote"></p></div>
+  <div class="panel"><div class="panel-h"><h2>익힌 단타 기본 매매법 (D) · 큰 갭 첫 봉 확인</h2><span class="pill mid">우위 작음 · 모의투자 검증 필요</span></div>
+    <div class="cards">
+      <div class="card"><h3>① 시장</h3><ul><li>자기 시장 지수가 20일선 위일 때만</li><li>지수 아래면 단타 쉬기 (1,000회 모든 단계에서 가장 확실한 개선)</li></ul></div>
+      <div class="card"><h3>② 종목 (09:00~10:00 차트)</h3><ul><li>시가 갭 +5% ~ +15% (D2는 +3%부터)</li><li>첫 1시간 봉이 양봉, 종가가 봉 범위 위쪽</li><li>전날 종가가 20일선 위</li></ul></div>
+      <div class="card"><h3>③ 진입 · 청산</h3><ul><li>10:00 첫 봉 확인 후 매수 (D2: 첫 봉 고가 돌파 시)</li><li>손절 = 첫 봉 저가 (D2: −2%)</li><li>15:20~15:30 전량 매도, 밤 보유 없음</li></ul></div>
+      <div class="card"><h3>④ 하지 말 것</h3><ul><li>눌림·급락 반등·지지선 매수 (비용 전에도 손실)</li><li>조건 없는 변동성 돌파·전일 고가 돌파</li><li>일봉 백테스트로 손절 단타 판단</li></ul></div>
     </div></div>
 </section>
 
@@ -926,10 +950,57 @@ function renderV5(){const X=D10.v5,v=X.val.find(r=>r.cand==='v5 코스피 K3'),o
   $('#v5Mc').insertAdjacentHTML('beforeend',`<p class="note">1년 손실 확률 ${mc.loss.toFixed(1)}% · 코스피 평균(10.3%) 미달 확률 ${mc.ltk.toFixed(0)}% · 1년 내 최대 낙폭 중앙 ${pct(mc.dd50)} / 나쁜 5% ${pct(mc.dd95)} — 수익은 지수 +4%p 수준, 강점은 낮은 낙폭</p>`);
 }
 
+/* ---------- 단타 학습 ---------- */
+const DAYTAB={k:'h'};
+function renderDAY(){const X=D10.day,c1=X.cand.find(r=>r.cand.startsWith('D1')&&r.filt!=='없음'&&r.K===3);
+  const npos=X.gross.filter(r=>r['비용 전']>0).length,nnet=X.gross.filter(r=>r['실제 비용']>0).length;
+  $('#dayStrip').innerHTML=stripHTML([['비용 후 플러스 기법 (50개 중)',nnet+'개',nnet?'up':'down'],['비용 전 플러스 기법',npos+'개','up'],['거래당 평균 비용',(X.gross.reduce((a,r)=>a+r['비용'],0)/X.gross.length).toFixed(2)+'%','down'],['기본 매매법 D1 · 3년',pct(c1.total),'up']]);
+  // ① 비용 전/후
+  const G=X.gross.slice().sort((a,b)=>b['비용 전']-a['비용 전']),box=$('#dayGross');box.innerHTML='';const W=box.clientWidth||1000,rh=19,m={l:300,r:70,t:22,b:8},H=m.t+m.b+G.length*rh;
+  const lo=-0.8,hi=0.45,x=v=>m.l+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(W-m.l-m.r);const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},box);
+  [-0.6,-0.4,-0.2,0,0.2,0.4].forEach(v=>{el('line',{x1:x(v),x2:x(v),y1:m.t-4,y2:H-m.b,stroke:v===0?C.sub:C.grid},svg);txt(svg,x(v),m.t-8,pct(v,1),{'text-anchor':'middle'})});
+  G.forEach((r,i)=>{const yy=m.t+i*rh+rh/2,mom=/^[CDIL]/.test(r.fam)||r.fam.startsWith('A');txt(svg,m.l-8,yy+4,`${r.fam.slice(2)} · ${r.name}`,{'text-anchor':'end',style:`fill:${C.text}`});
+    el('line',{x1:x(r['비용 전']),x2:x(r['실제 비용']),y1:yy,y2:yy,stroke:'#3a4148','stroke-width':2},svg);
+    el('circle',{cx:x(r['비용 전']),cy:yy,r:4.5,fill:'#8d97a0'},svg);el('circle',{cx:x(r['실제 비용']),cy:yy,r:4.5,fill:r['실제 비용']>0?C.up:C.down,stroke:C.panel,'stroke-width':2},svg);
+    txt(svg,W-m.r+6,yy+4,pct(r['실제 비용'],2),{style:`fill:${C.sub}`});
+    const h=el('rect',{x:0,y:yy-rh/2,width:W,height:rh,fill:'transparent'},svg);h.onmousemove=ev=>showTip(ev,`<b>${r.fam} · ${r.name}</b><div class="r"><span>거래 수</span><span>${r.n.toLocaleString()}</span></div><div class="r"><span>비용 전</span><span>${pct(r['비용 전'],3)}</span></div><div class="r"><span>비용 후</span><span>${pct(r['실제 비용'],3)}</span></div>`);h.onmouseleave=hideTip});
+  // ② 단계 요약
+  const S=X.st;$('#dayStages').innerHTML='<thead><tr><th class="l">단계</th><th class="l">데이터</th><th>실험</th><th>모든 기간 플러스</th><th>교차검증: 뺀 기간 플러스 비율</th><th>인접 기간 순위 상관</th><th>지수 필터 효과 (중앙값)</th></tr></thead><tbody>'+['q26','h','y10'].map(k=>{const s=S[k],cvp=s.cv.map(c=>c.sel_pos);return `<tr><td class="l"><b>${s.lab}</b> (${s.PL.length}개)</td><td class="l">${s.data}</td><td>${s.n.toLocaleString()}</td><td class="down"><b>${s.pos_all}</b></td><td>${s.cv.map(c=>`<span class="${c.sel_pos>=50?'up':'down'}">${c.hold.replace('20','\'')} ${c.sel_pos.toFixed(0)}%</span>`).join(' · ')}</td><td>${s.rc.map(v=>v.toFixed(2)).join(' / ')}</td><td>${pct(s.filt['없음'],0)} → <b class="up">${pct(s.filt['지수 20일선 위'],0)}</b></td></tr>`}).join('')+'</tbody>';
+  $('#dayStages').insertAdjacentHTML('afterend',`<p class="note">10년 일봉: 그대로 계산하면 거래당 플러스 ${S.y10.pos_raw}개 → 5분봉으로 근사 오차를 보정하면 <b>${S.y10.pos_corr}개</b>. 순위 상관이 높다는 것 = 같은 기법이 매년 똑같이 진다는 뜻(구조적 손실)</p>`);
+  // ③ 탭 + 표
+  $('#dayTabs').innerHTML=['q26','h','y10'].map(k=>`<button class="chip" data-k="${k}" aria-pressed="${DAYTAB.k===k}">${S[k].lab}</button>`).join(' ');
+  $$('#dayTabs .chip').forEach(b=>b.onclick=()=>{DAYTAB.k=b.dataset.k;renderDAY()});
+  const s=S[DAYTAB.k];$('#dayEvSub').textContent=`${s.data} · 진하게 초록 = 플러스, 빨강 = 마이너스 · 맨 아래 = 코스피 지수 수익률`;
+  const cell=v=>{if(v==null)return '<td></td>';const a=Math.min(1,Math.abs(v)/1.0);return `<td style="background:${v>0?`rgba(94,240,166,${.08+a*.4})`:`rgba(255,111,97,${.05+a*.3})`};color:var(--text)">${v.toFixed(2)}</td>`};
+  $('#dayEv').innerHTML='<thead><tr><th class="l">기법</th>'+s.PL.map(p=>`<th>${p}</th>`).join('')+'<th>전체</th><th>+기간</th></tr></thead><tbody>'+s.ev.map(r=>{const np=s.PL.filter(p=>r[p]>0).length;return `<tr><td class="l">${r.fam} · ${r.name}</td>${s.PL.map(p=>cell(r[p])).join('')}${cell(r['전체'])}<td>${np}/${s.PL.length}</td></tr>`}).join('')+
+    `<tr><td class="l" style="color:var(--sub)">코스피 지수 (기간 수익률 %)</td>${s.PL.map(p=>`<td class="${sg(s.idx[p])}">${pct(s.idx[p],1)}</td>`).join('')}<td></td><td></td></tr></tbody>`;
+  // ④ 근사 검증
+  const vl={0:'손절 없음'};$('#dayVal').innerHTML='<thead><tr><th class="l">청산</th><th>5분봉 (실제)</th><th>60분봉</th><th>일봉 불리</th><th>일봉 유리</th></tr></thead><tbody>'+X.val.map(r=>`<tr><td class="l">${r.stop?'손절 '+r.stop*100+'%':'손절 없음'}${r.tgt?' · 목표 '+r.tgt*100+'%':''}</td><td><b>${pct(r['5분봉(실제)'],2)}</b></td><td>${pct(r['60분봉'],2)}</td><td class="down">${pct(r['일봉 불리'],2)}</td><td class="up">${pct(r['일봉 유리'],2)}</td></tr>`).join('')+'</tbody>';
+  $('#dayValNote').innerHTML='60분봉은 실제와 거의 같음(차이 0.02%p, 상관 0.95) → 분기·반기 결과 신뢰. <b>일봉은 손절 단타에서 크게 틀림</b>: 불리하게 −0.57%p, 유리하게 +0.2%p(손절 2%) → 일봉 백테스트의 "변동성 돌파 + 손절 10년 +757%"는 착시';
+  // ⑤ 조건별
+  const lab={gmin:'갭 하한',vr:'전날 거래량 배수',ent:'진입',tr:'추세',ex:'청산',filt:'시장 필터'},fmt={gmin:v=>'≥'+(v*100).toFixed(0)+'%',vr:v=>v==='0.0'?'없음':'≥'+v+'배'};
+  $('#dayFac').innerHTML='<thead><tr><th class="l">조건</th><th class="l">값</th><th>2024~25</th><th>2026</th></tr></thead><tbody>'+Object.entries(X.fac).map(([c,rows])=>rows.map((r,i)=>`<tr><td class="l" style="color:var(--sub)">${i?'':lab[c]}</td><td class="l">${(fmt[c]||(v=>v))(r[c])}</td><td class="${sg(r.IS)}">${pct(r.IS,2)}</td><td class="${sg(r.OOS)}">${pct(r.OOS,2)}</td></tr>`).join('')).join('')+'</tbody>';
+  $('#dayFacNote').innerHTML=`거래 150건 이상 ${X.cs.n}조합 중 2024~25 플러스 ${X.cs.is_pos}개 → 그중 2026도 플러스 ${X.cs.both}개. 갭 ≥5% 묶음만 두 기간 모두 중앙값 플러스. 순위 상관 ${X.cs.rc.toFixed(2)} → 세부 숫자는 운, <b>방향(큰 갭 + 첫 봉 확인)</b>만 믿을 것`;
+  // ⑥ 평가금
+  const ser=[['D1','D1 큰 갭 첫 봉 확인',C.up,2.6],['D2','D2 갭 3%+ 첫 봉 고가 돌파','#4fc3c7',1.8],['ks','코스피 보유 (참고)',C.s2,1.3]];
+  $('#dayLegend').innerHTML=ser.map(s=>`<span><i style="background:${s[2]}"></i>${s[1]}</span>`).join('');
+  const bx=$('#dayEq');bx.innerHTML='';const W2=bx.clientWidth||1000,H2=340,m2={l:66,r:70,t:16,b:28},P=X.curve,n=P.length;let lo2=1e18,hi2=0;P.forEach(p=>ser.forEach(s=>{lo2=Math.min(lo2,p[s[0]]);hi2=Math.max(hi2,p[s[0]])}));
+  const L0=Math.log10(lo2*.95),L1=Math.log10(hi2*1.05),xx=i=>m2.l+i/(n-1)*(W2-m2.l-m2.r),yy=q=>m2.t+(1-(Math.log10(q)-L0)/(L1-L0))*(H2-m2.t-m2.b);const sv=el('svg',{viewBox:`0 0 ${W2} ${H2}`},bx);glowDefs(sv);
+  [7e7,8e7,1e8,1.25e8,1.5e8,2e8,3e8,4e8,5e8].filter(q=>q>=lo2*.95&&q<=hi2*1.05).forEach(q=>{el('line',{x1:m2.l,x2:W2-m2.r,y1:yy(q),y2:yy(q),stroke:C.grid},sv);txt(sv,m2.l-8,yy(q)+4,q>=1e8?(q/1e8)+'억':(q/1e4)+'만',{'text-anchor':'end'})});
+  let ly='';P.forEach((p,i)=>{const y=p.d.slice(0,4);if(y!==ly){txt(sv,xx(i),H2-8,y,{'text-anchor':'start'});ly=y}});
+  const mi=P.findIndex(p=>p.d>='2026-01-01');el('line',{x1:xx(mi),x2:xx(mi),y1:m2.t,y2:H2-m2.b,stroke:C.sub,'stroke-dasharray':'4 4'},sv);txt(sv,xx(mi)+6,m2.t+12,'2026 = 처음 보는 기간',{style:`fill:${C.sub}`});
+  ser.slice().reverse().forEach(([k,,c,w])=>el('path',{d:P.map((p,i)=>(i?'L':'M')+xx(i).toFixed(1)+','+yy(p[k]).toFixed(1)).join(''),fill:'none',stroke:c,'stroke-width':w,filter:k==='D1'?'url(#glow)':''},sv));
+  const ends=ser.map(([k])=>[k,yy(P[n-1][k])]).sort((a,b)=>a[1]-b[1]);for(let i=1;i<ends.length;i++)if(ends[i][1]-ends[i-1][1]<14)ends[i][1]=ends[i-1][1]+14;ends.forEach(([k,y])=>txt(sv,W2-m2.r+8,y+4,(P[n-1][k]/1e8).toFixed(2)+'억',{style:`fill:${C.sub}`}));
+  const cr=el('line',{y1:m2.t,y2:H2-m2.b,stroke:C.sub,opacity:0},sv),hit=el('rect',{x:m2.l,y:m2.t,width:W2-m2.l-m2.r,height:H2-m2.t-m2.b,fill:'transparent'},sv);
+  hit.onmousemove=ev=>{const r=sv.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round(((ev.clientX-r.left)*W2/r.width-m2.l)/(W2-m2.l-m2.r)*(n-1))));cr.setAttribute('x1',xx(i));cr.setAttribute('x2',xx(i));cr.setAttribute('opacity',.5);showTip(ev,`<b>${dot(P[i].d)} 주</b>`+ser.map(s=>`<div class="r"><span><span style="color:${s[2]}">●</span> ${s[1]}</span><span>${(P[i][s[0]]/1e8).toFixed(2)}억</span></div>`).join(''))};hit.onmouseleave=()=>{hideTip();cr.setAttribute('opacity',0)};
+  $('#dayCand').innerHTML='<thead><tr><th class="l">후보</th><th>필터</th><th>K</th><th>거래</th><th>거래당</th><th>승률</th><th>3년</th><th>2024~25 / 2026</th><th>낙폭</th>'+X.PL.map(p=>`<th>${p}</th>`).join('')+'</tr></thead><tbody>'+X.cand.map(r=>`<tr class="${r===c1?'sel win':''}"><td class="l">${r.cand}</td><td>${r.filt==='없음'?'없음':'지수'}</td><td>${r.K}</td><td>${r.n}</td><td class="${sg(r.avg)}">${pct(r.avg,2)}</td><td>${r.win.toFixed(0)}%</td><td class="${sg(r.total)}"><b>${pct(r.total)}</b></td><td>${pct(r.IS,1)} / ${pct(r.OOS,1)}</td><td class="down">${pct(r.mdd)}</td>${X.PL.map(p=>`<td class="${sg(r[p])}">${pct(r[p],1)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+  $('#dayCandNote').innerHTML=`플라시보(같은 날·같은 수·무작위 종목, 200회): 평균 ${pct(X.placebo.mean)}, 최고 ${pct(X.placebo.mx)} ↔ D1 ${pct(c1.total)} → 종목 선택(큰 갭 + 첫 봉 확인)은 진짜. 그러나 <b>슬리피지 2배면 D1 ${pct(X.stress)}</b> — 우위가 비용 바로 위. 같은 기간 코스피는 강세장(+79%)이라 단타가 보유를 이기지 못함`;
+}
+
 /* ---------- 라우팅 ---------- */
-const PAGES=['v5','rl','cb','qm','wk','xv','y10','y10runs','y10val','y10chart','overview','review','compare','method','books'];
-const RENDER={v5:need10(renderV5),rl:need10(renderRL),cb:need10(renderCB),qm:need10(renderQM),xv:need10(renderXV),wk:need10(renderWK),y10:need10(renderY10),y10runs:need10(renderY10Runs),y10val:need10(renderY10Val),y10chart:need10(renderY10Chart),overview:renderOverview,review:renderReview,compare:renderCompare,method:renderMethod,books:renderBooks};
-const cur=()=>PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'v5';
+const PAGES=['day','v5','rl','cb','qm','wk','xv','y10','y10runs','y10val','y10chart','overview','review','compare','method','books'];
+const RENDER={day:need10(renderDAY),v5:need10(renderV5),rl:need10(renderRL),cb:need10(renderCB),qm:need10(renderQM),xv:need10(renderXV),wk:need10(renderWK),y10:need10(renderY10),y10runs:need10(renderY10Runs),y10val:need10(renderY10Val),y10chart:need10(renderY10Chart),overview:renderOverview,review:renderReview,compare:renderCompare,method:renderMethod,books:renderBooks};
+const cur=()=>PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'day';
 function route(){const p=cur();$$('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));$$('.side a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));RENDER[p]();scrollTo(0,0)}
 addEventListener('hashchange',route);
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>D&&RENDER[cur()](),150)});
