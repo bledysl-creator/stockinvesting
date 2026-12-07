@@ -127,6 +127,7 @@ tr.sel.win td:first-child{box-shadow:inset 3px 0 0 var(--up)}
   <a href="#wk" data-p="wk"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>주간 학습</a>
   <a href="#xv" data-p="xv"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg>코스닥 · 생존편향 검증</a>
   <a href="#cb" data-p="cb"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg>통합 포트폴리오 (v4)</a>
+  <a href="#net" data-p="net"><svg viewBox="0 0 24 24"><path d="M4 18l4-4 3 2 4-6 5 3"/><path d="M4 6h6M4 10h3"/></svg>인터넷 기법 ① 포켓 피벗·VCP</a>
   <a href="#book" data-p="book"><svg viewBox="0 0 24 24"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/><path d="M6 9h3M15 9h3"/></svg>문제점 → 책 재학습</a>
   <a href="#bear" data-p="bear"><svg viewBox="0 0 24 24"><path d="M4 6l6 6 4-3 6 8"/><path d="M20 13v4h-4"/></svg>하락장 대비 (인버스)</a>
   <a href="#day" data-p="day"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M4 21h16"/></svg>단타 학습 (분기·반기·10년)</a>
@@ -277,6 +278,26 @@ tr.sel.win td:first-child{box-shadow:inset 3px 0 0 var(--up)}
       <div class="card"><h3>② 신호 (v3 그대로)</h3><ul><li>종가 &gt; 20일 최고가, 몸통 ≥2%, 상단 30% 마감, 거래량 ≥2배</li><li>강한 조건 2개 이상: 거래량 5배 / 몸통 12% / 이격 20% / 5일 +25%</li></ul></div>
       <div class="card"><h3>③ 자금</h3><ul><li>한 계좌, 동시 <b>5종목</b>, 평가금 1/5씩</li><li>신호가 많으면 코스피 먼저, 그다음 거래량 배수×돌파폭 순</li><li>종목당 매수 ≤ 당일 거래대금 1%</li></ul></div>
       <div class="card"><h3>④ 매매 · 대안</h3><ul><li>15:30 종가 매수 → 다음 날 09:00 시가 전량 매도</li><li>공격형: 동시 3종목 (연 65%, 뒤 5년 44%)</li><li>안정형: 분할 계좌 코스피 75%/코스닥 25%, 매월 리밸런싱 (손실 연도 0)</li></ul></div>
+    </div></div>
+</section>
+
+<section class="page" id="p-net">
+  <h1>인터넷 기법 검증 ① — 포켓 피벗 · VCP</h1>
+  <p class="sub" style="margin-top:-8px">지난번 정리한 인터넷 기법 중 우선순위 1번을 검증 · 1,800회 (포켓 피벗 12 + VCP 32 + 비교 기준 1 진입 × 청산 3 × 손절 2 × 필터 2 × 시장 2 × 동시 종목 5·10) · 2017~2026 일봉, 코스피·코스닥 전 종목(상장폐지 포함), 상한가 매수 불가, 비용·세금·슬리피지 반영 · 앞 5년 선택 → 뒤 5년 확인 · 플라시보 · 비용 2배 · 하루 늦게 · 코스닥 교차검증</p>
+  <div class="strip" id="ntStrip"></div>
+  <div class="row2 eq" style="margin-top:16px">
+    <div class="panel"><div class="panel-h"><div><h2>① 기법별 결과 (중앙값)</h2><div class="sub">연수익 % · 지수 초과 = 앞 5년 &gt; 8.6% 그리고 뒤 5년 &gt; 12.2%</div></div></div><div class="scroll" style="max-height:none"><table id="ntFam"></table></div><p class="note" id="ntFamNote"></p></div>
+    <div class="panel"><div class="panel-h"><div><h2>청산·시장별 (중앙값)</h2><div class="sub">같은 진입에 청산만 바꿈</div></div></div><div class="scroll" style="max-height:none"><table id="ntEx"></table></div><p class="note">VCP는 <b>50일선 이탈 청산</b>(오닐 계열)이 가장 좋고 다음 날 청산은 0 근처 → 수축 후 돌파는 며칠~몇 주 끌고 가야 이익. 포켓 피벗은 어떤 청산으로도 손실</p></div>
+  </div>
+  <div class="panel"><div class="panel-h"><div><h2>② 진입 변형별 (중앙값) — 무엇이 VCP를 좋게 만드나</h2><div class="sub">짧은 수축(30·15·5일) · 마지막 수축 ≤12% · 추세 템플릿이 핵심</div></div></div><div class="scroll"><table id="ntEnt"></table></div></div>
+  <div class="panel"><div class="panel-h"><div><h2>③ 후보 — VCP 코스피 (짧은 수축 · 마지막 ≤12% · 거래량 마름 ≤0.9배 · 돌파 거래량 1.4배 · 추세 템플릿 · 50일선 이탈 청산)</h2><div class="sub">매수: 돌파일 종가 · 손절: 최근 5일 저점 −1% · 청산: 종가 &lt; 50일선 · 지수 20일선 + 60일 고점 −10% 이내 · 그래프 = 2016.12 시작 1배 기준 (로그)</div></div><div class="legend box" id="ntLegend"></div></div><div id="ntEq"></div>
+    <div class="row2 eq" style="margin-top:12px"><div><div class="scroll" style="max-height:none"><table id="ntVal"></table></div></div><div><div class="scroll" style="max-height:none"><table id="ntNb"></table></div><table id="ntMix" style="margin-top:12px"></table></div></div>
+    <p class="note" id="ntValNote"></p></div>
+  <div class="panel"><div class="panel-h"><h2>결론</h2></div>
+    <div class="cards">
+      <div class="card"><h3 style="color:var(--down)">● 포켓 피벗 — 기각</h3><ul><li>480회 중앙값 앞 −2.3% / 뒤 −2.0%, 낙폭 −57%</li><li>같은 조건에서 돌파 기준보다 나은 경우 8%뿐 · 한국 종목에선 "하락일 최대 거래량 돌파"가 너무 흔해 신호가 많고 질이 낮음</li></ul></div>
+      <div class="card"><h3 style="color:var(--up)">● VCP — 코스피 관찰 후보 (2순위 → 1순위)</h3><ul><li>처음으로 <b>코스피만으로 앞·뒤 5년 모두 지수 초과</b>한 스윙 규칙 (10종목: 연 12.8%, 낙폭 −18%)</li><li>이웃 조건 64개 모두 플러스, 플라시보·비용 2배·하루 늦게 통과</li></ul></div>
+      <div class="card"><h3 style="color:#f5c26b">● 남은 약점 (실전 금지 유지)</h3><ul><li><b>코스닥에선 실패</b> (연 0~4%, 낙폭 −40~−55%)</li><li>상위 10건이 이익의 약 90% · 2022년 −9~−16%</li><li>v5와 상관 0.06 → 함께 쓰면 분산 효과 (v5 70% + VCP 30%) — KIS 모의투자에서 먼저 확인</li></ul></div>
     </div></div>
 </section>
 
@@ -1066,6 +1087,30 @@ function renderBX(){const X=D10.bear.deep,cl=v=>`<td class="${sg(v)}">${pct(v,1)
 }
 
 
+function renderNET(){const X=D10.net;const cl=(v,d=1)=>`<td class="${sg(v)}">${v==null?'-':pct(v,d)}</td>`;const pick=(m,K,l=0)=>X.val.find(r=>r.mkt===m&&r.K===K&&r.lag===l);
+  const a=pick('코스피',10),b=pick('코스피',5);
+  $('#ntStrip').innerHTML=stripHTML([['실험',X.n+'회',''],['VCP 코스피 10종목 · 연 (지수 10.3%)',pct(a.cagr),'up'],['같은 후보 최대 낙폭',pct(a.mdd,0),'down'],['포켓 피벗 뒤 5년 중앙값',pct(X.fam[0].OOS),'down']]);
+  $('#ntFam').innerHTML='<thead><tr><th class="l">기법</th><th>실험</th><th>앞 5년</th><th>뒤 5년</th><th>앞·뒤 +</th><th>지수 초과</th><th>낙폭</th><th>거래당</th></tr></thead><tbody>'+X.fam.map(r=>`<tr><td class="l"><b>${r.name}</b></td><td>${r.n}</td>${cl(r.IS)}${cl(r.OOS)}<td>${r.both} (${Math.round(r.both/r.n*100)}%)</td><td>${r.beat}</td><td class="down">${pct(r.mdd,0)}</td>${cl(r.avg,2)}</tr>`).join('')+'</tbody>';
+  const v=X.vs;$('#ntFamNote').innerHTML=`같은 청산·필터·시장·종목 수에서 돌파 기준과 맞대결: 포켓 피벗이 수익 높음 ${v[0].ret.toFixed(0)}% · VCP ${v[1].ret.toFixed(0)}%, <b>VCP가 낙폭 작음 ${v[1].dd.toFixed(0)}%</b> → VCP는 "수익을 더 내는" 기법이 아니라 <b>"덜 흔들리는" 돌파</b>. 앞→뒤 순위상관 ${X.rc.toFixed(2)} (책 기법 −0.07보다 안정)`;
+  $('#ntEx').innerHTML='<thead><tr><th class="l">기법</th><th class="l">청산 / 시장</th><th>앞 5년</th><th>뒤 5년</th><th>낙폭</th></tr></thead><tbody>'+X.ex.map(r=>`<tr><td class="l">${r.fam==='PP'?'포켓 피벗':'VCP'}</td><td class="l">${r.ex}</td>${cl(r.IS)}${cl(r.OOS)}<td class="down">${pct(r.mdd,0)}</td></tr>`).join('')+X.mk.map(r=>`<tr><td class="l" style="color:var(--sub)">${r.fam==='PP'?'포켓 피벗':'VCP'}</td><td class="l" style="color:var(--sub)">시장: ${r.mkt}</td>${cl(r.IS)}${cl(r.OOS)}<td class="down">${pct(r.mdd,0)}</td></tr>`).join('')+'</tbody>';
+  $('#ntEnt').innerHTML='<thead><tr><th class="l">진입 변형</th><th>앞 5년</th><th>뒤 5년</th><th>낙폭</th><th>거래 수</th><th>거래당</th></tr></thead><tbody>'+X.ent.map(r=>`<tr><td class="l">${r.ent}</td>${cl(r.IS)}${cl(r.OOS)}<td class="down">${pct(r.mdd,0)}</td><td>${Math.round(r.n)}</td>${cl(r.avg,2)}</tr>`).join('')+'</tbody>';
+  const lab=r=>`${r.mkt} · ${r.K}종목${r.lag?' · 하루 늦게':''}`;
+  $('#ntVal').innerHTML='<thead><tr><th class="l">검증</th><th>연평균</th><th>앞 5년</th><th>뒤 5년</th><th>낙폭</th><th>비용 2배</th><th>플라시보 평균·최대</th><th>상위10건 몫</th></tr></thead><tbody>'+X.val.map(r=>`<tr class="${r.mkt==='코스피'&&r.K===10&&!r.lag?'sel win':''}"><td class="l">${lab(r)}</td>${cl(r.cagr)}${cl(r.IS)}${cl(r.OOS)}<td class="down">${pct(r.mdd,0)}</td>${cl(r.stress)}<td>${r.pl_mean==null?'-':pct(r.pl_mean,1)+' · '+pct(r.pl_max,1)}</td><td>${Math.abs(r.top10)>5?'-':Math.round(r.top10*100)+'%'}</td></tr>`).join('')+'</tbody>';
+  $('#ntNb').innerHTML='<thead><tr><th class="l">이웃 조건 (코스피, 손절·필터 4개 중앙값)</th><th>연평균</th><th>앞 5년</th><th>뒤 5년</th><th>낙폭</th></tr></thead><tbody>'+X.nb.map(r=>`<tr class="${r.fin==='12'&&r.dry==='0.9'&&r.bv==='1.4'?'sel win':''}"><td class="l">마지막 ≤${r.fin}% · 마름 ≤${r.dry} · 돌파 ${r.bv}배 · ${r.K}종목</td>${cl(r.cagr)}${cl(r.IS)}${cl(r.OOS)}<td class="down">${pct(r.mdd,0)}</td></tr>`).join('')+'</tbody>';
+  $('#ntMix').innerHTML='<thead><tr><th class="l">v5(종가베팅)와 함께 · 주간 재조정</th><th>연평균</th><th>낙폭</th></tr></thead><tbody>'+X.mix.map(r=>`<tr><td class="l">${r.name}</td>${cl(r.cagr)}<td class="down">${pct(r.mdd,1)}</td></tr>`).join('')+'</tbody>';
+  const ys=Object.keys(a).filter(k=>/^y\d{4}$/.test(k));
+  $('#ntValNote').innerHTML=`연도별 (10종목): `+ys.map(y=>`<span class="${sg(a[y])}">${y.slice(3)} ${pct(a[y],0)}</span>`).join(' · ')+` · 5종목: `+ys.map(y=>`<span class="${sg(b[y])}">${y.slice(3)} ${pct(b[y],0)}</span>`).join(' · ')+`<br>이웃 64개 중 64개 플러스, 62개 앞·뒤 모두 플러스, 25개 지수 초과 · 보유 중앙값 ${a.hold}일 · v5와 주간 상관 ${X.corr.toFixed(2)} · <b>코스닥 같은 규칙은 실패</b> → 코스피 대형·중형주에서만 통하는 패턴일 가능성`;
+  const ser=[['mix','v5 70% + VCP 30%','#c792ea',2],['k5','VCP 5종목',C.up,2.4],['k10','VCP 10종목','#6aa8f0',1.6],['v5','v5 단독',C.s2,1.3]];
+  $('#ntLegend').innerHTML=ser.map(s=>`<span><i style="background:${s[2]}"></i>${s[1]}</span>`).join('');
+  const cv=X.curve,n=cv.d.length,box=$('#ntEq');box.innerHTML='';const W=box.clientWidth||1000,H=340,m={l:56,r:20,t:14,b:26};let lo=1e9,hi=0;ser.forEach(s=>cv[s[0]].forEach(q=>{lo=Math.min(lo,q);hi=Math.max(hi,q)}));
+  const L0=Math.log10(lo*.9),L1=Math.log10(hi*1.1),x=i=>m.l+i/(n-1)*(W-m.l-m.r),y=q=>m.t+(1-(Math.log10(q)-L0)/(L1-L0))*(H-m.t-m.b);const svg=el('svg',{viewBox:`0 0 ${W} ${H}`},box);glowDefs(svg);
+  [0.8,1,1.5,2,3,4,5,7].filter(q=>q>=lo*.9&&q<=hi*1.1).forEach(q=>{el('line',{x1:m.l,x2:W-m.r,y1:y(q),y2:y(q),stroke:C.grid},svg);txt(svg,m.l-8,y(q)+4,q+'배',{'text-anchor':'end'})});
+  let ly='';cv.d.forEach((d,i)=>{const yy=d.slice(0,4);if(yy!==ly){if(ly)txt(svg,x(i),H-8,yy,{'text-anchor':'middle'});ly=yy}});
+  const mi=cv.d.findIndex(d=>d>='2022-01-01');el('line',{x1:x(mi),x2:x(mi),y1:m.t,y2:H-m.b,stroke:C.sub,'stroke-dasharray':'4 4'},svg);txt(svg,x(mi)+6,m.t+12,'← 고른 구간 | 확인 구간 →',{});
+  ser.slice().reverse().forEach(([k,,c,w])=>el('path',{d:cv[k].map((q,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(q).toFixed(1)).join(''),fill:'none',stroke:c,'stroke-width':w,filter:k==='k5'?'url(#glow)':''},svg));
+  const pts=cv.d.map((d,i)=>i);box.onmousemove=e=>{const r=box.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round(((e.clientX-r.left)*W/r.width-m.l)/(W-m.l-m.r)*(n-1))));showTip(e,`<b>${cv.d[i]}</b><br>`+ser.map(s=>`${s[1]}: ${cv[s[0]][i].toFixed(2)}배`).join('<br>'))};box.onmouseleave=hideTip;
+}
+
 const BK_PROB=[
  ['P1','비용의 벽','단타 50개 모두 비용(왕복 0.36%) 후 손실 — 비용 전 우위 +0.2~0.35%','오명근·황족: 추세가 살아있는 동안 들고 가기(5일선·20일선), 슈웨거: 추적 손절','추적 손절로 거래당 0.7%→3.1%, 비용 비중 12%로 하락 (스윙에서만)','ok'],
  ['P2','낮은 승률·기대값','단타 승률 45%, 평균 +0.27%','슈웨거: 승률보다 손익비, 손실은 짧게 이익은 길게','승률 25%·손익비 큼으로 구조 전환 — 대신 상위 10건 의존','warn'],
@@ -1131,9 +1176,9 @@ function renderBEAR(){const X=D10.bear;const cl=v=>`<td class="${sg(v)}">${pct(v
 }
 
 /* ---------- 라우팅 ---------- */
-const PAGES=['book','bear','day','v5','rl','cb','qm','wk','xv','y10','y10runs','y10val','y10chart','overview','review','compare','method','books'];
-const RENDER={book:need10(renderBOOK),bear:need10(renderBEAR),day:need10(renderDAY),v5:need10(renderV5),rl:need10(renderRL),cb:need10(renderCB),qm:need10(renderQM),xv:need10(renderXV),wk:need10(renderWK),y10:need10(renderY10),y10runs:need10(renderY10Runs),y10val:need10(renderY10Val),y10chart:need10(renderY10Chart),overview:renderOverview,review:renderReview,compare:renderCompare,method:renderMethod,books:renderBooks};
-const cur=()=>PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'book';
+const PAGES=['net','book','bear','day','v5','rl','cb','qm','wk','xv','y10','y10runs','y10val','y10chart','overview','review','compare','method','books'];
+const RENDER={net:need10(renderNET),book:need10(renderBOOK),bear:need10(renderBEAR),day:need10(renderDAY),v5:need10(renderV5),rl:need10(renderRL),cb:need10(renderCB),qm:need10(renderQM),xv:need10(renderXV),wk:need10(renderWK),y10:need10(renderY10),y10runs:need10(renderY10Runs),y10val:need10(renderY10Val),y10chart:need10(renderY10Chart),overview:renderOverview,review:renderReview,compare:renderCompare,method:renderMethod,books:renderBooks};
+const cur=()=>PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'net';
 function route(){const p=cur();$$('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));$$('.side a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));RENDER[p]();scrollTo(0,0)}
 addEventListener('hashchange',route);
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>D&&RENDER[cur()](),150)});
