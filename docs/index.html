@@ -158,8 +158,12 @@ details.exec[open] .chev::after{content:"접기 ▴"}
 <div class="layout">
 <nav class="side" id="side">
   <div class="navh">일자별 학습 · 버전</div>
+  <details class="grp" data-d="2026-12-08" open><summary><span class="gd">12.08 (화)</span><span class="gv">v5.2 유지 · 감사</span></summary>
+    <a href="#fresh" data-p="fresh" class=latest><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg><span class="nm">처음부터 새 학습 · N1 vs OLD</span><span class="vb">v5.2</span></a>
+    <a href="#book3" data-p="book3"><svg viewBox="0 0 24 24"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/><circle cx="16.5" cy="10" r="2"/></svg><span class="nm">책 16권 3차 · 과최적화 감사</span><span class="vb">v5.2</span></a>
+  </details>
   <details class="grp" data-d="2026-12-07b" open><summary><span class="gd">12.07 (월) · 2차</span><span class="gv">v5.1 → v5.2</span></summary>
-    <a href="#fin" data-p="fin" class=latest><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg><span class="nm">재무(DART) 결합 · 약점 A·G</span><span class="vb">v5.2</span></a>
+    <a href="#fin" data-p="fin"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg><span class="nm">재무(DART) 결합 · 약점 A·G</span><span class="vb">v5.2</span></a>
     <a href="#news" data-p="news"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span class="nm">뉴스·공시 → 주가 흐름</span><span class="vb">v5.2</span></a>
   </details>
   <details class="grp" data-d="2026-12-07" open><summary><span class="gd">12.07 (월)</span><span class="gv">v5 → v5.1</span></summary>
@@ -325,6 +329,43 @@ details.exec[open] .chev::after{content:"접기 ▴"}
       <div class="card"><h3>③ 자금</h3><ul><li>한 계좌, 동시 <b>5종목</b>, 평가금 1/5씩</li><li>신호가 많으면 코스피 먼저, 그다음 거래량 배수×돌파폭 순</li><li>종목당 매수 ≤ 당일 거래대금 1%</li></ul></div>
       <div class="card"><h3>④ 매매 · 대안</h3><ul><li>15:30 종가 매수 → 다음 날 09:00 시가 전량 매도</li><li>공격형: 동시 3종목 (연 65%, 뒤 5년 44%)</li><li>안정형: 분할 계좌 코스피 75%/코스닥 25%, 매월 리밸런싱 (손실 연도 0)</li></ul></div>
     </div></div>
+</section>
+
+<section class="page" id="p-fresh">
+  <h1>처음부터 새 학습 — 37권 합의 모델 N1 vs 기존 OLD (v5 70 + VCP-WF2 30)</h1>
+  <p class="sub" style="margin-top:-8px">37권(Reference 1·2·3)의 공통 원칙 25개만으로 새 모델 N1을 만들고 규칙·판정 기준을 시뮬레이션 전에 커밋(사전 등록) · 시드 5천만 원, 정수 주식 체결 · 주·월·분기·최근 1·3·5년 각 500회 × 모델 4개 (약 12,000개 결과) + 자체 검증 약 520회 · 데이터 결함(2025-09-19 하루 구멍) 수정 후 수치</p>
+  <div class="strip" id="frStrip"></div>
+  <div class="panel hero" style="margin-top:16px"><div class="panel-h"><div><h2>① 자산 곡선 — 1배 시작 (로그)</h2><div class="sub">OLD와 상승장 노출 보강 변형(F4 사전 등록) · 코스피 지수 비교 · 점선 왼쪽 = 앞 5년</div></div><div class="legend box" id="frLegend"></div></div><div id="frEq"></div></div>
+  <div class="panel"><div class="panel-h"><div><h2>② 10년 전체 (2017~2026) · 연도별</h2><div class="sub">사전 등록 기준: 대체·혼합 모두 불통과 → OLD 유지</div></div></div><div class="scroll" style="max-height:none"><table id="frFull"></table></div></div>
+  <div class="panel"><div class="panel-h"><div><h2>③ 구간별 500회 — 그날 현금으로 시작한 신규 투자자</h2><div class="sub">중앙값 / 하위 5% / 손실 확률 (%) · 최근 1·3·5년은 시작일 지연 · 슬리피지 0.5~3배 · 신호 10% 체결 실패를 무작위로 넣은 몬테카를로</div></div></div><div class="scroll" style="max-height:none"><table id="frWin"></table></div><p class="note">5천만 원 기준 최근 5년 중앙: OLD 약 1억 450만 원 (하위 5% 9,020만 원) · N1 약 8,390만 원 · 첫 주·첫 달 중앙값은 0% → 한 달 안에 판단하지 않는다</p></div>
+  <div class="row2 eq">
+  <div class="panel"><div class="panel-h"><div><h2>④ 두 모델은 어떻게 다른가</h2><div class="sub">OLD 고유의 우위 = 책에 없는 "횡보장의 하룻밤 수익"</div></div></div><div class="scroll" style="max-height:none"><table id="frReg"></table></div></div>
+  <div class="panel"><div class="panel-h"><div><h2>⑤ N1 자체 검증 (사전 등록 §4)</h2><div class="sub">유효하지만 약함</div></div></div><div class="scroll" style="max-height:none"><table id="frVal"></table></div></div>
+  </div>
+  <div class="panel"><div class="panel-h"><div><h2>⑥ 약점이 발생한 경우</h2><div class="sub">누가 · 언제 · 왜</div></div></div><div class="scroll" style="max-height:none"><table id="frWeak"></table></div></div>
+  <div class="row2 eq">
+  <div class="panel"><div class="panel-h"><div><h2>⑦ 상승장 노출 보강 (F4 사전 등록) — 놀고 있는 현금 → 코스피 1배</h2><div class="sub">기준: 연수익 +2%p · 낙폭 ≥ −20% 등 6개 · 4개 변형 모두 불채택</div></div></div><div class="scroll" style="max-height:none"><table id="frExpo"></table></div><p class="note">변동성 목표화가 2026 폭락 피해를 −44.7 → −22.3%로 절반. X4는 +2%p 기준만 미달(+1.05%p) → 다음 실시간 검증 후보</p></div>
+  <div class="panel"><div class="panel-h"><div><h2>⑧ 데이터 전수 점검 (data_audit.py)</h2><div class="sub">모든 새 시뮬레이션 전에 실행</div></div></div><div class="scroll" style="max-height:none"><table id="frAudit"></table></div></div>
+  </div>
+</section>
+
+<section class="page" id="p-book3">
+  <h1>책 16권 3차 학습 — 과최적화 감사 · 새 전략 · 자금관리 · 비용</h1>
+  <p class="sub" style="margin-top:-8px">아론슨 · 로페즈 데 프라도 · 파도 · 데이비 · 챈 2권 · 클레나우 · 그레이/보겔 · 그레이/칼라일 · 오쇼너시 · 홍용찬 · 빈스 · 해리스 · 존슨 · 로 · 탈레브 · 시뮬레이션 약 1,100회 + 부트스트랩 2만 회 + 몬테카를로 5천 회</p>
+  <div class="strip" id="b3Strip"></div>
+  <div class="row2 eq">
+    <div class="panel"><div class="panel-h"><div><h2>① 전략 가족 200개씩 — 연수익 분포</h2><div class="sub">파라미터를 무작위로 바꾼 변형 · 초록 = 채택판 위치 · 넓은 고원이지 뾰족한 봉우리가 아님</div></div></div><div id="b3Fam"></div><p class="note">가족 중앙(7~9%)과 채택판(14~17%)의 차이 일부는 "고른 덕"(선택 프리미엄)</p></div>
+  <div class="panel"><div class="panel-h"><div><h2>② 데이터 마이닝 보정 — PBO · 리얼리티 체크 · 워크포워드</h2><div class="sub">PBO < 0.5 통과 · WRC = 200개 중 최고를 고른 것을 감안한 p · WFE = 표본 밖 ÷ 표본 안</div></div></div><div class="scroll" style="max-height:none"><table id="b3Audit"></table></div><p class="note"><b>실전 기대치 = 연 8~12%</b> (백테스트 14~17%의 약 60~70%) · VCP 파라미터 동결 (재최적화 시 1/3만 남음)</p></div>
+  </div>
+  <div class="row2 eq">
+  <div class="panel"><div class="panel-h"><div><h2>③ DSR · 최소 기록 길이 · 원숭이 시험</h2><div class="sub">DSR = 시행 1만 회 가정 · 원숭이 = 같은 날·같은 수의 무작위 코스피 종목 200회</div></div></div><div class="scroll" style="max-height:none"><table id="b3Dsr"></table></div><p class="note">KIS 모의투자는 <b>최소 10개월, 권장 20개월</b> — 그 전에 성패를 판정하지 않는다</p></div>
+  <div class="panel"><div class="panel-h"><div><h2>④ 진입 신호만 시험 (청산을 N일 고정)</h2><div class="sub">v5의 수익은 "종가 → 다음 날 시가" 한 구간에만 있다</div></div></div><div class="scroll" style="max-height:none"><table id="b3Entry"></table></div><p class="note">v5 시가 청산은 절대 규칙 · VCP 진입은 청산과 무관하게 이익 (데이비 기준 70% 통과)</p></div>
+  </div>
+  <div class="panel"><div class="panel-h"><div><h2>⑤ 책의 새 전략 — 한국 2017~2026 원전 규칙 그대로</h2><div class="sub">기준: 코스피 연 10.3% (낙폭 −48.5%) · 코스피 상위 200 동일가중 4.6% · 전부 기각</div></div></div><div class="scroll" style="max-height:none"><table id="b3New"></table></div><p class="note">QM: 이웃이 뾰족(−1.6 ~ 18.4%, 낙폭 최대 −95%) + 2023년 4월 CFD 하한가 사태 직격 → 관찰만 · 가치 전략: 대형 성장주 장세 + 대형 200 유니버스라 홍용찬 결과 재현 안 됨</p></div>
+  <div class="row2 eq">
+  <div class="panel"><div class="panel-h"><div><h2>⑥ 비용 — 알름그렌 시장 충격 (v5 한 종목 = 자금/3)</h2><div class="sub">거래당 v5 이익 82bp · 용량 한계 약 5억</div></div></div><div class="scroll" style="max-height:none"><table id="b3Cost"></table></div><p class="note">모든 체결의 구현 부족분 기록 · 편도 0.2% 초과 시 v5 비중 축소</p></div>
+  <div class="panel"><div class="panel-h"><div><h2>⑦ 꼬리 (탈레브)</h2><div class="sub">양의 왜도 (자주 조금 잃고 가끔 크게 범) · 계좌는 월 1회만 평가</div></div></div><div class="scroll" style="max-height:none"><table id="b3Tail"></table></div><p class="note">중단선(데이비): v5 −20% · VCP-WF2 −29% · 혼합 −15% · 켈리 상한 15.7배라 비중 축소 불필요, 레버리지 금지 유지, CPPI 기각</p></div>
+  </div>
 </section>
 
 <section class="page" id="p-fin">
@@ -1390,9 +1431,41 @@ function renderNEWS(){const Y=D10.news,b=Y.base;const c=(v,k)=>v==null?'':b[k]!=
   const src=[['DART 공시 검색 (키 불필요)','국문','전부','1초 1건','과거 학습 핵심 · 보고서명으로 전 종목'],['DART OpenAPI (무료 키)','국문','전부','일 2만 건','실시간 자동 감시'],['KIND','국문','전부 · 시각 포함','과다 요청 시 차단','공시 시각 · 투자경고 등 시장 조치'],['네이버 증권 모바일 API','국문','최근 약 200건','빠름','장중 최신 뉴스'],['네이버 검색 API (무료 키)','국문','제한적','일 2.5만 건','키워드 실시간'],['구글 뉴스 RSS (after:/before:)','영문','기간 검색 가능','2초 간격','영문 과거·실시간 (국문 기간 검색 0건)'],['GDELT DOC API','다국어','2017~','5초 1건 · 429 잦음','보조']];
   $('#nwSrc').innerHTML='<thead><tr><th class="l">방법</th><th>언어</th><th>과거 자료</th><th>속도·제한</th><th class="l">용도</th></tr></thead><tbody>'+src.map(r=>`<tr><td class="l"><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="l">${r[4]}</td></tr>`).join('')+'</tbody>';}
 
+
+function strTbl(head,rows,cls){return '<thead><tr>'+head.map((h,i)=>`<th${i===0?' class="l"':''}>${h}</th>`).join('')+'</tr></thead><tbody>'+rows.map((r,ri)=>`<tr${cls&&cls(r,ri)?' class="sel win"':''}>`+r.map((c,i)=>`<td${i===0||(typeof c==='string'&&c.length>24)?' class="l"':''}>${c==null?'-':c}</td>`).join('')+'</tr>').join('')+'</tbody>'}
+function renderFRESH(){const X=D10.fresh,F=k=>X.full.find(r=>r.tag.startsWith(k));const o=F('OLD'),n=F('N1 ');
+  $('#frStrip').innerHTML=stripHTML([['OLD 10년 (결함 수정 후)',pct(o.cagr)+' · '+pct(o.mdd,1),'up'],['N1 (책 합의)',pct(n.cagr)+' · '+pct(n.mdd,1),'down'],['OLD 최근 5년 500회 중앙','+109% · 손실 0%','up'],['판정','OLD 유지 · N1 기록만','']]);
+  const ser=[['old','OLD (v5 70 + VCP-WF2 30)','#c792ea',2.6],['x4','X4 (노출 보강 절반)',C.up,1.6],['x2','X2 (변동성 목표)','#6aa8f0',1.2],['x1','X1 (단순 200일선)','#f5c26b',1.1,'5 4'],['ks','코스피 지수','#6b747c',1.2,'5 4']];
+  $('#frLegend').innerHTML=ser.map(s=>`<span><i style="background:${s[2]}"></i>${s[1]}</span>`).join('');drawCurves($('#frEq'),X.curve,ser,'2022-01-01');
+  const yrs=['2017','2018','2019','2020','2021','2022','2023','2024','2025','2026'];
+  $('#frFull').innerHTML='<thead><tr><th class="l">모델</th><th>연평균</th><th>앞</th><th>뒤</th><th>낙폭</th><th>샤프</th><th>최악 연도</th>'+yrs.map(y=>`<th>${y.slice(2)}</th>`).join('')+'</tr></thead><tbody>'+X.full.map(r=>`<tr class="${r.tag.startsWith('OLD')?'sel win':''}"><td class="l"><b>${r.tag}</b></td><td class="${sg(r.cagr)}"><b>${pct(r.cagr)}</b></td><td>${pct(r.IS)}</td><td>${pct(r.OOS)}</td><td class="down">${pct(r.mdd,1)}</td><td>${r.sr.toFixed(2)}</td><td class="${sg(r.worst)}">${r.worst==null?'-':pct(r.worst,1)}</td>`+yrs.map(y=>{const v=r.y[y];return `<td class="${sg(v)}">${v==null?'-':v.toFixed(0)}</td>`}).join('')+'</tr>').join('')+'</tbody>';
+  $('#frWin').innerHTML=strTbl(['구간','OLD','N1','N1+','혼합','코스피'],X.win500);
+  $('#frReg').innerHTML=strTbl(['항목','OLD','N1'],X.regime);$('#frVal').innerHTML=strTbl(['항목','결과','판정'],X.val);
+  $('#frWeak').innerHTML=strTbl(['사례','누가','내용'],X.weak);$('#frAudit').innerHTML=strTbl(['점검','결과','조치'],X.audit);
+  $('#frExpo').innerHTML='<thead><tr><th class="l">10년</th><th>연평균</th><th>앞</th><th>뒤</th><th>낙폭</th><th>샤프</th><th>분기 하위5%</th><th>1년 하위5%</th><th>5년 하위5%</th></tr></thead><tbody>'+X.expo.map(r=>{const q=X.expo_q[r.tag];return `<tr class="${r.tag==='OLD'?'sel win':''}"><td class="l">${r.tag}</td><td class="${sg(r.cagr)}">${pct(r.cagr)}</td><td>${pct(r.IS)}</td><td>${pct(r.OOS)}</td><td class="${r.mdd<-20?'down':''}">${pct(r.mdd,1)}</td><td>${r.sr.toFixed(2)}</td><td class="${sg(q[0])}">${pct(q[0],1)}</td><td>${pct(q[1],1)}</td><td>${pct(q[3],1)}</td></tr>`}).join('')+'</tbody>';}
+function renderBOOK3(){const X=D10.book3;
+  $('#b3Strip').innerHTML=stripHTML([['원숭이 시험 (200회)','v5 · VCP 100% 승','up'],['혼합 DSR (시행 1만 회)','0.999','up'],['PBO','v5 0.41 · VCP 0.66','down'],['실전 기대치','연 8~12% · 낙폭 −15%','']]);
+  const E=X.hist_edges;$('#b3Fam').innerHTML=['v5','VCP'].map(k=>{const d=X.fam[k],mx=Math.max(...d.hist);return `<div style="margin:6px 0 14px"><div class="note"><b>${k}</b> · 플러스 ${d.pos}% · 앞·뒤 모두 플러스 ${d.both}% · 중앙 ${pct(d.med)} · 하위 10% ${pct(d.p10)} · 채택판 <b>${pct(d.adopt)}</b></div><div style="display:flex;align-items:flex-end;gap:3px;height:90px;margin-top:6px">`+d.hist.map((c,i)=>{const on=d.adopt>=E[i]&&d.adopt<E[i]+2.5;return `<div title="${E[i]}~${E[i]+2.5}%: ${c}개" style="flex:1;height:${(c/mx*100).toFixed(0)}%;background:${on?C.up:'#3a5a80'};border-radius:2px 2px 0 0"></div>`}).join('')+`</div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--sub)"><span>${E[0]}%</span><span>0%</span><span>${E[E.length-1]}%</span></div></div>`}).join('');
+  $('#b3Audit').innerHTML=strTbl(['','단일 p','200개 중 최고 p (WRC)','SPA p'],X.wrc)+`<tbody><tr><td class="l"><b>PBO (CSCV 12,870조합)</b></td><td colspan="3">v5 <b class="up">${X.pbo.v5}</b> · VCP <b class="down">${X.pbo.VCP}</b></td></tr></tbody>`+strTbl(['워크포워드 표본 밖 연수익 / WFE','학습 2년','학습 3년','학습 4년','누적(3년~)'],X.wf);
+  $('#b3Dsr').innerHTML=strTbl(['전략','연 샤프','일간 왜도','DSR','SR>0 기간(년)','SR>0.5 기간(년)'],X.dsr,r=>r[0].startsWith('혼합'))+strTbl(['원숭이 시험','실제 연%','원숭이 중앙','원숭이 상위 5%','이긴 비율 %'],X.monkey);
+  const en=X.entry;$('#b3Entry').innerHTML='<thead><tr><th class="l">진입 → N일 뒤 종가 (연%)</th>'+en.h.map(h=>`<th>${h}일</th>`).join('')+'<th>무작위 1~20일 30회 중 플러스</th></tr></thead><tbody>'+['v5','VCP-WF2'].map(k=>`<tr><td class="l">${k}</td>${en[k].map(v=>`<td class="${sg(v)}">${pct(v)}</td>`).join('')}<td class="${en.rand[k]>=70?'up':'down'}">${en.rand[k]}%</td></tr>`).join('')+'</tbody>';
+  $('#b3New').innerHTML=strTbl(['전략 (원전 규칙)','연수익','앞 / 뒤','낙폭'],X.newstrat);
+  $('#b3Cost').innerHTML=strTbl(['자금','거래대금 대비 주문','충격 중앙 (bp)','충격 상위 10% (bp)'],X.cost);
+  $('#b3Tail').innerHTML=strTbl(['','거래 왜도','최악 일','최악 월','최악 12개월','1% CVaR(일)','플러스 확률 % (월/12개월/연)'],X.tail);}
+
 /* ---------- 페이지별 Executive Summary ---------- */
 const PRE='⚠ 상한가 정정(2026-12-06) 전 수치 — 상한가 마감 종목도 샀다고 가정해 부풀려짐. 현실 조건은 「현실 조건 재검증 (v5)」 페이지';
 const EXEC={
+ fresh:{d:'2026-12-08',v:'v5.2 유지',one:'37권 합의 모델 N1을 사전 등록으로 검증 → 유효하지만 약함 · OLD 유지 · 데이터 결함 수정 · 노출 보강 4변형 불채택',
+  kpi:[['OLD 10년 (수정 후)','+16.0% · −10.9% · 샤프 1.50'],['N1 (책 합의)','+9.3% · −37.3% · 샤프 0.52'],['OLD 최근 5년 500회','중앙 +109% · 손실 0%'],['결과 수','약 12,000 + 검증 520']],
+  up:['<b>데이터 결함 수정</b>: 2025-09-19 하루 구멍(197종목)이 200·250일선을 약 10개월 무력화 → 엔진이 하루짜리 구멍을 전일 종가로 메우고 거래 불가 처리 (SIM_FILLGAP)','시뮬레이션 전 데이터 점검 규칙 (하루 20종목 넘게 비면 원인 확인)','<b>사전 등록 절차 표준화</b>: 규칙·판정 기준을 먼저 커밋한 뒤 시뮬레이션','기존 상태 저장: 태그 save-v5.2-book3 · knowledge/archive/'],
+  an:['OLD 강점 = 횡보장 하룻밤 수익 연 +8.7% (책에 없는 한국 고유 우위)','OLD 약점: 강한 상승장에서 지수에 뒤짐 (3년 +98.5% vs +107.6%, 투자 비율 약 15%) · 비용 민감 (상관 −0.65)','N1 약점: 테마 거품 붕괴 −37% · 2026 초변동 −4.5% · 횡보 0% · 상위 10건이 이익의 161%','혼합은 하위 5%가 모든 구간에서 OLD보다 나쁨 → 불채택'],
+  va:['N1 원숭이 97% · 이웃 200개 100% 플러스 · PBO 0.25 · 채택판 이웃 순위 121/200 (고르지 않음)','DSR(시행 200) 0.53 미달 · 우위 대부분이 추세 템플릿 자체','±31% 점프 37건은 OLD 거래와 겹침 0건','F4 노출 보강: 변동성 목표화로 2026 폭락 −44.7 → −22.3% · X4는 +2%p 기준만 미달 → 실시간 검증 후보']},
+ book3:{d:'2026-12-08',v:'v5.2 유지',one:'과최적화 감사 통과 (원숭이 100% · DSR 0.999) · 실전 기대치 연 8~12%로 하향 · 책의 새 전략 전부 기각',
+  kpi:[['시뮬레이션','약 1,100회 + 부트스트랩 2만'],['원숭이 시험','v5 · VCP 200/200 승'],['PBO','v5 0.41 · VCP 0.66'],['실전 기대','연 8~12% · 낙폭 −15%']],
+  up:['기대치 하향: 굴리는 워크포워드 표본 밖 연 7~12% → 실전 기대 연 8~12%, 낙폭 계획 −15%','중단선: v5 −20% · VCP-WF2 −29% · 혼합 −15%','모의투자 최소 10개월, 권장 20개월 · 계좌는 월 1회만 평가','VCP 파라미터 동결 · v5 시가 청산 절대 규칙 · 구현 부족분 기록 (편도 0.2% 초과 시 v5 축소)'],
+  an:['전략 가족 200개씩: v5 · VCP 모두 100% 플러스 (넓은 고원), 가족 중앙 7.7 · 8.6%','v5 수익은 종가 → 다음 날 시가에만 존재 (3~10일 보유 시 소멸)','v5 용량 한계 약 5억 (알름그렌 충격 20억 = 49bp)','양의 왜도 · 혼합 최악 12개월 −3.8% · 12개월 플러스 확률 93%'],
+  va:['WRC(200개 중 최고): v5 p 0.10 · VCP 0.03 → 통계적으로 확실하다고는 못 함','WFE: v5 0.62~1.08 견고 · VCP 0.30~0.46 (재최적화 금지)','기각: 클레나우 · 퀀트 모멘텀(낙폭 −67%, CFD 사태) · 챈 갭 매수 · 가치 전략 전부 · 메타 라벨링(AUC 0.41~0.53) · CPPI','알파 소멸 증거 없음 (연도별 초과 수익 기울기 t −0.11)']},
  fin:{d:'2026-12-07',v:'v5.2',one:'DART 재무 결합 · VCP-W → VCP-WF2 (매출 증가 + 영업흑자) · S1-F20 위성 후보 · v5 유지',
   kpi:[['검증','538회'],['VCP-WF2','+16.9% · −14.0%'],['S1-F20 (실전 금지)','+20.7% · −27.6%'],['v5 70 + VCP-WF2 30','+15.3% · −9.4%']],
   up:['약점 G 해소: DART 재무 22개 지표를 날짜×종목 배열로 결합 (공시 시차 반영, 미래 정보 없음)','VCP 진입 전 재무 2가지: 매출 전년 동기 대비 증가 · 누적 영업흑자 → <b>VCP-WF2</b>','S1에 영업이익 +20%(오닐 C) → S1-F20: 낙폭 −36 → −27.6%, 상위 10건 97 → 79% (위성 후보, 실전 금지 유지)','v5는 재무를 보지 않음 · 품질·가치 필터는 단기 매매에 쓰지 않음'],
@@ -1509,9 +1582,9 @@ function initExec(){const st=JSON.parse(localStorage.getItem('execOpen')||'{}');
   $$('.side details.grp').forEach(g=>{const k='grp'+g.dataset.d,v=localStorage.getItem(k);if(v!==null)g.open=v==='1';g.addEventListener('toggle',()=>localStorage.setItem(k,g.open?'1':'0'))})}
 
 /* ---------- 라우팅 ---------- */
-const PAGES=['fin','news','book2','net','book','bear','day','v5','rl','cb','qm','wk','xv','y10','y10runs','y10val','y10chart','overview','review','compare','method','books'];
-const RENDER={fin:need10(renderFIN),news:need10(renderNEWS),book2:need10(renderBOOK2),net:need10(renderNET),book:need10(renderBOOK),bear:need10(renderBEAR),day:need10(renderDAY),v5:need10(renderV5),rl:need10(renderRL),cb:need10(renderCB),qm:need10(renderQM),xv:need10(renderXV),wk:need10(renderWK),y10:need10(renderY10),y10runs:need10(renderY10Runs),y10val:need10(renderY10Val),y10chart:need10(renderY10Chart),overview:renderOverview,review:renderReview,compare:renderCompare,method:renderMethod,books:renderBooks};
-const cur=()=>PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'fin';
+const PAGES=['fresh','book3','fin','news','book2','net','book','bear','day','v5','rl','cb','qm','wk','xv','y10','y10runs','y10val','y10chart','overview','review','compare','method','books'];
+const RENDER={fresh:need10(renderFRESH),book3:need10(renderBOOK3),fin:need10(renderFIN),news:need10(renderNEWS),book2:need10(renderBOOK2),net:need10(renderNET),book:need10(renderBOOK),bear:need10(renderBEAR),day:need10(renderDAY),v5:need10(renderV5),rl:need10(renderRL),cb:need10(renderCB),qm:need10(renderQM),xv:need10(renderXV),wk:need10(renderWK),y10:need10(renderY10),y10runs:need10(renderY10Runs),y10val:need10(renderY10Val),y10chart:need10(renderY10Chart),overview:renderOverview,review:renderReview,compare:renderCompare,method:renderMethod,books:renderBooks};
+const cur=()=>PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'fresh';
 function route(){const p=cur();$$('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));$$('.side a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));RENDER[p]();scrollTo(0,0)}
 addEventListener('hashchange',route);
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>D&&RENDER[cur()](),150)});
