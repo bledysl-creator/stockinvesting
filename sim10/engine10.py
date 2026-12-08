@@ -112,7 +112,8 @@ S0 = int(np.searchsorted(DATES, START)); TAXV = np.array([TAX[y] for y in years]
 
 
 def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override=None, pause_dd=None, pause_days=10, max_part=None, sizer=None, size_cap=2.0, group=None, max_per_group=None,
-        mloss=None, lossk=None, risk=None):
+        mloss=None, lossk=None, risk=None, lot=False, drop=None):
+    """(새 학습 추가) lot: 정수 주식만 매수(소액 시드 현실화) / drop: bool[T,N] 체결 실패로 간주해 건너뛸 신호"""
     """(책 2차 추가, 기본값 None = 기존과 동일)
     mloss: 월 손실 한도(엘더 6% 규칙) — 이번 달 시작 대비 평가자산이 −mloss 이하면 그 달 신규 진입 중단
     lossk: (n, m) 연속 n번 손실이면 다음 진입 비중 ×m (미너비니 점진 노출), 이익 나면 원복
@@ -137,7 +138,7 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
     score = np.nan_to_num(spec['score'], nan=-1e9)
     lvl, stop, tgt = spec.get('lvl'), spec.get('stop'), spec.get('tgt')
     maxd = spec.get('maxd', 1); exit_ma = spec.get('exit_ma')
-    eq = float(SEED); pos = []; trades = []; curve = np.empty(e - s + 1)
+    eq = float(SEED); pos = []; trades = []; curve = np.empty(e - s + 1); expo = np.zeros(e - s + 1)
     be = spec.get('be'); oneil8 = spec.get('oneil8', False)
     mstart = eq; mcur = DATES[s].month; mblock = False; nloss = 0
     for t in range(s, e + 1):
@@ -229,6 +230,10 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
                         size *= lossk[1]
                     if max_part is not None:
                         size = min(size, max_part * Cl[t, j] * V[t, j])   # 유동성 한도: 당일 거래대금의 일정 비율
+                    if drop is not None and drop[t, j]: continue
+                    if lot:
+                        size = np.floor(size / (en * (1 + FEE + 0.002))) * en
+                        if size <= 0: continue
                     if x is not None:
                         sl = SLIP if SLIPJ is None else SLIPJ[j]
                         r = x * (1 - FEE - sl - TAXV[t]) / (en * (1 + FEE + sl)) - 1
@@ -241,8 +246,10 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
             if oneil8 and not p.get('o8') and t - p['t0'] <= 15 and np.isfinite(H[t, p['j']]) and H[t, p['j']] >= p['e'] * 1.2:
                 p['o8'] = True; p['tgt'] = None; p['minhold'] = p['t0'] + 40
         mtm = eq + sum(p['size'] * (p.get('last', p['e']) / p['e'] - 1) for p in pos)
-        curve[t - s] = mtm
-    return report(curve, trades, s, e, record)
+        curve[t - s] = mtm; expo[t - s] = sum(p['size'] * (p.get('last', p['e']) / p['e']) for p in pos) / mtm if mtm > 0 else 0
+    out = report(curve, trades, s, e, record)
+    if record: out['expo'] = pd.Series(expo, index=DATES[s:e + 1])
+    return out
 
 
 def report(curve, trades, s, e, record):
