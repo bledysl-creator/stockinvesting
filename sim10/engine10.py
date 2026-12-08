@@ -50,6 +50,14 @@ def mat(col):
 
 
 O, H, L, Cl, V = mat('Open'), mat('High'), mat('Low'), mat('Close'), mat('Volume')
+# (2026-12-08 수정) 하루짜리 자료 구멍(앞뒤 날은 정상)은 전일 종가로 채우고 거래량 0(거래 불가)으로 둔다.
+# 구멍 하나가 200·250일 이평을 200일 넘게 NaN으로 만들던 문제(2025-09-19, 197종목) 해결. SIM_FILLGAP=0이면 예전 방식.
+FILLGAP = os.environ.get('SIM_FILLGAP', '1') == '1'
+if FILLGAP:
+    _pc = np.vstack([np.full(Cl.shape[1], np.nan), Cl[:-1]]); _nc = np.vstack([Cl[1:], np.full(Cl.shape[1], np.nan)])
+    GAPFILL = ~np.isfinite(Cl) & np.isfinite(_pc) & np.isfinite(_nc)
+    for _a in (O, H, L, Cl): _a[GAPFILL] = _pc[GAPFILL]
+    V[GAPFILL] = 0
 # 거래 정지/결측 처리
 bad_bar = ~np.isfinite(Cl) | (V <= 0) | (O <= 0) | ~np.isfinite(O)
 prevC = np.vstack([np.full(N, np.nan), Cl[:-1]])
