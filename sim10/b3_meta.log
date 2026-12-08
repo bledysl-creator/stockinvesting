@@ -1,0 +1,29 @@
+v5 {'n_sig': 543, 'base_win': np.float64(0.492), 'auc_IS': np.float64(0.487), 'auc_OOS': np.float64(0.534), 'top_half_avg_IS': np.float64(0.963), 'bot_half_avg_IS': np.float64(0.101), 'top_half_avg_OOS': np.float64(0.676), 'bot_half_avg_OOS': np.float64(0.902), 'coef_last': {'b0': np.float64(-0.017), 'vx': np.float64(-0.056), 'body': np.float64(0.345), 'clv': np.float64(0.032), 'disp20': np.float64(0.335), 'r5': np.float64(-0.171), 'atrp': np.float64(-0.214), 'rs': np.float64(0.109), 'brk': np.float64(0.113), 'dist250': np.float64(-0.089), 'ret1': np.float64(-0.315), 'breadth': np.float64(0.103), 'kvol': np.float64(0.033), 'kmom': np.float64(-0.135), 'kq': np.float64(0.0), 'wkend': np.float64(0.237), 'lncap': np.float64(0.17)}}
+C1 v5 기준 {'cagr': np.float64(14.1), 'IS': np.float64(10.76), 'OOS': np.float64(17.67), 'mdd': np.float64(-10.9), 'n': 507, 'y19_21': np.float64(17.63)} {} 1
+C1 v5 메타 거르기 하위 20% 제거 {'cagr': np.float64(8.48), 'IS': np.float64(10.76), 'OOS': np.float64(6.16), 'mdd': np.float64(-9.9), 'n': 381, 'y19_21': np.float64(17.63)} {} 1
+C1 v5 메타 거르기 하위 33% 제거 {'cagr': np.float64(9.88), 'IS': np.float64(10.76), 'OOS': np.float64(8.97), 'mdd': np.float64(-6.6), 'n': 327, 'y19_21': np.float64(17.63)} {} 1
+C1 v5 메타 거르기 하위 50% 제거 {'cagr': np.float64(7.22), 'IS': np.float64(10.76), 'OOS': np.float64(3.66), 'mdd': np.float64(-6.6), 'n': 264, 'y19_21': np.float64(17.63)} {} 2
+C1 v5 메타 비중 조절 (최대 ×1.5) {'cagr': np.float64(8.12), 'IS': np.float64(10.74), 'OOS': np.float64(5.48), 'mdd': np.float64(-9.9), 'n': 507, 'y19_21': np.float64(17.57)} {} 4
+C1 v5 메타 비중 조절 (최대 ×2.0) {'cagr': np.float64(7.79), 'IS': np.float64(10.77), 'OOS': np.float64(4.79), 'mdd': np.float64(-13.2), 'n': 507, 'y19_21': np.float64(17.63)} {} 4
+placebo v5 [10.64375  9.9625  11.37   ] 0.9192651616916633
+VCP-WF2 {'n_sig': 369, 'base_win': np.float64(0.35), 'auc_IS': np.float64(0.414), 'auc_OOS': np.float64(0.429), 'top_half_avg_IS': np.float64(4.069), 'bot_half_avg_IS': np.float64(5.383), 'top_half_avg_OOS': np.float64(9.709), 'bot_half_avg_OOS': np.float64(9.398), 'coef_last': {'b0': np.float64(-0.691), 'vx': np.float64(0.085), 'body': np.float64(-0.326), 'clv': np.float64(0.015), 'disp20': np.float64(-0.051), 'r5': np.float64(0.012), 'atrp': np.float64(0.215), 'rs': np.float64(-0.01), 'brk': np.float64(0.051), 'dist250': np.float64(0.004), 'ret1': np.float64(0.137), 'breadth': np.float64(0.053), 'kvol': np.float64(0.189), 'kmom': np.float64(-0.013), 'kq': np.float64(0.0), 'wkend': np.float64(0.231), 'lncap': np.float64(-0.025)}}
+C1 VCP-WF2 기준 {'cagr': np.float64(16.94), 'IS': np.float64(15.97), 'OOS': np.float64(17.95), 'mdd': np.float64(-14.0), 'n': 257, 'y19_21': np.float64(19.43)} {} 6
+C1 VCP-WF2 메타 거르기 하위 20% 제거 {'cagr': np.float64(16.99), 'IS': np.float64(15.92), 'OOS': np.float64(18.12), 'mdd': np.float64(-14.0), 'n': 256, 'y19_21': np.float64(19.33)} {} 7
+C1 VCP-WF2 메타 거르기 하위 33% 제거 {'cagr': np.float64(16.13), 'IS': np.float64(16.02), 'OOS': np.float64(16.24), 'mdd': np.float64(-14.4), 'n': 253, 'y19_21': np.float64(19.5)} {} 7
+C1 VCP-WF2 메타 거르기 하위 50% 제거 {'cagr': np.float64(13.98), 'IS': np.float64(14.14), 'OOS': np.float64(13.82), 'mdd': np.float64(-13.8), 'n': 244, 'y19_21': np.float64(16.1)} {} 7
+C1 VCP-WF2 메타 비중 조절 (최대 ×1.5) {'cagr': np.float64(12.12), 'IS': np.float64(12.64), 'OOS': np.float64(11.58), 'mdd': np.float64(-12.7), 'n': 257, 'y19_21': np.float64(13.27)} {} 9
+C1 VCP-WF2 메타 비중 조절 (최대 ×2.0) {'cagr': np.float64(12.36), 'IS': np.float64(12.95), 'OOS': np.float64(11.75), 'mdd': np.float64(-13.1), 'n': 257, 'y19_21': np.float64(13.87)} {} 10
+placebo VCP-WF2 [13.93375 13.7375  14.1775 ] 1.5196622774485127
+C2 v5 진입 + 1일 보유 후 종가 {'cagr': np.float64(0.42), 'IS': np.float64(2.82), 'OOS': np.float64(-2.0), 'mdd': np.float64(-36.6), 'n': 507, 'y19_21': np.float64(10.53)} {} 12
+C2 v5 진입 + 3일 보유 후 종가 {'cagr': np.float64(-8.39), 'IS': np.float64(-8.13), 'OOS': np.float64(-8.66), 'mdd': np.float64(-60.2), 'n': 366, 'y19_21': np.float64(0.37)} {} 12
+C2 v5 진입 + 5일 보유 후 종가 {'cagr': np.float64(-10.16), 'IS': np.float64(4.72), 'OOS': np.float64(-23.35), 'mdd': np.float64(-76.0), 'n': 299, 'y19_21': np.float64(26.37)} {} 12
+C2 v5 진입 + 10일 보유 후 종가 {'cagr': np.float64(-4.34), 'IS': np.float64(1.87), 'OOS': np.float64(-10.38), 'mdd': np.float64(-59.6), 'n': 210, 'y19_21': np.float64(22.53)} {} 12
+C2 v5 진입 + 20일 보유 후 종가 {'cagr': np.float64(3.69), 'IS': np.float64(-0.78), 'OOS': np.float64(8.53), 'mdd': np.float64(-60.8), 'n': 145, 'y19_21': np.float64(15.7)} {} 13
+v5 random hold frac pos 0.5 -0.23
+C2 VCP-WF2 진입 + 1일 보유 후 종가 {'cagr': np.float64(-0.09), 'IS': np.float64(-0.6), 'OOS': np.float64(0.44), 'mdd': np.float64(-9.1), 'n': 462, 'y19_21': np.float64(-0.8)} {} 18
+C2 VCP-WF2 진입 + 3일 보유 후 종가 {'cagr': np.float64(1.21), 'IS': np.float64(0.3), 'OOS': np.float64(2.16), 'mdd': np.float64(-9.8), 'n': 438, 'y19_21': np.float64(1.03)} {} 19
+C2 VCP-WF2 진입 + 5일 보유 후 종가 {'cagr': np.float64(3.64), 'IS': np.float64(2.76), 'OOS': np.float64(4.55), 'mdd': np.float64(-14.5), 'n': 434, 'y19_21': np.float64(6.57)} {} 19
+C2 VCP-WF2 진입 + 10일 보유 후 종가 {'cagr': np.float64(4.79), 'IS': np.float64(4.67), 'OOS': np.float64(4.91), 'mdd': np.float64(-18.4), 'n': 406, 'y19_21': np.float64(11.3)} {} 19
+C2 VCP-WF2 진입 + 20일 보유 후 종가 {'cagr': np.float64(6.18), 'IS': np.float64(8.29), 'OOS': np.float64(4.04), 'mdd': np.float64(-15.9), 'n': 320, 'y19_21': np.float64(11.33)} {} 19
+VCP-WF2 random hold frac pos 0.9 5.484999999999999
+done 24

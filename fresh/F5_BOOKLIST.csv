@@ -1,0 +1,22 @@
+﻿번호,제목,저자,출판사,출판연도,판,메울 약점,필요 이유,비고
+1,Testing and Tuning Market Trading Systems,Timothy Masters,Apress,2018,,G1·G10 검증·데이터,"이중 워크포워드, 파국적 낙폭 확률, 성과 하한 추정",원서
+2,Permutation and Randomization Tests for Trading System Development,Timothy Masters,자가출판(Independently published),2020,,G10 운/실력 구분,순열 검정으로 과최적화 조기 탐지,원서
+3,Trading Evolved,Andreas Clenow,자가출판,2019,,G1 데이터·백테스트,파이썬 백테스트 환경과 데이터 처리 실무,원서 (한국어판 확인 필요)
+4,Systematic Trading,Robert Carver,Harriman House,2015,,G3·G9 변동성 목표화·전략 결합,"변동성 목표화, 여러 신호·전략 결합, 위험 예산",한국어판 확인 필요
+5,Trading Systems and Methods,Perry J. Kaufman,Wiley,2019,6판,G5·G6 기법 백과,추세·평균회귀·청산·포지션 기법 백과사전,원서
+6,Market Timing with Moving Averages,Valeriy Zakamulin,Palgrave Macmillan,2017,,G3 이평 필터 지연,이평 타이밍 규칙의 지연·위양성 정량 분석,원서
+7,Dual Momentum Investing,Gary Antonacci,McGraw-Hill,2014,,G4 상승장 노출 부족,절대+상대 모멘텀으로 현금↔주식 전환,한국어판 확인 필요
+8,거인의 포트폴리오,강환국,,2021,,G4·G9 자산배분,한국 투자자 관점의 자산배분·마켓 타이밍 전략,국내서
+9,Global Asset Allocation,Meb Faber,The Idea Farm,2015,,G4 자산배분,"주요 자산배분 전략 비교, 비용의 중요성",한국어판 확인 필요
+10,Trend Following,Michael Covel,Wiley,2017,5판,G6 소수 대박 의존,추세추종의 손익 구조와 운용 사례,한국어판(이전 판) 확인 필요
+11,Following the Trend,Andreas Clenow,Wiley,2023,2판,G6·G9 분산 추세추종,분산 추세추종의 포지션 크기·포트폴리오,원서
+12,Encyclopedia of Chart Patterns,Thomas N. Bulkowski,Wiley,2021,3판,G2 돌파 실패·거품형 패턴,패턴별 실패율 통계,원서
+13,"Manias, Panics, and Crashes","Charles P. Kindleberger, Robert Z. Aliber",Palgrave Macmillan,2015,7판,G2·G3 테마 거품,거품의 형성과 붕괴 단계,"한국어판 『광기, 패닉, 붕괴』 확인 필요"
+14,Short Term Trading Strategies That Work,"Larry Connors, Cesar Alvarez",TradingMarkets,2008,,G5 횡보장 단기 매매,상승 추세 속 단기 눌림 평균회귀 (검증 대상),원서
+15,The Science of Algorithmic Trading and Portfolio Management,Robert Kissell,Academic Press,2013,,G7 체결 비용,시장 충격·거래비용 분석(TCA) 모델,원서
+16,Machine Learning for Asset Managers,Marcos López de Prado,Cambridge University Press,2020,,G10 소표본 머신러닝,"소표본 ML, 군집, 포트폴리오 구성",원서
+17,Active Portfolio Management,"Richard C. Grinold, Ronald N. Kahn",McGraw-Hill,2000,2판,G9 포트폴리오 구성,"정보비율, 적극 운용의 기본 법칙, 위험 예산",원서
+18,Investing Amid Low Expected Returns,Antti Ilmanen,Wiley,2022,,G4·G9 기대수익·요인,요인·타이밍·비용을 아우르는 기대수익 관점,원서
+19,파이썬을 이용한 퀀트 투자 포트폴리오 만들기,이현열,제이펍,2023,,G1·G8 국내 데이터 수집,국내 주식 데이터 수집(재무·가격·업종)과 백테스트,국내서
+20,메트릭 스튜디오,문병로,김영사,2014,,G8 한국 시장 실증,2000~2012 한국 상장 전 종목 계량 분석,국내서
+예비,The Daily Trading Coach,Brett N. Steenbarger,Wiley,2009,,G11 실전 심리,101가지 자기 코칭 레슨,선택 사항

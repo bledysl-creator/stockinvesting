@@ -1,0 +1,9 @@
+B4b 추세형 가치(수정) 코스피200 가치 상위9% → 6개월 모멘텀 25종목 연 1회(4월말) {'cagr': np.float64(3.94), 'IS': np.float64(0.84), 'OOS': np.float64(7.23), 'mdd': np.float64(-37.2), 'sr': np.float64(0.35), 'n': None, 'turnover_y': np.float64(0.72)} 3
+B4b 추세형 가치(수정) 코스피200 가치 상위19% → 6개월 모멘텀 25종목 연 1회(4월말) {'cagr': np.float64(7.19), 'IS': np.float64(0.86), 'OOS': np.float64(14.12), 'mdd': np.float64(-59.0), 'sr': np.float64(0.43), 'n': None, 'turnover_y': np.float64(1.05)} 3
+B4b 추세형 가치(수정) 코스피200 가치 상위9% → 6개월 모멘텀 25종목 분기 {'cagr': np.float64(1.29), 'IS': np.float64(-0.25), 'OOS': np.float64(2.9), 'mdd': np.float64(-35.9), 'sr': np.float64(0.16), 'n': None, 'turnover_y': np.float64(1.29)} 6
+B4b 추세형 가치(수정) 코스피200 가치 상위19% → 6개월 모멘텀 25종목 분기 {'cagr': np.float64(4.82), 'IS': np.float64(3.01), 'OOS': np.float64(6.72), 'mdd': np.float64(-59.3), 'sr': np.float64(0.33), 'n': None, 'turnover_y': np.float64(2.54)} 6
+B4b 추세형 가치(수정) 코스피+코스닥 가치 상위9% → 6개월 모멘텀 25종목 연 1회(4월말) {'cagr': np.float64(4.22), 'IS': np.float64(3.01), 'OOS': np.float64(5.48), 'mdd': np.float64(-53.4), 'sr': np.float64(0.3), 'n': None, 'turnover_y': np.float64(1.12)} 8
+B4b 추세형 가치(수정) 코스피+코스닥 가치 상위19% → 6개월 모멘텀 25종목 연 1회(4월말) {'cagr': np.float64(6.45), 'IS': np.float64(6.43), 'OOS': np.float64(6.47), 'mdd': np.float64(-55.6), 'sr': np.float64(0.38), 'n': None, 'turnover_y': np.float64(1.27)} 8
+B4b 추세형 가치(수정) 코스피+코스닥 가치 상위9% → 6개월 모멘텀 25종목 분기 {'cagr': np.float64(3.09), 'IS': np.float64(0.89), 'OOS': np.float64(5.39), 'mdd': np.float64(-57.1), 'sr': np.float64(0.25), 'n': None, 'turnover_y': np.float64(2.47)} 11
+B4b 추세형 가치(수정) 코스피+코스닥 가치 상위19% → 6개월 모멘텀 25종목 분기 {'cagr': np.float64(1.64), 'IS': np.float64(-2.03), 'OOS': np.float64(5.54), 'mdd': np.float64(-60.4), 'sr': np.float64(0.18), 'n': None, 'turnover_y': np.float64(3.67)} 11
+done

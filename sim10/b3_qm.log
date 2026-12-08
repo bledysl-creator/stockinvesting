@@ -1,0 +1,36 @@
+QM 상위5% FIP 33% {'cagr': np.float64(-1.63), 'IS': np.float64(14.46), 'OOS': np.float64(-15.83), 'mdd': np.float64(-95.2), 'sr': np.float64(0.23)}
+QM 상위5% FIP 50% {'cagr': np.float64(9.56), 'IS': np.float64(10.89), 'OOS': np.float64(8.21), 'mdd': np.float64(-82.5), 'sr': np.float64(0.43)}
+QM 상위5% FIP 100% {'cagr': np.float64(9.39), 'IS': np.float64(3.59), 'OOS': np.float64(15.7), 'mdd': np.float64(-72.0), 'sr': np.float64(0.42)}
+QM 상위10% FIP 33% {'cagr': np.float64(8.79), 'IS': np.float64(8.76), 'OOS': np.float64(8.81), 'mdd': np.float64(-79.5), 'sr': np.float64(0.41)}
+QM 상위10% FIP 50% {'cagr': np.float64(18.35), 'IS': np.float64(11.57), 'OOS': np.float64(25.75), 'mdd': np.float64(-67.4), 'sr': np.float64(0.66)}
+QM 상위10% FIP 100% {'cagr': np.float64(9.12), 'IS': np.float64(6.82), 'OOS': np.float64(11.54), 'mdd': np.float64(-56.5), 'sr': np.float64(0.43)}
+QM 상위15% FIP 33% {'cagr': np.float64(17.75), 'IS': np.float64(20.88), 'OOS': np.float64(14.61), 'mdd': np.float64(-67.2), 'sr': np.float64(0.65)}
+QM 상위15% FIP 50% {'cagr': np.float64(15.63), 'IS': np.float64(10.62), 'OOS': np.float64(21.02), 'mdd': np.float64(-52.1), 'sr': np.float64(0.62)}
+QM 상위15% FIP 100% {'cagr': np.float64(9.06), 'IS': np.float64(6.11), 'OOS': np.float64(12.17), 'mdd': np.float64(-55.3), 'sr': np.float64(0.44)}
+QM 상위20% FIP 33% {'cagr': np.float64(9.89), 'IS': np.float64(10.58), 'OOS': np.float64(9.19), 'mdd': np.float64(-63.2), 'sr': np.float64(0.46)}
+QM 상위20% FIP 50% {'cagr': np.float64(10.68), 'IS': np.float64(7.55), 'OOS': np.float64(14.01), 'mdd': np.float64(-58.4), 'sr': np.float64(0.49)}
+QM 상위20% FIP 100% {'cagr': np.float64(7.15), 'IS': np.float64(4.34), 'OOS': np.float64(10.11), 'mdd': np.float64(-54.1), 'sr': np.float64(0.39)}
+QM 상위30% FIP 33% {'cagr': np.float64(11.55), 'IS': np.float64(8.88), 'OOS': np.float64(14.36), 'mdd': np.float64(-50.7), 'sr': np.float64(0.53)}
+QM 상위30% FIP 50% {'cagr': np.float64(6.89), 'IS': np.float64(4.44), 'OOS': np.float64(9.46), 'mdd': np.float64(-53.5), 'sr': np.float64(0.38)}
+QM 상위30% FIP 100% {'cagr': np.float64(6.21), 'IS': np.float64(2.98), 'OOS': np.float64(9.65), 'mdd': np.float64(-55.5), 'sr': np.float64(0.37)}
+QM 10% FIP 50% 교체월 (1, 4, 7, 10) {'cagr': np.float64(17.32), 'IS': np.float64(10.51), 'OOS': np.float64(24.77), 'mdd': np.float64(-58.3), 'sr': np.float64(0.63)}
+QM 10% FIP 50% 교체월 (3, 6, 9, 12) {'cagr': np.float64(9.83), 'IS': np.float64(7.2), 'OOS': np.float64(12.61), 'mdd': np.float64(-63.7), 'sr': np.float64(0.44)}
+QM 10% FIP 50% 교체월 (2, 5, 8, 11) {'cagr': np.float64(18.35), 'IS': np.float64(11.57), 'OOS': np.float64(25.75), 'mdd': np.float64(-67.4), 'sr': np.float64(0.66)}
+QM 룩백 126 제외 21 {'cagr': np.float64(2.85), 'IS': np.float64(-1.94), 'OOS': np.float64(8.03), 'mdd': np.float64(-65.2), 'sr': np.float64(0.25)}
+QM 룩백 252 제외 1 {'cagr': np.float64(10.22), 'IS': np.float64(7.4), 'OOS': np.float64(13.19), 'mdd': np.float64(-69.2), 'sr': np.float64(0.45)}
+QM 룩백 189 제외 21 {'cagr': np.float64(19.99), 'IS': np.float64(16.91), 'OOS': np.float64(23.24), 'mdd': np.float64(-55.1), 'sr': np.float64(0.7)}
+placebo [  7.143   4.645   9.93  -60.22 ] 3.408630370104685
+QM 상위10% → FIP 나쁜(급등형) 절반 {'cagr': np.float64(-1.31), 'IS': np.float64(1.27), 'OOS': np.float64(-3.89), 'mdd': np.float64(-56.5), 'sr': np.float64(0.13)}
+QM 시총 상위 20 제외 {'cagr': np.float64(13.56), 'IS': np.float64(5.86), 'OOS': np.float64(22.07), 'mdd': np.float64(-72.0), 'sr': np.float64(0.54)}
+QM + 코스피 100일선 {'cagr': np.float64(17.61), 'IS': np.float64(12.77), 'OOS': np.float64(22.8), 'mdd': np.float64(-29.3), 'sr': np.float64(0.87)}
+QM + 코스피 150일선 {'cagr': np.float64(15.56), 'IS': np.float64(11.4), 'OOS': np.float64(20.0), 'mdd': np.float64(-41.7), 'sr': np.float64(0.74)}
+QM + 코스피 200일선 {'cagr': np.float64(16.84), 'IS': np.float64(14.32), 'OOS': np.float64(19.49), 'mdd': np.float64(-50.4), 'sr': np.float64(0.77)}
+QM + 코스피 250일선 {'cagr': np.float64(20.4), 'IS': np.float64(16.89), 'OOS': np.float64(24.12), 'mdd': np.float64(-47.3), 'sr': np.float64(0.85)}
+corr {'mix': {'mix': 1.0, 'qm': 0.19, 'qmf': 0.24}, 'qm': {'mix': 0.19, 'qm': 1.0, 'qmf': 0.69}, 'qmf': {'mix': 0.24, 'qm': 0.69, 'qmf': 1.0}}
+혼합 90 + QM 10 {'cagr': np.float64(16.21), 'IS': np.float64(12.85), 'OOS': np.float64(19.78), 'mdd': np.float64(-10.7), 'sr': np.float64(1.55)}
+혼합 80 + QM 20 {'cagr': np.float64(17.01), 'IS': np.float64(12.97), 'OOS': np.float64(21.3), 'mdd': np.float64(-18.9), 'sr': np.float64(1.43)}
+혼합 70 + QM 30 {'cagr': np.float64(17.66), 'IS': np.float64(13.03), 'OOS': np.float64(22.62), 'mdd': np.float64(-26.6), 'sr': np.float64(1.27)}
+혼합 90 + QM+200일선 10 {'cagr': np.float64(15.74), 'IS': np.float64(12.93), 'OOS': np.float64(18.7), 'mdd': np.float64(-10.6), 'sr': np.float64(1.58)}
+혼합 80 + QM+200일선 20 {'cagr': np.float64(16.13), 'IS': np.float64(13.18), 'OOS': np.float64(19.23), 'mdd': np.float64(-12.0), 'sr': np.float64(1.54)}
+혼합 70 + QM+200일선 30 {'cagr': np.float64(16.45), 'IS': np.float64(13.41), 'OOS': np.float64(19.66), 'mdd': np.float64(-17.7), 'sr': np.float64(1.44)}
+done

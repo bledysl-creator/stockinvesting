@@ -1,0 +1,94 @@
+FULL OLD {'cagr': np.float64(15.95), 'IS': np.float64(12.27), 'OOS': np.float64(19.85), 'mdd': np.float64(-10.9), 'sr': np.float64(1.5), 'worst_year': np.float64(-0.9)}
+FULL N1 {'cagr': np.float64(9.31), 'IS': np.float64(6.92), 'OOS': np.float64(11.82), 'mdd': np.float64(-37.3), 'sr': np.float64(0.52), 'worst_year': np.float64(-23.0)}
+FULL N1p {'cagr': np.float64(7.1), 'IS': np.float64(8.7), 'OOS': np.float64(5.48), 'mdd': np.float64(-54.6), 'sr': np.float64(0.4), 'worst_year': np.float64(-27.6)}
+FULL MIX {'cagr': np.float64(13.06), 'IS': np.float64(9.73), 'OOS': np.float64(16.59), 'mdd': np.float64(-18.3), 'sr': np.float64(1.01), 'worst_year': np.float64(-8.7)}
+
+===== W
+  OLD  {'med': np.float64(0.0), 'mean': np.float64(0.11), 'p5': np.float64(-0.77), 'p95': np.float64(1.14), 'loss': np.float64(24.2), 'beat_idx': np.float64(47.8), 'dd_med': np.float64(0.0), 'dd_p5': np.float64(-1.11)}
+  N1   {'med': np.float64(0.0), 'mean': np.float64(0.06), 'p5': np.float64(-1.49), 'p95': np.float64(1.52), 'loss': np.float64(27.8), 'beat_idx': np.float64(45.8), 'dd_med': np.float64(-0.03), 'dd_p5': np.float64(-1.94)}
+  N1p  {'med': np.float64(0.0), 'mean': np.float64(0.06), 'p5': np.float64(-3.3), 'p95': np.float64(3.87), 'loss': np.float64(38.8), 'beat_idx': np.float64(37.4), 'dd_med': np.float64(-0.62), 'dd_p5': np.float64(-4.23)}
+  MIX  {'med': np.float64(0.0), 'mean': np.float64(0.08), 'p5': np.float64(-0.81), 'p95': np.float64(1.2), 'loss': np.float64(30.0), 'beat_idx': np.float64(48.6), 'dd_med': np.float64(-0.06), 'dd_p5': np.float64(-1.15)}
+  v5   {'med': np.float64(0.0), 'mean': np.float64(0.15), 'p5': np.float64(-1.1), 'p95': np.float64(1.65), 'loss': np.float64(16.4), 'beat_idx': np.float64(48.4), 'dd_med': np.float64(0.0), 'dd_p5': np.float64(-1.49)}
+  VCP  {'med': np.float64(0.0), 'mean': np.float64(0.01), 'p5': np.float64(-0.8), 'p95': np.float64(0.69), 'loss': np.float64(16.2), 'beat_idx': np.float64(44.8), 'dd_med': np.float64(0.0), 'dd_p5': np.float64(-0.97)}
+  IDX  {'med': np.float64(0.14), 'mean': np.float64(0.24), 'p5': np.float64(-3.72), 'p95': np.float64(4.36), 'loss': np.float64(46.4)}
+  굴린 계좌 {'OLD': {'med': np.float64(0.0), 'p5': np.float64(-1.16), 'loss': np.float64(31.6)}, 'N1': {'med': np.float64(0.0), 'p5': np.float64(-3.58), 'loss': np.float64(37.0)}, 'N1p': {'med': np.float64(0.0), 'p5': np.float64(-4.71), 'loss': np.float64(36.6)}, 'MIX': {'med': np.float64(0.0), 'p5': np.float64(-2.24), 'loss': np.float64(36.4)}}
+  국면 {'지수 하락(<−2%)': {'n': 75, 'OLD': np.float64(0.0), 'N1': np.float64(0.0), 'N1p': np.float64(-1.22), 'MIX': np.float64(0.0), 'IDX': np.float64(-3.22)}, '지수 횡보': {'n': 316, 'OLD': np.float64(0.0), 'N1': np.float64(0.0), 'N1p': np.float64(0.0), 'MIX': np.float64(0.0), 'IDX': np.float64(0.0)}, '지수 상승(>+2%)': {'n': 109, 'OLD': np.float64(0.0), 'N1': np.float64(0.0), 'N1p': np.float64(1.87), 'MIX': np.float64(0.01), 'IDX': np.float64(2.92)}}
+  보완 {'corr': -0.027, 'corr_run': 0.36, 'p_new_pos_when_old_neg': 0.471, 'p_old_pos_when_new_neg': 0.345, 'both_neg': 0.1, 'new_better': 0.32, 'mix_p5_vs_old': -0.0}
+  기타 {'trades_old': 0.968, 'trades_new': 0.294, 'expo_old': 0.07, 'expo_new': 0.142, 'slip_corr_new': nan, 'slip_corr_old': nan}
+  최악 OLD [['2025-12-08', '2025-12-12', '-4.2', '1.6', '1.4'], ['2025-12-08', '2025-12-12', '-4.2', '1.6', '1.4'], ['2026-01-12', '2026-01-16', '-2.6', '5.5', '0.7']]
+  최악 N1 [['2025-11-03', '2025-11-07', '-4.9', '-3.7', '-2.6'], ['2026-06-01', '2026-06-05', '-2.9', '-3.7', '-6.7'], ['2026-06-01', '2026-06-05', '-2.9', '-3.7', '-6.7']]
+
+===== M
+  OLD  {'med': np.float64(0.0), 'mean': np.float64(0.92), 'p5': np.float64(-1.2), 'p95': np.float64(5.88), 'loss': np.float64(28.6), 'beat_idx': np.float64(49.8), 'dd_med': np.float64(-0.34), 'dd_p5': np.float64(-2.87)}
+  N1   {'med': np.float64(0.0), 'mean': np.float64(0.24), 'p5': np.float64(-5.49), 'p95': np.float64(7.39), 'loss': np.float64(40.6), 'beat_idx': np.float64(45.4), 'dd_med': np.float64(-1.83), 'dd_p5': np.float64(-7.93)}
+  N1p  {'med': np.float64(0.0), 'mean': np.float64(-0.04), 'p5': np.float64(-9.85), 'p95': np.float64(9.99), 'loss': np.float64(40.0), 'beat_idx': np.float64(40.6), 'dd_med': np.float64(-3.08), 'dd_p5': np.float64(-14.83)}
+  MIX  {'med': np.float64(0.0), 'mean': np.float64(0.58), 'p5': np.float64(-2.92), 'p95': np.float64(5.79), 'loss': np.float64(40.6), 'beat_idx': np.float64(46.8), 'dd_med': np.float64(-1.11), 'dd_p5': np.float64(-4.57)}
+  v5   {'med': np.float64(0.0), 'mean': np.float64(1.12), 'p5': np.float64(-1.53), 'p95': np.float64(7.58), 'loss': np.float64(22.2), 'beat_idx': np.float64(50.0), 'dd_med': np.float64(0.0), 'dd_p5': np.float64(-3.07)}
+  VCP  {'med': np.float64(0.0), 'mean': np.float64(0.46), 'p5': np.float64(-3.48), 'p95': np.float64(5.36), 'loss': np.float64(21.6), 'beat_idx': np.float64(48.2), 'dd_med': np.float64(0.0), 'dd_p5': np.float64(-6.6)}
+  IDX  {'med': np.float64(0.72), 'mean': np.float64(0.8), 'p5': np.float64(-9.31), 'p95': np.float64(11.95), 'loss': np.float64(45.0)}
+  굴린 계좌 {'OLD': {'med': np.float64(0.0), 'p5': np.float64(-2.6), 'loss': np.float64(31.2)}, 'N1': {'med': np.float64(0.0), 'p5': np.float64(-7.97), 'loss': np.float64(43.4)}, 'N1p': {'med': np.float64(0.0), 'p5': np.float64(-10.28), 'loss': np.float64(42.6)}, 'MIX': {'med': np.float64(0.0), 'p5': np.float64(-4.59), 'loss': np.float64(43.6)}}
+  국면 {'지수 하락(<−5%)': {'n': 61, 'OLD': np.float64(0.0), 'N1': np.float64(0.0), 'N1p': np.float64(-3.11), 'MIX': np.float64(-0.19), 'IDX': np.float64(-8.44)}, '지수 횡보': {'n': 336, 'OLD': np.float64(0.0), 'N1': np.float64(0.0), 'N1p': np.float64(0.0), 'MIX': np.float64(0.0), 'IDX': np.float64(0.03)}, '지수 상승(>+5%)': {'n': 103, 'OLD': np.float64(0.42), 'N1': np.float64(0.0), 'N1p': np.float64(4.03), 'MIX': np.float64(0.81), 'IDX': np.float64(8.31)}}
+  보완 {'corr': 0.149, 'corr_run': 0.429, 'p_new_pos_when_old_neg': 0.322, 'p_old_pos_when_new_neg': 0.379, 'both_neg': 0.16, 'new_better': 0.304, 'mix_p5_vs_old': -0.017}
+  기타 {'trades_old': 5.136, 'trades_new': 3.05, 'expo_old': 0.09, 'expo_new': 0.269, 'slip_corr_new': nan, 'slip_corr_old': nan}
+  최악 OLD [['2025-12-01', '2025-12-30', '-4.9', '7.3', '1.4'], ['2025-12-02', '2026-01-02', '-4.8', '9.9', '2.5'], ['2025-12-04', '2026-01-06', '-3.9', '12.1', '2.6']]
+  최악 N1 [['2023-07-24', '2023-08-22', '-16.7', '-3.6', '-4.4'], ['2023-07-21', '2023-08-21', '-16.6', '-3.5', '-4.6'], ['2023-07-18', '2023-08-16', '-15.5', '-3.6', '-2.2']]
+
+===== Q
+  OLD  {'med': np.float64(0.86), 'mean': np.float64(4.04), 'p5': np.float64(-1.16), 'p95': np.float64(19.12), 'loss': np.float64(20.4), 'beat_idx': np.float64(49.8), 'dd_med': np.float64(-1.49), 'dd_p5': np.float64(-5.3)}
+  N1   {'med': np.float64(0.0), 'mean': np.float64(2.49), 'p5': np.float64(-12.44), 'p95': np.float64(24.29), 'loss': np.float64(38.0), 'beat_idx': np.float64(43.0), 'dd_med': np.float64(-6.74), 'dd_p5': np.float64(-19.22)}
+  N1p  {'med': np.float64(0.0), 'mean': np.float64(2.91), 'p5': np.float64(-17.23), 'p95': np.float64(27.89), 'loss': np.float64(37.6), 'beat_idx': np.float64(42.6), 'dd_med': np.float64(-7.94), 'dd_p5': np.float64(-21.5)}
+  MIX  {'med': np.float64(0.24), 'mean': np.float64(3.26), 'p5': np.float64(-5.09), 'p95': np.float64(18.84), 'loss': np.float64(38.2), 'beat_idx': np.float64(47.0), 'dd_med': np.float64(-3.62), 'dd_p5': np.float64(-10.59)}
+  v5   {'med': np.float64(0.69), 'mean': np.float64(3.98), 'p5': np.float64(-1.98), 'p95': np.float64(22.63), 'loss': np.float64(24.0), 'beat_idx': np.float64(51.8), 'dd_med': np.float64(-1.3), 'dd_p5': np.float64(-5.5)}
+  VCP  {'med': np.float64(0.0), 'mean': np.float64(4.17), 'p5': np.float64(-3.98), 'p95': np.float64(21.31), 'loss': np.float64(20.2), 'beat_idx': np.float64(54.0), 'dd_med': np.float64(-3.01), 'dd_p5': np.float64(-14.34)}
+  IDX  {'med': np.float64(1.53), 'mean': np.float64(3.98), 'p5': np.float64(-11.85), 'p95': np.float64(28.62), 'loss': np.float64(43.6)}
+  굴린 계좌 {'OLD': {'med': np.float64(1.1), 'p5': np.float64(-1.98), 'loss': np.float64(25.2)}, 'N1': {'med': np.float64(0.0), 'p5': np.float64(-15.13), 'loss': np.float64(41.2)}, 'N1p': {'med': np.float64(0.0), 'p5': np.float64(-18.08), 'loss': np.float64(38.6)}, 'MIX': {'med': np.float64(0.47), 'p5': np.float64(-5.99), 'loss': np.float64(40.0)}}
+  국면 {'지수 하락(<−5%)': {'n': 125, 'OLD': np.float64(0.0), 'N1': np.float64(-1.65), 'N1p': np.float64(-3.11), 'MIX': np.float64(-0.68), 'IDX': np.float64(-8.56)}, '지수 횡보': {'n': 186, 'OLD': np.float64(0.43), 'N1': np.float64(0.0), 'N1p': np.float64(0.0), 'MIX': np.float64(0.0), 'IDX': np.float64(-0.06)}, '지수 상승(>+5%)': {'n': 189, 'OLD': np.float64(5.27), 'N1': np.float64(6.63), 'N1p': np.float64(9.89), 'MIX': np.float64(6.36), 'IDX': np.float64(12.91)}}
+  보완 {'corr': 0.383, 'corr_run': 0.409, 'p_new_pos_when_old_neg': 0.167, 'p_old_pos_when_new_neg': 0.574, 'both_neg': 0.108, 'new_better': 0.364, 'mix_p5_vs_old': -0.039}
+  기타 {'trades_old': 19.892, 'trades_new': 11.838, 'expo_old': 0.135, 'expo_new': 0.429, 'slip_corr_new': nan, 'slip_corr_old': nan}
+  최악 OLD [['2024-06-14', '2024-09-11', '-4.9', '-8.8', '-18.6'], ['2024-05-14', '2024-08-12', '-4.1', '-4.0', '-9.6'], ['2024-06-12', '2024-09-09', '-3.8', '-6.3', '-17.7']]
+  최악 N1 [['2023-07-13', '2023-10-17', '-26.9', '-4.4', '-6.8'], ['2023-07-06', '2023-10-10', '-26.3', '-6.8', '-10.8'], ['2023-07-19', '2023-10-23', '-25.5', '-9.6', '-16.5']]
+
+===== Y1
+  OLD  {'med': np.float64(39.98), 'mean': np.float64(39.57), 'p5': np.float64(25.54), 'p95': np.float64(53.43), 'loss': np.float64(0.0), 'beat_idx': np.float64(91.4), 'dd_med': np.float64(-7.43), 'dd_p5': np.float64(-9.91)}
+  N1   {'med': np.float64(-4.52), 'mean': np.float64(-4.8), 'p5': np.float64(-13.27), 'p95': np.float64(2.51), 'loss': np.float64(84.2), 'beat_idx': np.float64(0.0), 'dd_med': np.float64(-30.83), 'dd_p5': np.float64(-34.3)}
+  N1p  {'med': np.float64(-17.1), 'mean': np.float64(-17.06), 'p5': np.float64(-23.94), 'p95': np.float64(-9.41), 'loss': np.float64(100.0), 'beat_idx': np.float64(0.0), 'dd_med': np.float64(-53.79), 'dd_p5': np.float64(-56.46)}
+  MIX  {'med': np.float64(17.77), 'mean': np.float64(17.38), 'p5': np.float64(8.96), 'p95': np.float64(25.76), 'loss': np.float64(0.2), 'beat_idx': np.float64(4.8), 'dd_med': np.float64(-16.79), 'dd_p5': np.float64(-19.42)}
+  v5   {'med': np.float64(48.85), 'mean': np.float64(48.68), 'p5': np.float64(30.75), 'p95': np.float64(65.88), 'loss': np.float64(0.0), 'beat_idx': np.float64(97.4), 'dd_med': np.float64(-6.88), 'dd_p5': np.float64(-8.06)}
+  VCP  {'med': np.float64(19.19), 'mean': np.float64(18.32), 'p5': np.float64(0.14), 'p95': np.float64(33.42), 'loss': np.float64(5.0), 'beat_idx': np.float64(16.2), 'dd_med': np.float64(-23.44), 'dd_p5': np.float64(-25.75)}
+  IDX  {'med': np.float64(27.57), 'mean': np.float64(27.56), 'p5': np.float64(21.62), 'p95': np.float64(31.22), 'loss': np.float64(0.0)}
+  굴린 계좌 {'OLD': {'med': np.float64(48.8), 'p5': np.float64(42.9), 'loss': np.float64(0.0)}, 'N1': {'med': np.float64(-3.54), 'p5': np.float64(-5.88), 'loss': np.float64(93.8)}, 'N1p': {'med': np.float64(-19.86), 'p5': np.float64(-21.38), 'loss': np.float64(100.0)}, 'MIX': {'med': np.float64(24.86), 'p5': np.float64(20.64), 'loss': np.float64(0.0)}}
+  국면 {'지수 상승(>+5%)': {'n': 500, 'OLD': np.float64(39.98), 'N1': np.float64(-4.52), 'N1p': np.float64(-17.1), 'MIX': np.float64(17.77), 'IDX': np.float64(27.57)}}
+  보완 {'corr': 0.142, 'corr_run': 0.773, 'p_new_pos_when_old_neg': nan, 'p_old_pos_when_new_neg': 1.0, 'both_neg': 0.0, 'new_better': 0.0, 'mix_p5_vs_old': -0.166}
+  기타 {'trades_old': 148.874, 'trades_new': 64.268, 'expo_old': 0.215, 'expo_new': 0.414, 'slip_corr_new': -0.188, 'slip_corr_old': -0.364}
+  최악 OLD [['2025-12-09', '2026-12-04', '12.5', '26.2', '-23.3'], ['2025-12-30', '2026-12-04', '14.5', '24.2', '-23.7'], ['2025-12-19', '2026-12-04', '17.3', '31.2', '-21.1']]
+  최악 N1 [['2026-01-02', '2026-12-04', '-23.5', '24.4', '-23.1'], ['2025-12-10', '2026-12-04', '-18.0', '26.5', '-23.6'], ['2025-12-09', '2026-12-04', '-17.4', '26.2', '-23.3']]
+
+===== Y3
+  OLD  {'med': np.float64(98.53), 'mean': np.float64(98.68), 'p5': np.float64(73.89), 'p95': np.float64(124.77), 'loss': np.float64(0.0), 'beat_idx': np.float64(31.6), 'dd_med': np.float64(-10.47), 'dd_p5': np.float64(-11.79)}
+  N1   {'med': np.float64(72.09), 'mean': np.float64(70.01), 'p5': np.float64(45.21), 'p95': np.float64(91.77), 'loss': np.float64(0.0), 'beat_idx': np.float64(0.0), 'dd_med': np.float64(-31.47), 'dd_p5': np.float64(-35.3)}
+  N1p  {'med': np.float64(42.31), 'mean': np.float64(41.67), 'p5': np.float64(21.12), 'p95': np.float64(60.25), 'loss': np.float64(0.0), 'beat_idx': np.float64(0.0), 'dd_med': np.float64(-54.01), 'dd_p5': np.float64(-57.19)}
+  MIX  {'med': np.float64(84.74), 'mean': np.float64(84.34), 'p5': np.float64(65.79), 'p95': np.float64(103.39), 'loss': np.float64(0.0), 'beat_idx': np.float64(2.2), 'dd_med': np.float64(-19.31), 'dd_p5': np.float64(-22.05)}
+  v5   {'med': np.float64(97.63), 'mean': np.float64(98.62), 'p5': np.float64(65.87), 'p95': np.float64(134.85), 'loss': np.float64(0.0), 'beat_idx': np.float64(36.0), 'dd_med': np.float64(-10.75), 'dd_p5': np.float64(-12.16)}
+  VCP  {'med': np.float64(100.84), 'mean': np.float64(98.82), 'p5': np.float64(68.8), 'p95': np.float64(120.6), 'loss': np.float64(0.0), 'beat_idx': np.float64(37.8), 'dd_med': np.float64(-24.14), 'dd_p5': np.float64(-25.9)}
+  IDX  {'med': np.float64(107.56), 'mean': np.float64(106.6), 'p5': np.float64(100.5), 'p95': np.float64(110.33), 'loss': np.float64(0.0)}
+  굴린 계좌 {'OLD': {'med': np.float64(125.42), 'p5': np.float64(123.85), 'loss': np.float64(0.0)}, 'N1': {'med': np.float64(79.39), 'p5': np.float64(74.34), 'loss': np.float64(0.0)}, 'N1p': {'med': np.float64(44.53), 'p5': np.float64(38.47), 'loss': np.float64(0.0)}, 'MIX': {'med': np.float64(105.91), 'p5': np.float64(104.19), 'loss': np.float64(0.0)}}
+  국면 {'지수 상승(>+5%)': {'n': 500, 'OLD': np.float64(98.53), 'N1': np.float64(72.09), 'N1p': np.float64(42.31), 'MIX': np.float64(84.74), 'IDX': np.float64(107.56)}}
+  보완 {'corr': 0.084, 'corr_run': -0.231, 'p_new_pos_when_old_neg': nan, 'p_old_pos_when_new_neg': nan, 'both_neg': 0.0, 'new_better': 0.078, 'mix_p5_vs_old': -0.081}
+  기타 {'trades_old': 403.178, 'trades_new': 172.58, 'expo_old': 0.214, 'expo_new': 0.476, 'slip_corr_new': -0.139, 'slip_corr_old': -0.582}
+  최악 OLD [['2023-12-01', '2026-12-04', '58.9', '106.7', '-14.5'], ['2023-12-01', '2026-12-04', '59.8', '106.7', '-14.5'], ['2023-12-04', '2026-12-04', '60.4', '109.2', '-14.0']]
+  최악 N1 [['2023-12-12', '2026-12-04', '26.8', '107.6', '-14.8'], ['2023-12-22', '2026-12-04', '27.8', '101.6', '-17.2'], ['2023-12-20', '2026-12-04', '30.9', '104.1', '-17.1']]
+
+===== Y5
+  OLD  {'med': np.float64(109.02), 'mean': np.float64(108.87), 'p5': np.float64(80.47), 'p95': np.float64(138.21), 'loss': np.float64(0.0), 'beat_idx': np.float64(97.0), 'dd_med': np.float64(-10.63), 'dd_p5': np.float64(-12.22)}
+  N1   {'med': np.float64(67.89), 'mean': np.float64(67.17), 'p5': np.float64(39.6), 'p95': np.float64(92.34), 'loss': np.float64(0.0), 'beat_idx': np.float64(28.0), 'dd_med': np.float64(-37.24), 'dd_p5': np.float64(-40.16)}
+  N1p  {'med': np.float64(29.4), 'mean': np.float64(28.68), 'p5': np.float64(7.83), 'p95': np.float64(48.02), 'loss': np.float64(1.4), 'beat_idx': np.float64(0.0), 'dd_med': np.float64(-54.07), 'dd_p5': np.float64(-57.15)}
+  MIX  {'med': np.float64(88.03), 'mean': np.float64(88.02), 'p5': np.float64(69.09), 'p95': np.float64(109.82), 'loss': np.float64(0.0), 'beat_idx': np.float64(81.4), 'dd_med': np.float64(-20.77), 'dd_p5': np.float64(-23.15)}
+  v5   {'med': np.float64(99.18), 'mean': np.float64(100.38), 'p5': np.float64(65.38), 'p95': np.float64(140.24), 'loss': np.float64(0.0), 'beat_idx': np.float64(85.6), 'dd_med': np.float64(-10.82), 'dd_p5': np.float64(-12.75)}
+  VCP  {'med': np.float64(131.69), 'mean': np.float64(128.68), 'p5': np.float64(89.19), 'p95': np.float64(158.2), 'loss': np.float64(0.0), 'beat_idx': np.float64(97.6), 'dd_med': np.float64(-24.27), 'dd_p5': np.float64(-25.9)}
+  IDX  {'med': np.float64(75.42), 'mean': np.float64(76.19), 'p5': np.float64(73.66), 'p95': np.float64(84.63), 'loss': np.float64(0.0)}
+  굴린 계좌 {'OLD': {'med': np.float64(144.09), 'p5': np.float64(140.74), 'loss': np.float64(0.0)}, 'N1': {'med': np.float64(71.12), 'p5': np.float64(66.46), 'loss': np.float64(0.0)}, 'N1p': {'med': np.float64(28.35), 'p5': np.float64(24.86), 'loss': np.float64(0.0)}, 'MIX': {'med': np.float64(111.72), 'p5': np.float64(107.68), 'loss': np.float64(0.0)}}
+  국면 {'지수 상승(>+5%)': {'n': 500, 'OLD': np.float64(109.02), 'N1': np.float64(67.89), 'N1p': np.float64(29.4), 'MIX': np.float64(88.03), 'IDX': np.float64(75.42)}}
+  보완 {'corr': 0.132, 'corr_run': 0.829, 'p_new_pos_when_old_neg': nan, 'p_old_pos_when_new_neg': nan, 'both_neg': 0.0, 'new_better': 0.028, 'mix_p5_vs_old': -0.114}
+  기타 {'trades_old': 478.186, 'trades_new': 239.47, 'expo_old': 0.154, 'expo_new': 0.394, 'slip_corr_new': -0.254, 'slip_corr_old': -0.651}
+  최악 OLD [['2021-12-27', '2026-12-04', '60.7', '74.0', '-29.4'], ['2021-12-14', '2026-12-04', '64.4', '74.6', '-29.3'], ['2021-12-14', '2026-12-04', '68.5', '74.6', '-29.3']]
+  최악 N1 [['2021-12-02', '2026-12-04', '19.0', '80.8', '-27.2'], ['2021-12-14', '2026-12-04', '20.9', '74.6', '-29.3'], ['2021-12-20', '2026-12-04', '21.6', '73.7', '-29.0']]
