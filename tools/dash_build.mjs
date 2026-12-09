@@ -11,8 +11,8 @@ const env = Object.fromEntries(fs.readFileSync(path.join(ROOT, '.env'), 'utf8').
 const PW = env.DASH_PW; if (!PW) throw new Error('.env 에 DASH_PW 가 없습니다');
 
 // 잠글 페이지: 페이지 id → 렌더 함수
-const LOCKED = { book4: 'renderBOOK4', book3: 'renderBOOK3', book2: 'renderBOOK2', book: 'renderBOOK', books: 'renderBooks' };
-const DATA_KEYS = ['book', 'book2', 'book3', 'book4'];
+const LOCKED = { bklist: 'renderBKLIST', book4: 'renderBOOK4', book3: 'renderBOOK3', book2: 'renderBOOK2', book: 'renderBOOK', books: 'renderBooks' };
+const DATA_KEYS = ['book', 'book2', 'book3', 'book4', 'booklist'];
 
 let html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8').split(String.fromCharCode(13)).join('');
 const data10 = JSON.parse(fs.readFileSync(path.join(SRC, 'data10.json'), 'utf8'));

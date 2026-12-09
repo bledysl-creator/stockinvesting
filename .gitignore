@@ -19,3 +19,5 @@ sim10/fin_arrays_*.pkl
 
 # 대시보드 원본 (책 페이지 평문 포함, 로컬 전용) → tools/dash_build.mjs 로 docs/ 생성
 dash_src/
+# 책 목록 (로컬 전용, 대시보드에서는 비밀번호로 잠김)
+fresh/*BOOKLIST*
