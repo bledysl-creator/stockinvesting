@@ -158,8 +158,12 @@ details.exec[open] .chev::after{content:"접기 ▴"}
 <div class="layout">
 <nav class="side" id="side">
   <div class="navh">일자별 학습 · 버전</div>
+  <details class="grp" data-d="2026-12-09" open><summary><span class="gd">12.09 (수)</span><span class="gv">v5.2 유지 · 모의투자</span></summary>
+    <a href="#book4" data-p="book4" class=latest><svg viewBox="0 0 24 24"><path d="M12 3l9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/></svg><span class="nm">책 4차 · 반대 논리 1,000회</span><span class="vb">v5.2</span></a>
+    <a href="#live" data-p="live"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span class="nm">KIS 모의투자 준비</span><span class="vb">v5.2</span></a>
+  </details>
   <details class="grp" data-d="2026-12-08" open><summary><span class="gd">12.08 (화)</span><span class="gv">v5.2 유지 · 감사</span></summary>
-    <a href="#fresh" data-p="fresh" class=latest><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg><span class="nm">처음부터 새 학습 · N1 vs OLD</span><span class="vb">v5.2</span></a>
+    <a href="#fresh" data-p="fresh"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg><span class="nm">처음부터 새 학습 · N1 vs OLD</span><span class="vb">v5.2</span></a>
     <a href="#book3" data-p="book3"><svg viewBox="0 0 24 24"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/><circle cx="16.5" cy="10" r="2"/></svg><span class="nm">책 16권 3차 · 과최적화 감사</span><span class="vb">v5.2</span></a>
   </details>
   <details class="grp" data-d="2026-12-07b" open><summary><span class="gd">12.07 (월) · 2차</span><span class="gv">v5.1 → v5.2</span></summary>
@@ -329,6 +333,38 @@ details.exec[open] .chev::after{content:"접기 ▴"}
       <div class="card"><h3>③ 자금</h3><ul><li>한 계좌, 동시 <b>5종목</b>, 평가금 1/5씩</li><li>신호가 많으면 코스피 먼저, 그다음 거래량 배수×돌파폭 순</li><li>종목당 매수 ≤ 당일 거래대금 1%</li></ul></div>
       <div class="card"><h3>④ 매매 · 대안</h3><ul><li>15:30 종가 매수 → 다음 날 09:00 시가 전량 매도</li><li>공격형: 동시 3종목 (연 65%, 뒤 5년 44%)</li><li>안정형: 분할 계좌 코스피 75%/코스닥 25%, 매월 리밸런싱 (손실 연도 0)</li></ul></div>
     </div></div>
+</section>
+
+<section class="page" id="p-book4">
+  <h1>책 4차 학습 — 보강 500회 + 반대 논리 500회</h1>
+  <p class="sub" style="margin-top:-8px">Reference/4 19종 (카버 · 자카뮬린 · 안토나치 · 파버 · 강환국 2권 · 코너스 · 키셀 · 불코우스키 · 킨들버거 · 로페즈 데 프라도 등) · 사전 등록 F5를 시뮬레이션 전에 커밋 · 선택은 앞 5년(2017~21), 확인은 뒤 5년(2022~26)</p>
+  <div class="strip" id="b4Strip"></div>
+  <div class="panel hero" style="margin-top:16px"><div class="panel-h"><div><h2>① 자산 곡선 — 1배 시작 (로그)</h2><div class="sub">OLD vs 덮어쓰기 후보 2개 (불채택 · 관찰) · 코스피 · 점선 왼쪽 = 앞 5년</div></div><div class="legend box" id="b4Legend"></div></div><div id="b4Eq"></div></div>
+  <div class="panel"><div class="panel-h"><div><h2>② 1차 500회 — 책으로 보강할 수 있는가</h2><div class="sub">기준: OLD 10년 연 15.95% · 앞 12.27 / 뒤 19.85 · 낙폭 −10.9% · 샤프 1.50 → 채택 0건</div></div></div><div class="scroll" style="max-height:none"><table id="b4R1"></table></div></div>
+  <div class="row2 eq">
+  <div class="panel"><div class="panel-h"><div><h2>③ 덮어쓰기 가족별 기준 통과율 (사후 관찰)</h2><div class="sub">기준: 뒤 5년 ≥ OLD+1%p · 낙폭 ≥ −18% · 샤프 ≥ 1.3 · 하루 늦춰도 유지</div></div></div><div class="scroll" style="max-height:none"><table id="b4Afam"></table></div><p class="note">EWMAC(카버) 가족 79% 통과 → 다음 사전 등록(F6) 후보. 채택은 아님</p></div>
+  <div class="panel"><div class="panel-h"><div><h2>④ 덮어쓰기 앞 5년 샤프 상위 8</h2><div class="sub">사전 등록: 앞 5년 1위만 심사</div></div></div><div class="scroll" style="max-height:none"><table id="b4Atop"></table></div></div>
+  </div>
+  <div class="row2 eq">
+  <div class="panel"><div class="panel-h"><div><h2>⑤ 용량 — 제곱근 시장 충격 (연수익 %)</h2><div class="sub">충격 = 0.5 × 일 변동성 × √(주문/거래대금)</div></div></div><div class="scroll" style="max-height:none"><table id="b4Cap"></table></div><p class="note">v5 용량은 약 1억 수준 → 실전 v5 투입은 1억 이하에서 시작 · VCP는 10억에서도 영향 작음</p></div>
+  <div class="panel"><div class="panel-h"><div><h2>⑥ 체결 실패 × 추가 슬리피지 (OLD 연수익 %, 난수 10회 중앙)</h2><div class="sub">행 = 체결 실패 확률 · 열 = 편도 추가 비용</div></div></div><div class="scroll" style="max-height:none"><table id="b4R2"></table></div><p class="note">체결 실패보다 비용이 치명적: 편도 +0.2%p만 늘어도 16% → 11%</p></div>
+  </div>
+  <div class="panel"><div class="panel-h"><div><h2>⑦ 반대 논리 → 약점·위협 판정</h2><div class="sub">OLD가 틀릴 수 있는 이유를 먼저 적고 시험 (2차 약 500회)</div></div></div><div class="scroll" style="max-height:none"><table id="b4Threat"></table></div></div>
+  <div class="row2 eq">
+  <div class="panel"><div class="panel-h"><div><h2>⑧ v5 실행 시점을 놓치면</h2><div class="sub">종가 매수 → 다음 날 시가 매도만 이익</div></div></div><div class="scroll" style="max-height:none"><table id="b4R10"></table></div><p class="note">놓친 매수는 절대 따라 사지 않는다 · 시가 매도는 늦어도 반드시 오전에</p></div>
+  <div class="panel"><div class="panel-h"><div><h2>⑨ 앞으로 3년 (월 블록 부트스트랩 230경로)</h2><div class="sub">고변동 = 변동성 상위 25% 달을 3배 가중 (2026형 장세가 더 자주)</div></div></div><div class="scroll" style="max-height:none"><table id="b4R3"></table></div></div>
+  </div>
+  <div class="row2 eq">
+  <div class="panel"><div class="panel-h"><div><h2>⑩ 책에서 가져온 것</h2><div class="sub">요청했지만 못 받은 7권은 공개 자료로 보충</div></div></div><div class="scroll" style="max-height:none"><table id="b4Books"></table></div></div>
+  <div class="panel"><div class="panel-h"><div><h2>⑪ 다음에 읽을 책 20권 (Reference/5)</h2><div class="sub">이번 최대 약점(체결·충격)을 메울 책 우선</div></div></div><div class="scroll" style="max-height:none"><table id="b4Next"></table></div></div>
+  </div>
+</section>
+
+<section class="page" id="p-live">
+  <h1>KIS 모의투자 준비 — OLD (v5 70 + VCP-WF2 30)</h1>
+  <p class="sub" style="margin-top:-8px">sim10/live_run.py · 모의투자 계좌만 주문 가능 (실전 주문은 코드에서 차단) · 하루 일정: 08:40 v5 시가 매도 → 장중 VCP 손절 감시 → 15:10 판단 → 15:20 종가 동시호가 → 16:10 체결 대조·구현 부족분·일일 보고</p>
+  <div class="strip" id="lvStrip"></div>
+  <div class="panel"><div class="panel-h"><div><h2>준비 항목</h2><div class="sub">오늘 완료한 것과 남은 것</div></div></div><div class="scroll" style="max-height:none"><table id="lvTbl"></table></div><p class="note">모의투자 성적은 최소 10개월(권장 20개월) 동안 성패를 판정하지 않는다 (규칙서 §19). 매일 구현 부족분을 기록하고 편도 0.2%를 넘으면 v5 비중을 줄인다.</p></div>
 </section>
 
 <section class="page" id="p-fresh">
@@ -1453,9 +1489,37 @@ function renderBOOK3(){const X=D10.book3;
   $('#b3Cost').innerHTML=strTbl(['자금','거래대금 대비 주문','충격 중앙 (bp)','충격 상위 10% (bp)'],X.cost);
   $('#b3Tail').innerHTML=strTbl(['','거래 왜도','최악 일','최악 월','최악 12개월','1% CVaR(일)','플러스 확률 % (월/12개월/연)'],X.tail);}
 
+
+function renderBOOK4(){const X=D10.book4;
+  $('#b4Strip').innerHTML=stripHTML([['1차 500회','채택 0건 · OLD 유지',''],['최대 위협','체결 비용 · v5 실행 시점','down'],['v5 용량','약 1억 (5억이면 연 8%)','down'],['다음 후보','EWMAC 덮어쓰기 (79% 통과)','up']]);
+  const ser=[['old','OLD (v5 70 + VCP-WF2 30)','#c792ea',2.6],['ew','EWMAC 32/128 덮어쓰기 (관찰)',C.up,1.6],['m3','3개월 모멘텀 덮어쓰기 (불채택)','#f5c26b',1.1,'5 4'],['ks','코스피 지수','#6b747c',1.2,'5 4']];
+  $('#b4Legend').innerHTML=ser.map(s=>`<span><i style="background:${s[2]}"></i>${s[1]}</span>`).join('');drawCurves($('#b4Eq'),X.curve,ser,'2022-01-01');
+  $('#b4R1').innerHTML=strTbl(['파트','변형 수','결과','판정'],X.r1);
+  $('#b4Afam').innerHTML=strTbl(['신호 가족','변형','기준 통과 %','평균 연%','평균 낙폭%'],X.afam,r=>r[0]==='EWMAC');
+  $('#b4Atop').innerHTML=strTbl(['변형','앞 샤프','10년%','뒤%','낙폭%','샤프','하루 늦춤 뒤%','하루 늦춤 낙폭%'],X.atop);
+  $('#b4Cap').innerHTML=strTbl(['자금','v5 충격 없음','v5 충격 포함','v5 충격+슬리피지 2배','VCP 충격 포함'],X.cap);
+  $('#b4R2').innerHTML='<thead><tr><th class="l">체결 실패</th>'+X.r2.x.map(x=>`<th>${x}</th>`).join('')+'</tr></thead><tbody>'+X.r2.rows.map(r=>'<tr><td class="l">'+r[0]+'</td>'+r.slice(1).map(v=>`<td class="${v==null?'':(v>=12?'up':(v<8?'down':''))}">${v==null?'-':v.toFixed(1)}</td>`).join('')+'</tr>').join('')+'</tbody>';
+  $('#b4Threat').innerHTML='<thead><tr><th class="l">#</th><th class="l">반대 논리</th><th class="l">결과</th><th>위협</th></tr></thead><tbody>'+X.threat.map(r=>`<tr><td class="l">${r[0]}</td><td class="l">${r[1]}</td><td class="l">${r[2]}</td><td class="${r[3]==='높음'?'down':(r[3]==='낮음'?'up':'')}"><b>${r[3]}</b></td></tr>`).join('')+'</tbody>';
+  $('#b4R10').innerHTML=strTbl(['v5 실행','10년%','뒤%','낙폭%'],X.r10,(r,i)=>i===0);
+  $('#b4R3').innerHTML=strTbl(['경로','3년 손실 확률%','3년 하위 5%','3년 중앙%','낙폭 하위 5%','최악 12개월 하위 5%'],X.r3);
+  $('#b4Books').innerHTML=strTbl(['책','핵심','적용'],X.books);$('#b4Next').innerHTML=strTbl(['#','제목','저자','연도','메울 약점'],X.next);}
+function renderLIVE(){const X=D10.book4;
+  $('#lvStrip').innerHTML=stripHTML([['신호 일치','v5 201/201일 · VCP 112/112건','up'],['현재 신호 (12-08)','0 · 시장 필터 꺼짐 (현금)',''],['주문','모의투자 전용 · 실전 차단',''],['남은 것','KIS 키 입력 → check','down']]);
+  $('#lvTbl').innerHTML='<thead><tr><th class="l">항목</th><th class="l">내용</th><th class="l">상태</th></tr></thead><tbody>'+X.live.map(r=>`<tr><td class="l"><b>${r[0]}</b></td><td class="l">${r[1]}</td><td class="l ${/대기|필요/.test(r[2])?'down':(/완료|통과|0일/.test(r[2])?'up':'')}">${r[2]}</td></tr>`).join('')+'</tbody>';}
+
 /* ---------- 페이지별 Executive Summary ---------- */
 const PRE='⚠ 상한가 정정(2026-12-06) 전 수치 — 상한가 마감 종목도 샀다고 가정해 부풀려짐. 현실 조건은 「현실 조건 재검증 (v5)」 페이지';
 const EXEC={
+ book4:{d:'2026-12-09',v:'v5.2 유지',one:'책 19종으로 보강 500회 → 채택 0건 · 반대 논리 500회 → 최대 위협은 체결 비용과 v5 실행 시점 · 모의투자 실행기 완성',
+  kpi:[['1차 (보강)','500회 · 채택 0'],['2차 (반대 논리)','약 500회 · 위협 높음 2'],['v5 용량','약 1억'],['우연 최대 샤프','≈ 2.0 (OLD 1.50)']],
+  up:['사전 등록 F5를 시뮬레이션 전에 커밋 (581a531)','규칙서 §21: 구현 부족분 편도 0.2% 초과 시 v5 축소 · 놓친 v5 매수 따라 사지 않기 · 실전 v5 투입 1억 이하','다음 사전 등록 후보: 카버 EWMAC 덮어쓰기','다음 책 20권 (Reference/5) — 체결·충격·거품·실전 운용'],
+  an:['덮어쓰기: 앞 5년 1위가 하루 늦추면 기준 미달 → 불채택','RSI(2) · 소형주 가치 기각 (소형주 앞 +20% → 뒤 −5%)','편도 비용 +0.2%p → 연 11%, +0.5%p → 5%','VCP: KRX 15:30 종가 기준 뒤 5년 21% → 16%'],
+  va:['순열·원숭이 100% 승 → 우위는 있음','거짓 전략 정리: 1만 5천 회 시행의 우연 최대 샤프 약 2.0 > 1.50 → 통계적 증명 불가','3년 부트스트랩 손실 확률 1.7~2.6% · 필터 이웃 반 토막 0개 · 우위 소멸 없음','결론: 진짜 검증은 KIS 모의투자 (최소 10개월)']},
+ live:{d:'2026-12-09',v:'v5.2 유지',one:'실전 신호가 백테스트와 100% 일치 · KIS 모의투자 실행기 완성 · 키 입력만 남음 · 현재 시장 필터 꺼짐(매수 신호 없음)',
+  kpi:[['신호 일치','v5 201/201 · VCP 112/112'],['데이터','12-08까지 · 문제 0건'],['현재 신호','0 (현금)'],['남은 것','KIS 키']],
+  up:['live_update · live_old · live_run · live_verify 추가','엔진: SIM_END · SIM_LIVEBAR (장중 스냅숏을 오늘 봉으로) · 연구 구간 결과 동일','kis.py: 모의투자 전용 주문·매수 가능·체결 조회'],
+  an:['15:10 전 종목 스냅숏 → 신호 약 3분 → 15:20 종가 동시호가','08:40 v5 시가 매도, 실패 시 10:00까지 재시도','16:10 체결 대조 → 구현 부족분 → 일일 보고서'],
+  va:['2024-01 ~ 2026-12-08 실전 신호 vs 엔진: 불일치 0','장중(12-09 09:45) 스냅숏 1,201종목 → 신호 경로 시험 통과','주문 경로는 키 입력 후 시험 필요']},
  fresh:{d:'2026-12-08',v:'v5.2 유지',one:'37권 합의 모델 N1을 사전 등록으로 검증 → 유효하지만 약함 · OLD 유지 · 데이터 결함 수정 · 노출 보강 4변형 불채택',
   kpi:[['OLD 10년 (수정 후)','+16.0% · −10.9% · 샤프 1.50'],['N1 (책 합의)','+9.3% · −37.3% · 샤프 0.52'],['OLD 최근 5년 500회','중앙 +109% · 손실 0%'],['결과 수','약 12,000 + 검증 520']],
   up:['<b>데이터 결함 수정</b>: 2025-09-19 하루 구멍(197종목)이 200·250일선을 약 10개월 무력화 → 엔진이 하루짜리 구멍을 전일 종가로 메우고 거래 불가 처리 (SIM_FILLGAP)','시뮬레이션 전 데이터 점검 규칙 (하루 20종목 넘게 비면 원인 확인)','<b>사전 등록 절차 표준화</b>: 규칙·판정 기준을 먼저 커밋한 뒤 시뮬레이션','기존 상태 저장: 태그 save-v5.2-book3 · knowledge/archive/'],
@@ -1582,9 +1646,9 @@ function initExec(){const st=JSON.parse(localStorage.getItem('execOpen')||'{}');
   $$('.side details.grp').forEach(g=>{const k='grp'+g.dataset.d,v=localStorage.getItem(k);if(v!==null)g.open=v==='1';g.addEventListener('toggle',()=>localStorage.setItem(k,g.open?'1':'0'))})}
 
 /* ---------- 라우팅 ---------- */
-const PAGES=['fresh','book3','fin','news','book2','net','book','bear','day','v5','rl','cb','qm','wk','xv','y10','y10runs','y10val','y10chart','overview','review','compare','method','books'];
-const RENDER={fresh:need10(renderFRESH),book3:need10(renderBOOK3),fin:need10(renderFIN),news:need10(renderNEWS),book2:need10(renderBOOK2),net:need10(renderNET),book:need10(renderBOOK),bear:need10(renderBEAR),day:need10(renderDAY),v5:need10(renderV5),rl:need10(renderRL),cb:need10(renderCB),qm:need10(renderQM),xv:need10(renderXV),wk:need10(renderWK),y10:need10(renderY10),y10runs:need10(renderY10Runs),y10val:need10(renderY10Val),y10chart:need10(renderY10Chart),overview:renderOverview,review:renderReview,compare:renderCompare,method:renderMethod,books:renderBooks};
-const cur=()=>PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'fresh';
+const PAGES=['book4','live','fresh','book3','fin','news','book2','net','book','bear','day','v5','rl','cb','qm','wk','xv','y10','y10runs','y10val','y10chart','overview','review','compare','method','books'];
+const RENDER={book4:need10(renderBOOK4),live:need10(renderLIVE),fresh:need10(renderFRESH),book3:need10(renderBOOK3),fin:need10(renderFIN),news:need10(renderNEWS),book2:need10(renderBOOK2),net:need10(renderNET),book:need10(renderBOOK),bear:need10(renderBEAR),day:need10(renderDAY),v5:need10(renderV5),rl:need10(renderRL),cb:need10(renderCB),qm:need10(renderQM),xv:need10(renderXV),wk:need10(renderWK),y10:need10(renderY10),y10runs:need10(renderY10Runs),y10val:need10(renderY10Val),y10chart:need10(renderY10Chart),overview:renderOverview,review:renderReview,compare:renderCompare,method:renderMethod,books:renderBooks};
+const cur=()=>PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'book4';
 function route(){const p=cur();$$('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));$$('.side a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));RENDER[p]();scrollTo(0,0)}
 addEventListener('hashchange',route);
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>D&&RENDER[cur()](),150)});
