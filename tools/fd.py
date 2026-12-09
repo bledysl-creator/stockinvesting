@@ -1,6 +1,6 @@
 import sys, glob, re
 pat, rx = sys.argv[1], sys.argv[2]
-f = [x for x in glob.glob('C:/stockinvesting/Reference/3/txt/*.txt') if pat.lower() in x.lower()][0]
+f = [x for x in glob.glob('C:/stockinvesting/Reference/'+__import__('os').environ.get('REF','3')+'/txt/*.txt') if pat.lower() in x.lower()][0]
 t = open(f, encoding='utf-8').read()
 parts = re.split(r'\n\[\[[ps](\d+)\]\]\n', t)
 sys.stdout.reconfigure(encoding='utf-8')

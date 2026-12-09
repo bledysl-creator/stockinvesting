@@ -44,10 +44,13 @@ def _feat(g):
     return f
 
 FEATS = ['rev_ttm', 'op_ttm', 'ni_ttm', 'cfo_ttm', 'eps_ttm_v', 'op_g', 'rev_g', 'ni_g', 'op_pos', 'turn', 'roe', 'roa', 'margin', 'debt', 'accr', 'eq_neg', 'fscore', 'accel']
-_cache = os.path.join(engine10.HERE, 'fin_arrays.pkl')
+_cache = os.path.join(engine10.HERE, 'fin_arrays.pkl' if 'SIM_END' not in os.environ else f"fin_arrays_{os.environ['SIM_END']}.pkl")
 if os.path.exists(_cache) and os.path.getmtime(_cache) > os.path.getmtime(os.path.join(engine10.HERE, 'fin_reports.pkl')):
     FA = pd.read_pickle(_cache)
+    if FA['op_ttm'].shape != (T, N): FA = None
 else:
+    FA = None
+if FA is None:
     FA = {k: np.full((T, N), np.nan) for k in FEATS}
     byc = dict(tuple(FR.groupby('code')))
     for j, c in enumerate(CODES):

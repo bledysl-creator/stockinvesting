@@ -1,0 +1,269 @@
+"""OLD 모델 KIS 모의투자 실행기 (v5 70 + VCP-WF2 30). 실전 계좌 주문은 tools/kis.py에서 막혀 있다.
+
+명령
+  python live_run.py check      연결·잔고·시세·데이터 점검 (주문 없음)
+  python live_run.py plan       오늘(마지막 데이터) 종가 기준 신호 미리보기 (주문 없음)
+  python live_run.py open       v5 보유 전량 시가 매도 (08:40~09:01)
+  python live_run.py watch      VCP 손절 감시 (09:00~15:09, 60초 간격)
+  python live_run.py preclose   15:10 스냅숏 → 신호 → 15:20 이후 종가 동시호가 주문
+  python live_run.py eod        체결 대조 · 구현 부족분 기록 · 데이터 갱신 · 일일 보고서
+  python live_run.py daemon     위 일정을 매 거래일 자동 반복 (백그라운드 실행용)
+  옵션 --dry : 주문을 보내지 않고 기록만
+
+규칙 (규칙서 §15~§20)
+- v5: 코스피 강한 돌파, 종가 매수 → 다음 날 시가 전량 매도, 3종목, 계좌의 70% / 3
+- VCP-WF2: 종가 매수, 손절 = 직전 5일 저가 × 0.99 (장중), 종가 < 50일선 또는 120일 보유 → 종가 매도, 10종목, 계좌의 30% / 10
+- 종목당 크기 ≤ 그날 거래대금의 1%
+- 동시호가 예상가가 15:10 가격보다 5% 넘게 높으면 매수 취소
+- 중단선: 계좌 고점 대비 −15% → 신규 매수 중단 (청산은 계속)
+"""
+import os, sys, json, time, math, subprocess, datetime as dt
+import pandas as pd, requests
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from kis import KIS, KISError
+LIVE = os.path.join(HERE, 'live'); os.makedirs(LIVE, exist_ok=True)
+STATE = os.path.join(LIVE, 'state.json'); JOURNAL = os.path.join(LIVE, 'journal.csv'); LOG = os.path.join(LIVE, 'live.log')
+DRY = '--dry' in sys.argv
+W_V5, W_VCP, V5_K, VCP_K = 0.70, 0.30, 3, 10
+HALT_DD = -0.15; AUCTION_MAX = 0.05
+S = requests.Session(); S.headers['User-Agent'] = 'Mozilla/5.0'
+
+def now(): return dt.datetime.now()
+def log(*a):
+    line = f'{now():%Y-%m-%d %H:%M:%S} ' + ' '.join(str(x) for x in a)
+    print(line, flush=True); open(LOG, 'a', encoding='utf-8').write(line + '\n')
+
+def load_state():
+    if os.path.exists(STATE): return json.load(open(STATE, encoding='utf-8'))
+    return dict(v5=[], vcp=[], peak=None, halt=False, created=str(now().date()))
+def save_state(st): json.dump(st, open(STATE, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+def journal(**kw):
+    row = dict(ts=f'{now():%Y-%m-%d %H:%M:%S}', dry=DRY) | kw
+    df = pd.DataFrame([row]); df.to_csv(JOURNAL, mode='a', header=not os.path.exists(JOURNAL), index=False, encoding='utf-8-sig')
+
+def wait_until(h, m, s=0):
+    tgt = now().replace(hour=h, minute=m, second=s, microsecond=0)
+    while now() < tgt: time.sleep(min(30, max(1, (tgt - now()).total_seconds())))
+
+# ---------- 시세 (네이버 일괄) ----------
+def _num(x):
+    try: return float(str(x).replace(',', ''))
+    except Exception: return float('nan')
+
+def quotes(codes):
+    out = {}
+    codes = list(codes)
+    for i in range(0, len(codes), 150):
+        for a in range(3):
+            try:
+                ds = S.get('https://polling.finance.naver.com/api/realtime/domestic/stock/' + ','.join(codes[i:i + 150]), timeout=15).json()['datas']; break
+            except Exception: time.sleep(1 + a); ds = []
+        for d in ds:
+            ip = d.get('integratedPriceInfo') or {}
+            out[d['itemCode']] = dict(price=_num(d.get('closePriceRaw')), open=_num(d.get('openPriceRaw')), high=_num(d.get('highPriceRaw')), low=_num(d.get('lowPriceRaw')),
+                                      vol=_num(d.get('accumulatedTradingVolumeRaw')),
+                                      iopen=_num(ip.get('openPrice')), ihigh=_num(ip.get('highPrice')), ilow=_num(ip.get('lowPrice')), ivol=_num(ip.get('accumulatedTradingVolumeRaw')),
+                                      status=d.get('marketStatus'), traded=d.get('localTradedAt', '')[:10])
+    return out
+
+def index_quotes():
+    ds = S.get('https://polling.finance.naver.com/api/realtime/domestic/index/KOSPI,KOSDAQ', timeout=10).json()['datas']
+    return {d['itemCode']: dict(price=_num(d.get('closePriceRaw')), open=_num(d.get('openPriceRaw')), high=_num(d.get('highPriceRaw')), low=_num(d.get('lowPriceRaw')),
+                                status=d.get('marketStatus'), traded=d.get('localTradedAt', '')[:10]) for d in ds}
+
+def is_trading_day():
+    try:
+        q = index_quotes()['KOSPI']; return q['traded'] == str(now().date())
+    except Exception as e:
+        log('휴장 판정 실패', e); return now().weekday() < 5
+
+# ---------- 오늘 봉 스냅숏 → 신호 ----------
+def snapshot_livebar():
+    """엔진 원본 소스와 같은 기준: prices10(야후) = KRX 정규장 값, KSX·KQ(네이버) = 통합(NXT 포함) 값"""
+    src = {}
+    for pk in ('prices10.pkl', 'pricesKSX.pkl', 'pricesKQ.pkl'):
+        for c, d in pd.read_pickle(os.path.join(HERE, pk)).items():
+            if c != 'KOSPI': src[c] = d.attrs.get('source', 'yahoo')
+    q = quotes(src); lb = {'_date': str(now().date())}
+    for c, x in q.items():
+        if x['traded'] != str(now().date()) or not x['price'] > 0: continue
+        if src.get(c) == 'naver' and x['ivol'] > 0:
+            lb[c] = dict(Open=x['iopen'], High=max(x['ihigh'], x['price']), Low=min(x['ilow'], x['price']), Close=x['price'], Volume=x['ivol'])
+        else:
+            lb[c] = dict(Open=x['open'], High=x['high'], Low=x['low'], Close=x['price'], Volume=x['vol'])
+    iq = index_quotes()
+    kv = pd.read_pickle(os.path.join(HERE, 'prices10.pkl'))['KOSPI'].Volume.iloc[-1]; qv = pd.read_pickle(os.path.join(HERE, 'pricesKQ.pkl'))['KOSPI'].Volume.iloc[-1]
+    lb['KOSPI'] = dict(Open=iq['KOSPI']['open'], High=iq['KOSPI']['high'], Low=iq['KOSPI']['low'], Close=iq['KOSPI']['price'], Volume=kv)
+    lb['_KOSDAQ'] = dict(Open=iq['KOSDAQ']['open'], High=iq['KOSDAQ']['high'], Low=iq['KOSDAQ']['low'], Close=iq['KOSDAQ']['price'], Volume=qv)
+    p = os.path.join(LIVE, f'livebar_{now():%Y%m%d_%H%M}.pkl'); pd.to_pickle(lb, p)
+    log(f'스냅숏 {len(lb) - 3}종목 · 코스피 {iq["KOSPI"]["price"]:,.2f} · 코스닥 {iq["KOSDAQ"]["price"]:,.2f}')
+    return p, q
+
+def run_signal(end, livebar=None, hold=None):
+    hp = os.path.join(LIVE, 'hold_in.json'); json.dump(hold or [], open(hp, 'w', encoding='utf-8'), ensure_ascii=False)
+    op = os.path.join(LIVE, f'signal_{end}{"_live" if livebar else ""}.json')
+    env = dict(os.environ, SIM_UNI='ALL', SIM_END=end, PYTHONIOENCODING='utf-8')
+    if livebar: env['SIM_LIVEBAR'] = livebar
+    else: env.pop('SIM_LIVEBAR', None)
+    r = subprocess.run([sys.executable, os.path.join(HERE, 'live_signal.py'), hp, op], cwd=HERE, env=env, capture_output=True, text=True, encoding='utf-8')
+    if r.returncode != 0: raise RuntimeError('신호 계산 실패: ' + r.stderr[-1500:])
+    log(r.stdout.strip().splitlines()[-1])
+    return json.load(open(op, encoding='utf-8'))
+
+# ---------- 계좌 ----------
+def kis(): return KIS(allow_order=True)
+
+def equity(k, st):
+    b = k.balance(); e = b['eval']
+    st['peak'] = max(st.get('peak') or e, e); dd = e / st['peak'] - 1
+    if dd <= HALT_DD and not st.get('halt'): st['halt'] = True; log(f'⚠ 중단선 도달: 고점 대비 {dd:.1%} → 신규 매수 중단')
+    return e, b, dd
+
+def send(k, side, code, qty, why, sig_px=None, exp_px=None, sleeve=''):
+    if qty <= 0: return None
+    if DRY: r = dict(ok=True, odno='DRY', msg='dry')
+    else:
+        try: r = k.order(side, code, qty)
+        except KISError as e: r = dict(ok=False, msg=str(e))
+    journal(side=side, sleeve=sleeve, code=code, qty=qty, why=why, sig_px=sig_px, exp_px=exp_px, ok=r['ok'], odno=r.get('odno'), msg=r.get('msg'))
+    log(f'{"주문" if r["ok"] else "실패"} {side} {sleeve} {code} {qty}주 ({why}) {r.get("msg", "")}')
+    return r
+
+# ---------- 일정별 작업 ----------
+def cmd_check():
+    k = KIS(); log('모드', k.mode, '계좌', (k.cano[:2] + '******-' + k.prdt) if k.cano else '(미설정)')
+    k.token(); b = k.balance(); log(f'총평가 {b["eval"]:,.0f} · 예수금 {b["cash"]:,.0f} · 보유 {len(b["holdings"])}종목')
+    p = k.price('005930'); log('삼성전자', p['price'])
+    q = quotes(['005930']); log('네이버 시세', q.get('005930', {}).get('price'))
+    last = pd.read_pickle(os.path.join(HERE, 'prices10.pkl'))['KOSPI'].index[-1]; log('데이터 마지막 날', last.date())
+    st = load_state(); log('상태', {k_: len(v) if isinstance(v, list) else v for k_, v in st.items()})
+
+def cmd_plan():
+    end = str(pd.read_pickle(os.path.join(HERE, 'prices10.pkl'))['KOSPI'].index[-1].date())
+    st = load_state(); sig = run_signal(end, hold=st['vcp'])
+    log('신호(마지막 종가 기준)', json.dumps(sig, ensure_ascii=False, default=str)[:3000]); return sig
+
+def cmd_open():
+    st = load_state()
+    if not st['v5']: log('v5 보유 없음 → 시가 매도 없음'); return
+    k = kis(); held = {h['code']: h['qty'] for h in k.balance()['holdings']}
+    pending = list(st['v5'])
+    for attempt in range(200):
+        left = []
+        for h in pending:
+            qty = min(h['qty'], held.get(h['code'], h['qty']))
+            r = send(k, 'sell', h['code'], qty, 'v5 다음 날 시가 청산', sleeve='v5')
+            if not (r and r['ok']): left.append(h)
+        pending = left
+        if not pending or now().time() > dt.time(10, 0): break
+        time.sleep(20)          # 모의투자가 장 시작 전 주문을 거부하면 09:00 이후 재시도. 반대 논리 R10: v5는 늦게라도 반드시 판다 (다음 날 종가까지 들면 수익 소멸)
+    st['v5'] = [h for h in st['v5'] if h in pending]; save_state(st)
+    if pending: log('⚠ v5 시가 매도 실패', [h['code'] for h in pending])
+
+def cmd_watch(until=dt.time(15, 9)):
+    log('VCP 손절 감시 시작')
+    while now().time() < until:
+        st = load_state(); hv = [h for h in st['vcp'] if h.get('stop')]
+        if hv:
+            q = quotes([h['code'] for h in hv]); k = None
+            for h in hv:
+                px = q.get(h['code'], {}).get('price')
+                if px and px <= h['stop']:
+                    k = k or kis(); r = send(k, 'sell', h['code'], h['qty'], f'VCP 손절 {px:,.0f} ≤ {h["stop"]:,.0f}', sig_px=h['stop'], exp_px=px, sleeve='vcp')
+                    if r and r['ok']: st['vcp'] = [x for x in st['vcp'] if x['code'] != h['code']]; save_state(st)
+        time.sleep(60)
+
+def cmd_preclose():
+    st = load_state(); k = kis()
+    wait_until(15, 10)
+    lbp, q = snapshot_livebar()
+    sig = run_signal(str(now().date()), lbp, st['vcp'])
+    e, b, dd = equity(k, st); save_state(st)
+    log(f'계좌 {e:,.0f} · 고점 대비 {dd:.1%} · 시장필터 {sig["filters"]} · v5 {len(sig["v5_buy"])} · VCP {len(sig["vcp_buy"])} · VCP 청산 {len(sig["vcp_exit"])}')
+    wait_until(15, 20, 10)                                     # 종가 동시호가 (15:20~15:30)
+    held = {h['code']: h['qty'] for h in k.balance()['holdings']}
+    for x in sig['vcp_exit']:
+        h = next((h for h in st['vcp'] if h['code'] == x['code']), None)
+        if h and send(k, 'sell', h['code'], min(h['qty'], held.get(h['code'], h['qty'])), 'VCP ' + x['why'], sig_px=x.get('close'), sleeve='vcp')['ok']:
+            st['vcp'] = [y for y in st['vcp'] if y['code'] != h['code']]
+    save_state(st)
+    if st.get('halt'): log('중단선 상태 → 신규 매수 없음'); return
+    plans = [('v5', x, W_V5 * e / V5_K) for x in sig['v5_buy'][:V5_K - len(st['v5'])]]
+    have = {h['code'] for h in st['vcp']} | {h['code'] for h in st['v5']}
+    plans += [('vcp', x, W_VCP * e / VCP_K) for x in [y for y in sig['vcp_buy'] if y['code'] not in have][:VCP_K - len(st['vcp'])]]
+    for sleeve, x, budget in plans:
+        c = x['code']; sp = q.get(c, {}).get('price') or x['close']
+        try: a = k.auction(c); exp = a['exp_price'] or sp
+        except Exception: exp = sp
+        if exp > sp * (1 + AUCTION_MAX):
+            journal(side='skip', sleeve=sleeve, code=c, qty=0, why=f'동시호가 예상가 +{exp / sp - 1:.1%}', sig_px=sp, exp_px=exp, ok=False); log('취소', c, '예상가 과열'); continue
+        size = min(budget, x['cap1pct'])
+        try: size = min(size, k.buyable(c)['cash'] * 0.98)
+        except Exception: pass
+        qty = math.floor(size / exp)
+        if qty <= 0: log('수량 0', c); continue
+        r = send(k, 'buy', c, qty, f'{sleeve} 신호', sig_px=sp, exp_px=exp, sleeve=sleeve)
+        if r and r['ok']:
+            pos = dict(code=c, name=x.get('name', ''), qty=qty, entry_date=str(now().date()), sig_px=sp, exp_px=exp, odno=r.get('odno'))
+            if sleeve == 'vcp': pos['stop'] = x['stop']
+            st[sleeve].append(pos); save_state(st)
+
+def cmd_eod():
+    st = load_state(); today = now().strftime('%Y%m%d'); k = None
+    try:
+        k = kis(); fl = k.fills(today)
+        pd.DataFrame(fl).to_csv(os.path.join(LIVE, f'fills_{today}.csv'), index=False, encoding='utf-8-sig')
+        # 체결가·수량 반영 + 구현 부족분 (매수: 체결가/신호가 − 1, 매도: 신호가/체결가 − 1 → +면 손해)
+        by = {}
+        for f in fl:
+            if f['filled'] > 0: by.setdefault((f['code'], f['side']), []).append(f)
+        for sleeve in ('v5', 'vcp'):
+            for h in st[sleeve]:
+                f = by.get((h['code'], 'buy'))
+                if f and h.get('entry_date') == str(now().date()):
+                    qty = sum(x['filled'] for x in f); avg = sum(x['amount'] for x in f) / max(qty, 1)
+                    h['qty'] = qty; h['entry_px'] = avg; h['shortfall'] = round(avg / h['sig_px'] - 1, 5)
+                    journal(side='fill', sleeve=sleeve, code=h['code'], qty=qty, why='매수 체결', sig_px=h['sig_px'], exp_px=avg, ok=True, msg=f'구현 부족분 {h["shortfall"]:+.3%}')
+            st[sleeve] = [h for h in st[sleeve] if h.get('qty', 0) > 0 and not (h.get('entry_date') == str(now().date()) and (h['code'], 'buy') not in by and not DRY)]
+        e, b, dd = equity(k, st)
+    except Exception as ex:
+        log('체결 대조 실패', ex); e, dd = None, None
+    save_state(st)
+    r = subprocess.run([sys.executable, os.path.join(HERE, 'live_update.py')], cwd=HERE, capture_output=True, text=True, encoding='utf-8'); log(r.stdout.strip().splitlines()[-1] if r.stdout else r.stderr[-300:])
+    sig = cmd_plan()
+    rep = [f'# 모의투자 일일 보고 {now():%Y-%m-%d}', '', f'- 계좌 평가: {e:,.0f}원 · 고점 대비 {dd:.1%} · 신규 매수 {"중단" if st.get("halt") else "가능"}' if e else '- 계좌 조회 실패',
+           f'- 시장 필터 (종가 기준): {sig["filters"]}', f'- v5 보유 (내일 시가 매도): {[h["code"] + " " + h.get("name", "") for h in st["v5"]]}',
+           f'- VCP 보유: {[(h["code"], h.get("name", ""), h.get("stop")) for h in st["vcp"]]}',
+           f'- 종가 기준 신호 (참고, 실제 매수는 15:10 판단): v5 {[x["code"] + " " + x["name"] for x in sig["v5_buy"]]} · VCP {[x["code"] + " " + x["name"] for x in sig["vcp_buy"]]} · VCP 청산 {sig["vcp_exit"]}']
+    open(os.path.join(LIVE, f'report_{today}.md'), 'w', encoding='utf-8').write('\n'.join(rep) + '\n'); log('\n'.join(rep))
+
+def cmd_daemon():
+    log('데몬 시작', '(DRY)' if DRY else '')
+    while True:
+        d = now()
+        if d.weekday() >= 5: time.sleep(3600); continue
+        if d.time() < dt.time(8, 40): wait_until(8, 40)
+        if not is_trading_day() and now().time() < dt.time(9, 30):
+            wait_until(9, 6)
+            if not is_trading_day(): log('휴장일'); wait_until(23, 59); time.sleep(120); continue
+        if now().time() < dt.time(9, 5):
+            try: cmd_open()
+            except Exception as e: log('open 오류', e)
+        if now().time() < dt.time(15, 9):
+            try: cmd_watch()
+            except Exception as e: log('watch 오류', e)
+        if now().time() < dt.time(15, 19):
+            try: cmd_preclose()
+            except Exception as e: log('preclose 오류', e)
+        if now().time() < dt.time(16, 10): wait_until(16, 10)
+        if now().time() < dt.time(23, 0):
+            try: cmd_eod()
+            except Exception as e: log('eod 오류', e)
+        wait_until(23, 59); time.sleep(120)
+
+if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8')
+    c = sys.argv[1] if len(sys.argv) > 1 else 'check'
+    {'check': cmd_check, 'plan': cmd_plan, 'open': cmd_open, 'watch': cmd_watch, 'preclose': cmd_preclose, 'eod': cmd_eod, 'daemon': cmd_daemon}[c]()

@@ -128,9 +128,49 @@ class KIS:
         return dict(cash=f('dnca_tot_amt'), d2_cash=f('prvs_rcdl_excc_amt'), eval=f('tot_evlu_amt'), stock_eval=f('scts_evlu_amt'), holdings=hold)
 
     # ---------- 주문 (모의투자 전용, 기본 잠금) ----------
-    def order(self, side, code, qty, price=0, kind='limit'):
-        if not self.allow_order: raise KISError('주문 잠금 상태입니다 (모의투자에서 KIS(allow_order=True) 로만 허용)')
-        raise KISError('주문 기능은 다음 단계에서 모의투자 확인 후 활성화합니다')
+    def _post(self, path, tr_id, body):
+        gap = 0.55 if self.mode == 'paper' else 0.06
+        w = gap - (time.time() - self._last)
+        if w > 0: time.sleep(w)
+        r = self.s.post(self.base + path, headers=self._h(tr_id), json=body, timeout=15); self._last = time.time()
+        return r.json()
+
+    def order(self, side, code, qty, price=0, kind='market'):
+        """side: buy|sell, kind: market(시장가 01)|limit(지정가 00). 모의투자에서만 동작 (실전 주문은 이 모듈에서 불가)."""
+        if not self.allow_order or self.mode != 'paper': raise KISError('주문 잠금: 모의투자에서 KIS(allow_order=True)로만 허용 (실전 주문 불가)')
+        if not self.cano: raise KISError('.env 에 KIS_ACCOUNT 가 없습니다')
+        qty = int(qty)
+        if qty <= 0: raise KISError(f'수량 0: {code}')
+        body = {'CANO': self.cano, 'ACNT_PRDT_CD': self.prdt, 'PDNO': code, 'ORD_DVSN': '01' if kind == 'market' else '00',
+                'ORD_QTY': str(qty), 'ORD_UNPR': '0' if kind == 'market' else str(int(price))}
+        errs = []
+        for tr in ({'buy': ('VTTC0012U', 'VTTC0802U'), 'sell': ('VTTC0011U', 'VTTC0801U')}[side]):   # 신규 TR → 구 TR 순서
+            j = self._post('/uapi/domestic-stock/v1/trading/order-cash', tr, body)
+            if j.get('rt_cd') == '0':
+                o = j.get('output', {})
+                return dict(ok=True, odno=o.get('ODNO'), time=o.get('ORD_TMD'), tr=tr, msg=j.get('msg1'))
+            errs.append(f"{tr}: [{j.get('msg_cd')}] {j.get('msg1')}")
+            if j.get('msg_cd') not in ('EGW00004', 'OPSQ0002', 'EGW00002', 'OPSQ0001'): break   # TR 문제(미지원)일 때만 구 TR 재시도
+        return dict(ok=False, msg=' | '.join(errs))
+
+    def buyable(self, code, price=0):
+        """미수 없는 매수 가능 금액·수량"""
+        tr = 'VTTC8908R' if self.mode == 'paper' else 'TTTC8908R'
+        j = self._get('/uapi/domestic-stock/v1/trading/inquire-psbl-order', tr,
+                      {'CANO': self.cano, 'ACNT_PRDT_CD': self.prdt, 'PDNO': code, 'ORD_UNPR': str(int(price)), 'ORD_DVSN': '01' if not price else '00',
+                       'CMA_EVLU_AMT_ICLD_YN': 'N', 'OVRS_ICLD_YN': 'N'})['output']
+        return dict(cash=float(j.get('nrcvb_buy_amt') or 0), qty=int(float(j.get('nrcvb_buy_qty') or 0)), max_qty=int(float(j.get('max_buy_qty') or 0)))
+
+    def fills(self, start=None, end=None):
+        """일별 주문·체결 (최근 3개월)"""
+        d0 = start or dt.date.today().strftime('%Y%m%d'); d1 = end or d0
+        tr = 'VTTC8001R' if self.mode == 'paper' else 'TTTC8001R'
+        j = self._get('/uapi/domestic-stock/v1/trading/inquire-daily-ccld', tr,
+                      {'CANO': self.cano, 'ACNT_PRDT_CD': self.prdt, 'INQR_STRT_DT': d0, 'INQR_END_DT': d1, 'SLL_BUY_DVSN_CD': '00', 'INQR_DVSN': '00',
+                       'PDNO': '', 'CCLD_DVSN': '00', 'ORD_GNO_BRNO': '', 'ODNO': '', 'INQR_DVSN_3': '00', 'INQR_DVSN_1': '', 'CTX_AREA_FK100': '', 'CTX_AREA_NK100': ''})
+        return [dict(date=x.get('ord_dt'), time=x.get('ord_tmd'), odno=x.get('odno'), side='sell' if x.get('sll_buy_dvsn_cd') == '01' else 'buy',
+                     code=x.get('pdno'), name=x.get('prdt_name'), qty=int(float(x.get('ord_qty') or 0)), filled=int(float(x.get('tot_ccld_qty') or 0)),
+                     avg=float(x.get('avg_prvs') or 0), amount=float(x.get('tot_ccld_amt') or 0)) for x in j.get('output1', [])]
 
 
 if __name__ == '__main__':

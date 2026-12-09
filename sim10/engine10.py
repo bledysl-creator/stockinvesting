@@ -7,7 +7,7 @@
 import os, numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 SEED = 100_000_000
-START, END = pd.Timestamp('2016-12-05'), pd.Timestamp('2026-12-04')
+START, END = pd.Timestamp('2016-12-05'), pd.Timestamp(os.environ.get('SIM_END', '2026-12-04'))   # SIM_END: 실전 신호용 (기본값 = 연구 고정 구간)
 SPLIT = pd.Timestamp('2022-01-01')   # 앞 5년 / 뒤 5년
 FEE, SLIP = 0.00015, 0.0005
 SLIPJ = None   # 종목별 슬리피지 배열(설정 시 SLIP 대신 사용)
@@ -38,6 +38,21 @@ if UNI in ('KSX', 'KQX'):
         m2 = m2[~m2.Code.isin(META.Code) & m2.Code.isin(list(p2))]
         for c in m2.Code: px[c] = p2[c]
         m2 = m2.assign(Market=mk); META = pd.concat([META, m2[['Code', 'Name', 'Shares', 'Market']]], ignore_index=True)
+# 반대 논리 R1: SIM_ALTSRC=1 이면 네이버 소스(KSX·KQ, NXT 통합 종가) 종목을 야후(KRX 정규장 15:30) 자료로 바꿔 끼운다
+if os.environ.get('SIM_ALTSRC') == '1':
+    for _pk in ('pricesKSX_yahoo.pkl', 'pricesKQ_yahoo.pkl'):
+        if os.path.exists(os.path.join(HERE, _pk)):
+            for _c, _d in pd.read_pickle(os.path.join(HERE, _pk)).items():
+                if _c in px and px[_c].attrs.get('source') == 'naver' and len(_d) > 200: px[_c] = _d
+# 실전 신호용: 장중 스냅숏(15:15 전후)을 '오늘 봉'으로 붙인다. SIM_LIVEBAR = {'_date': 날짜, 코드: {Open,High,Low,Close,Volume}, '_KOSDAQ': {...}}
+if os.environ.get('SIM_LIVEBAR'):
+    _lb = pd.read_pickle(os.environ['SIM_LIVEBAR']); _ld = pd.Timestamp(_lb['_date'])
+    def _app(df, row):
+        if df.index[-1] >= _ld: return df
+        out = pd.concat([df, pd.DataFrame([row], index=pd.DatetimeIndex([_ld], name=df.index.name))[df.columns.intersection(list(row))]]); out.attrs = df.attrs; return out
+    for _c, _row in _lb.items():
+        if _c in px: px[_c] = _app(px[_c], _row)
+    if KQI is not None and '_KOSDAQ' in _lb: KQI = _app(KQI, _lb['_KOSDAQ'])
 NAMES = dict(zip(META.Code, META.Name)); SHARES = dict(zip(META.Code, META.Shares))
 KS = px['KOSPI']   # KQ 계열은 이 키에 코스닥 지수가 들어 있음
 DATES = KS.index[(KS.index >= '2015-06-01') & (KS.index <= END)]
@@ -256,7 +271,10 @@ def run(spec, K=5, mf='none', start=None, end=None, record=False, order_override
         mtm = eq + sum(p['size'] * (p.get('last', p['e']) / p['e'] - 1) for p in pos)
         curve[t - s] = mtm; expo[t - s] = sum(p['size'] * (p.get('last', p['e']) / p['e']) for p in pos) / mtm if mtm > 0 else 0
     out = report(curve, trades, s, e, record)
-    if record: out['expo'] = pd.Series(expo, index=DATES[s:e + 1])
+    if record:
+        out['expo'] = pd.Series(expo, index=DATES[s:e + 1])
+        out['open_pos'] = [dict(code=CODES[p['j']], j=p['j'], t0=DATES[p['t0']], e=p['e'], stop=p['stop'], size=p['size'], days=e - p['t0']) for p in pos]
+        out['eq_end'] = eq
     return out
 
 

@@ -1,0 +1,64 @@
+"""OLD 모델(v5 70 + VCP-WF2 30) 실전 신호 — 엔진과 같은 조건으로 '오늘' 매수·청산 목록을 만든다.
+사용 (다른 스크립트에서): SIM_END · SIM_LIVEBAR 환경변수를 정한 뒤 import live_old → live_old.today()
+규칙 출처: book2lib.base('v5'/'VCP'), fin_rounds VCP-WF2, 규칙서 §15~§20 (연구 구간 결과와 같은 코드)."""
+import os
+os.environ.setdefault('SIM_UNI', 'ALL')
+import numpy as np, pandas as pd
+from finlib import *           # book2lib · specs10 · engine10 포함
+
+V5_K, VCP_K = 3, 10
+W_V5, W_VCP = 0.70, 0.30
+STAGE = MK['와인스타인: 지수 30주선 위·상승']
+WF2 = FILT['매출 증가'] & FILT['영업흑자 (누적)']
+SP_V5, _, F5 = base('v5')
+_sv, _, _ = base('VCP'); SP_VCP = dict(_sv, order=_sv['order'] & WF2)
+
+def _mask(order, fm, t):
+    """엔진 run()의 매수 가능 조건 재현 (종가 진입)"""
+    o = order[t] & UNIV[t] & ~BAD[t]
+    if engine10.NOLIM: o &= ~LIMUP_C[t]
+    if fm.ndim == 2: o &= fm[t]
+    elif not fm[t]: o &= False
+    return o
+
+def ranked(order, score, fm, t):
+    js = np.where(_mask(order, fm, t))[0]
+    sc = np.nan_to_num(score[t, js], nan=-1e9)
+    return [int(j) for j in js[np.argsort(-sc)]]
+
+def info(j, t):
+    c = CODES[j]
+    return dict(code=c, name=NAMES.get(c, ''), mkt='KQ' if ISKQ[j] else 'KS', close=float(Cl[t, j]), value=float(Cl[t, j] * V[t, j]),
+                vx=round(float(vx[t, j]), 2), cap1pct=float(0.01 * Cl[t, j] * V[t, j]))
+
+def today(vcp_hold=None):
+    """vcp_hold: 실전 VCP 보유 [{code, entry_date, stop}] → 청산 판정. 반환: dict(date, v5_buy, vcp_buy, vcp_exit, filters)"""
+    t = T - 1; d = DATES[t]
+    v5 = ranked(SP_V5['order'], SP_V5['score'], F5, t)
+    vc = ranked(SP_VCP['order'], SP_VCP['score'], STAGE, t)
+    out = dict(date=str(d.date()),
+               filters=dict(v5_KOSPI=bool(F5[t][~ISKQ].any()), vcp_stage_KOSPI=bool(STAGE[t][~ISKQ].any())),
+               v5_buy=[info(j, t) | dict(score=round(float(SC[t, j]), 3)) for j in v5[:V5_K]],
+               v5_more=[CODES[j] for j in v5[V5_K:V5_K + 5]],
+               vcp_buy=[info(j, t) | dict(stop=float(VCP_STOP[t, j]), stop_pct=round(float(VCP_STOP[t, j] / Cl[t, j] - 1) * 100, 1)) for j in vc[:VCP_K]],
+               vcp_exit=[])
+    idx = {c: j for j, c in enumerate(CODES)}
+    for h in (vcp_hold or []):
+        j = idx.get(h['code'])
+        if j is None: out['vcp_exit'].append(dict(code=h['code'], why='데이터 없음')); continue
+        days = int(np.searchsorted(DATES, pd.Timestamp(h['entry_date']), side='left')); days = t - days
+        why = None
+        if Cl[t, j] < MA50[t, j]: why = f'종가 {Cl[t, j]:,.0f} < 50일선 {MA50[t, j]:,.0f}'
+        elif days >= 120: why = f'보유 {days}일 ≥ 120'
+        if why: out['vcp_exit'].append(dict(code=h['code'], name=NAMES.get(h['code'], ''), why=why, close=float(Cl[t, j])))
+    return out
+
+def shadow(start='2026-01-02'):
+    """모델 그림자 장부: 같은 데이터로 엔진을 돌려 지금 모델이 들고 있을 VCP 포지션 (실전 계좌와 대조용)"""
+    r = go(SP_VCP, VCP_K, STAGE, start=start, record=True)
+    return r['open_pos'], r
+
+if __name__ == '__main__':
+    import json, sys
+    sys.stdout.reconfigure(encoding='utf-8')
+    print(json.dumps(today(), ensure_ascii=False, indent=1, default=str))

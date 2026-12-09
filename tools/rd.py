@@ -1,7 +1,7 @@
 import sys, glob, re
 pat, a, b = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 mx = int(sys.argv[4]) if len(sys.argv) > 4 else 60000
-f = [x for x in glob.glob('C:/stockinvesting/Reference/3/txt/*.txt') if pat.lower() in x.lower()][0]
+f = [x for x in glob.glob('C:/stockinvesting/Reference/'+__import__('os').environ.get('REF','3')+'/txt/*.txt') if pat.lower() in x.lower()][0]
 t = open(f, encoding='utf-8').read()
 parts = re.split(r'\n\[\[[ps](\d+)\]\]\n', t)
 out = []

@@ -13,3 +13,6 @@ __pycache__/
 **/kis_token*.json
 # DART 재무 원본(대용량)
 sim10/fin/
+sim10/backup_*/
+sim10/live/
+sim10/fin_arrays_*.pkl
