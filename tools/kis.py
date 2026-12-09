@@ -77,11 +77,14 @@ class KIS:
         return {'content-type': 'application/json; charset=utf-8', 'authorization': 'Bearer ' + self.token(), 'appkey': self.key, 'appsecret': self.secret, 'tr_id': tr_id, 'custtype': 'P'}
 
     def _get(self, path, tr_id, params):
-        gap = 0.55 if self.mode == 'paper' else 0.06          # 모의투자는 초당 2건 제한
-        w = gap - (time.time() - self._last)
-        if w > 0: time.sleep(w)
-        r = self.s.get(self.base + path, headers=self._h(tr_id), params=params, timeout=15); self._last = time.time()
-        j = r.json()
+        gap = 1.0 if self.mode == 'paper' else 0.06           # 모의투자는 초당 호출 제한이 낮음
+        for attempt in range(6):
+            w = gap - (time.time() - self._last)
+            if w > 0: time.sleep(w)
+            r = self.s.get(self.base + path, headers=self._h(tr_id), params=params, timeout=15); self._last = time.time()
+            j = r.json()
+            if j.get('msg_cd') != 'EGW00201': break           # 초당 거래건수 초과 → 쉬었다가 재시도
+            time.sleep(1.0 + attempt)
         if j.get('rt_cd') not in ('0', None): raise KISError(f'{tr_id} 실패: [{j.get("msg_cd")}] {j.get("msg1")}')
         return j
 
@@ -129,11 +132,15 @@ class KIS:
 
     # ---------- 주문 (모의투자 전용, 기본 잠금) ----------
     def _post(self, path, tr_id, body):
-        gap = 0.55 if self.mode == 'paper' else 0.06
-        w = gap - (time.time() - self._last)
-        if w > 0: time.sleep(w)
-        r = self.s.post(self.base + path, headers=self._h(tr_id), json=body, timeout=15); self._last = time.time()
-        return r.json()
+        gap = 1.0 if self.mode == 'paper' else 0.06           # 모의투자는 초당 호출 제한이 낮음
+        for attempt in range(6):
+            w = gap - (time.time() - self._last)
+            if w > 0: time.sleep(w)
+            r = self.s.post(self.base + path, headers=self._h(tr_id), json=body, timeout=15); self._last = time.time()
+            j = r.json()
+            if j.get('msg_cd') != 'EGW00201': break           # 초당 거래건수 초과 → 쉬었다가 재시도
+            time.sleep(1.0 + attempt)
+        return j
 
     def order(self, side, code, qty, price=0, kind='market'):
         """side: buy|sell, kind: market(시장가 01)|limit(지정가 00). 모의투자에서만 동작 (실전 주문은 이 모듈에서 불가)."""

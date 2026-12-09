@@ -16,3 +16,6 @@ sim10/fin/
 sim10/backup_*/
 sim10/live/
 sim10/fin_arrays_*.pkl
+
+# 대시보드 원본 (책 페이지 평문 포함, 로컬 전용) → tools/dash_build.mjs 로 docs/ 생성
+dash_src/

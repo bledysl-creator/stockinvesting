@@ -239,8 +239,20 @@ def cmd_eod():
            f'- 종가 기준 신호 (참고, 실제 매수는 15:10 판단): v5 {[x["code"] + " " + x["name"] for x in sig["v5_buy"]]} · VCP {[x["code"] + " " + x["name"] for x in sig["vcp_buy"]]} · VCP 청산 {sig["vcp_exit"]}']
     open(os.path.join(LIVE, f'report_{today}.md'), 'w', encoding='utf-8').write('\n'.join(rep) + '\n'); log('\n'.join(rep))
 
+def _daemon_lock():
+    """중복 실행 방지: live/daemon.pid 의 프로세스가 살아 있으면 종료"""
+    pf = os.path.join(LIVE, 'daemon.pid')
+    if os.path.exists(pf):
+        try:
+            pid = int(open(pf).read().strip())
+            out = subprocess.run(['tasklist', '/FI', f'PID eq {pid}', '/NH'], capture_output=True, text=True).stdout
+            if str(pid) in out and 'python' in out.lower(): log('이미 실행 중인 데몬 PID', pid, '→ 종료'); sys.exit(0)
+        except ValueError: pass
+    open(pf, 'w').write(str(os.getpid()))
+
 def cmd_daemon():
-    log('데몬 시작', '(DRY)' if DRY else '')
+    _daemon_lock()
+    log('데몬 시작', '(DRY)' if DRY else '', 'PID', os.getpid())
     while True:
         d = now()
         if d.weekday() >= 5: time.sleep(3600); continue
