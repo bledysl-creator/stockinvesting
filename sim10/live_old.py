@@ -14,9 +14,15 @@ SP_V5, _, F5 = base('v5')
 F5E = own(kc > KMA[20], kq > KQMA[20])      # v5e (그림자 기록 전용): 시장 필터를 20일선만으로 완화
 _sv, _, _ = base('VCP'); SP_VCP = dict(_sv, order=_sv['order'] & WF2)
 
+def dq_ok(t):
+    """F11 D 데이터 이상 제외 (2026-12-11 채택): 오늘·어제 종가 변화 ±31% 초과(가격제한폭 위반 = 데이터 오류·권리 변동) 또는 10일 연속 같은 종가 → 제외"""
+    jump = lambda u: np.abs(Cl[u] / Cl[u - 1] - 1) > 0.31
+    stale = ((Cl[t - 9:t + 1] == Cl[t - 10:t]) & (V[t - 9:t + 1] > 0)).all(0)
+    return ~(jump(t) | jump(t - 1) | stale)
+
 def _mask(order, fm, t):
-    """엔진 run()의 매수 가능 조건 재현 (종가 진입)"""
-    o = order[t] & UNIV[t] & ~BAD[t]
+    """엔진 run()의 매수 가능 조건 재현 (종가 진입) + 데이터 이상 제외"""
+    o = order[t] & UNIV[t] & ~BAD[t] & dq_ok(t)
     if engine10.NOLIM: o &= ~LIMUP_C[t]
     if fm.ndim == 2: o &= fm[t]
     elif not fm[t]: o &= False
