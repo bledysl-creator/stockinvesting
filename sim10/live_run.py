@@ -308,6 +308,8 @@ def cmd_eod():
                     journal(side='fill', sleeve=sleeve, code=h['code'], qty=qty, why='매수 체결', sig_px=h['sig_px'], exp_px=avg, ok=True, msg=f'구현 부족분 {h["shortfall"]:+.3%}')
             st[sleeve] = [h for h in st[sleeve] if h.get('qty', 0) > 0 and not (h.get('entry_date') == str(now().date()) and (h['code'], 'buy') not in by and not DRY)]
         e, b, dd = equity(k, st)
+        ep = os.path.join(LIVE, 'equity.csv')
+        pd.DataFrame([dict(date=str(now().date()), equity=e, cash=b.get('cash'), peak=st.get('peak'), dd=dd, n_hold=len(b.get('holdings', [])))]).to_csv(ep, mode='a', header=not os.path.exists(ep), index=False, encoding='utf-8')
     except Exception as ex:
         log('체결 대조 실패', ex); e, dd = None, None
     save_state(st)
@@ -322,6 +324,11 @@ def cmd_eod():
            f'- VCP 보유: {[(h["code"], h.get("name", ""), h.get("stop")) for h in st["vcp"]]}',
            f'- 종가 기준 신호 (참고, 실제 매수는 15:10 판단): v5 {[x["code"] + " " + x["name"] for x in sig["v5_buy"]]} · VCP {[x["code"] + " " + x["name"] for x in sig["vcp_buy"]]} · VCP 청산 {sig["vcp_exit"]}']
     open(os.path.join(LIVE, f'report_{today}.md'), 'w', encoding='utf-8').write('\n'.join(rep) + '\n'); log('\n'.join(rep))
+    try:                                                  # 대시보드 모의투자 일지 자동 반영 (빌드 · 커밋 · 푸시)
+        r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'dash_daily.py')], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=900)
+        out = (r.stdout or r.stderr).strip()
+        log('대시보드 일지', out.splitlines()[-1][:300] if out else r.returncode)
+    except Exception as ex: log('대시보드 일지 실패', ex)
 
 def _daemon_lock():
     """중복 실행 방지: live/daemon.pid 의 프로세스가 살아 있으면 종료"""
