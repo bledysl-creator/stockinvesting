@@ -52,13 +52,13 @@ def _num(x):
     try: return float(str(x).replace(',', ''))
     except Exception: return float('nan')
 
-def quotes(codes):
+def quotes(codes, sess=None):
     out = {}
     codes = list(codes)
     for i in range(0, len(codes), 150):
         for a in range(3):
             try:
-                ds = S.get('https://polling.finance.naver.com/api/realtime/domestic/stock/' + ','.join(codes[i:i + 150]), timeout=15).json()['datas']; break
+                ds = (sess or S).get('https://polling.finance.naver.com/api/realtime/domestic/stock/' + ','.join(codes[i:i + 150]), timeout=15).json()['datas']; break
             except Exception: time.sleep(1 + a); ds = []
         for d in ds:
             ip = d.get('integratedPriceInfo') or {}
@@ -68,8 +68,8 @@ def quotes(codes):
                                       status=d.get('marketStatus'), traded=d.get('localTradedAt', '')[:10])
     return out
 
-def index_quotes():
-    ds = S.get('https://polling.finance.naver.com/api/realtime/domestic/index/KOSPI,KOSDAQ', timeout=10).json()['datas']
+def index_quotes(sess=None):
+    ds = (sess or S).get('https://polling.finance.naver.com/api/realtime/domestic/index/KOSPI,KOSDAQ', timeout=10).json()['datas']
     return {d['itemCode']: dict(price=_num(d.get('closePriceRaw')), open=_num(d.get('openPriceRaw')), high=_num(d.get('highPriceRaw')), low=_num(d.get('lowPriceRaw')),
                                 status=d.get('marketStatus'), traded=d.get('localTradedAt', '')[:10]) for d in ds}
 
@@ -215,30 +215,47 @@ def cmd_open():
 
 
 # ---------- 1분봉 수집 (F7 결과 처리: 다음 사전 등록용 장중 DB) ----------
-def minute_recorder(until=dt.time(15, 36)):
-    """09:00 ~ 15:35, 1분마다 전 종목·지수 현재가·누적 거래량(KRX·통합) → live/minute/YYYYMMDD.pkl (10분마다 저장)"""
-    import threading
-    d = os.path.join(LIVE, 'minute'); os.makedirs(d, exist_ok=True); fn = os.path.join(d, f'{now():%Y%m%d}.pkl')
-    codes = sorted({c for pk in ('prices10.pkl', 'pricesKSX.pkl', 'pricesKQ.pkl') for c in pd.read_pickle(os.path.join(HERE, pk)) if c != 'KOSPI'})
-    rows = pd.read_pickle(fn).to_dict('records') if os.path.exists(fn) else []; n = 0
-    log('1분봉 수집 시작', len(codes), '종목')
-    while now().time() < until:
-        t0 = time.time(); ts = now().replace(second=0, microsecond=0)
-        if now().time() >= dt.time(9, 0):
-            try:
-                q = quotes(codes)
-                for c, x in q.items():
-                    rows.append(dict(ts=ts, code=c, price=x['price'], vol=x['vol'], ivol=x['ivol'], high=x['high'], low=x['low'], status=x['status']))
-                for k, x in index_quotes().items(): rows.append(dict(ts=ts, code=k, price=x['price'], vol=np.nan, ivol=np.nan, high=x['high'], low=x['low'], status=''))
-                n += 1
-                if n % 10 == 0: pd.to_pickle(pd.DataFrame(rows), fn)
-            except Exception as e: log('1분봉 수집 오류', e)
-        time.sleep(max(1, 60 - (time.time() - t0)))
-    pd.to_pickle(pd.DataFrame(rows), fn); log('1분봉 수집 종료', n, '분', len(rows), '행')
+MINREC = dict(gen=0, last=0.0)                          # 1분봉 수집 세대 번호 · 마지막 저장 시각 (감시용)
+
+def minute_recorder(until=dt.time(15, 36), gen=0):
+    """09:00 ~ 15:35, 1분마다 전 종목·지수 현재가·누적 거래량(KRX·통합) → live/minute/YYYYMMDD.pkl
+    매분 원자적 저장. 자기 세대가 아니면 즉시 종료(멈췄다 풀린 옛 스레드가 파일을 덮어쓰지 않게). 전용 세션 사용."""
+    import traceback
+    try:
+        sess = requests.Session(); sess.headers['User-Agent'] = 'Mozilla/5.0'
+        d = os.path.join(LIVE, 'minute'); os.makedirs(d, exist_ok=True); fn = os.path.join(d, f'{now():%Y%m%d}.pkl')
+        codes = sorted({c for pk in ('prices10.pkl', 'pricesKSX.pkl', 'pricesKQ.pkl') for c in pd.read_pickle(os.path.join(HERE, pk)) if c != 'KOSPI'})
+        rows = pd.read_pickle(fn).to_dict('records') if os.path.exists(fn) else []; n = 0
+        MINREC['last'] = time.time(); log('1분봉 수집 시작', len(codes), '종목 · 세대', gen)
+        while now().time() < until and MINREC['gen'] == gen:
+            t0 = time.time(); ts = now().replace(second=0, microsecond=0)
+            if now().time() >= dt.time(9, 0):
+                try:
+                    q = quotes(codes, sess)
+                    iq = index_quotes(sess)
+                    if MINREC['gen'] != gen: break
+                    for c, x in q.items():
+                        rows.append(dict(ts=ts, code=c, price=x['price'], vol=x['vol'], ivol=x['ivol'], high=x['high'], low=x['low'], status=x['status']))
+                    for k, x in iq.items(): rows.append(dict(ts=ts, code=k, price=x['price'], vol=np.nan, ivol=np.nan, high=x['high'], low=x['low'], status=''))
+                    n += 1
+                    pd.to_pickle(pd.DataFrame(rows), fn + f'.{gen}.tmp'); os.replace(fn + f'.{gen}.tmp', fn)   # 매분 원자적 저장
+                    MINREC['last'] = time.time()
+                except Exception as e: log('1분봉 수집 오류', repr(e))
+            time.sleep(max(1, 60 - (time.time() - t0)))
+        log('1분봉 수집 종료 · 세대', gen, n, '분', len(rows), '행')
+    except Exception:
+        log('1분봉 수집 스레드 비정상 종료', traceback.format_exc()[-800:])
 
 def start_minute_recorder():
     import threading
-    th = threading.Thread(target=minute_recorder, daemon=True); th.start(); return th
+    MINREC['gen'] += 1; MINREC['last'] = time.time()
+    th = threading.Thread(target=minute_recorder, kwargs=dict(gen=MINREC['gen']), daemon=True); th.start(); return th
+
+def check_minute_recorder(stall=180):
+    """장중(09:01~15:30) 저장이 stall초 넘게 끊기면 새 세대로 다시 띄움"""
+    t = now().time()
+    if dt.time(9, 1) <= t <= dt.time(15, 30) and time.time() - MINREC['last'] > stall:
+        log(f'⚠ 1분봉 저장 {int(time.time() - MINREC["last"])}초 끊김 → 수집 스레드 재시작'); start_minute_recorder()
 
 def cmd_watch(until=dt.time(15, 9)):
     log('VCP 손절 감시 시작')
@@ -251,6 +268,7 @@ def cmd_watch(until=dt.time(15, 9)):
                 if px and px <= h['stop']:
                     k = k or kis(); r = send(k, 'sell', h['code'], h['qty'], f'VCP 손절 {px:,.0f} ≤ {h["stop"]:,.0f}', sig_px=h['stop'], exp_px=px, sleeve='vcp')
                     if r and r['ok']: st['vcp'] = [x for x in st['vcp'] if x['code'] != h['code']]; save_state(st)
+        check_minute_recorder()
         time.sleep(60)
 
 def cmd_preclose():
