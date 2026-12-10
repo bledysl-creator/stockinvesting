@@ -11,6 +11,7 @@ W_V5, W_VCP = 0.70, 0.30
 STAGE = MK['와인스타인: 지수 30주선 위·상승']
 WF2 = FILT['매출 증가'] & FILT['영업흑자 (누적)']
 SP_V5, _, F5 = base('v5')
+F5E = own(kc > KMA[20], kq > KQMA[20])      # v5e (그림자 기록 전용): 시장 필터를 20일선만으로 완화
 _sv, _, _ = base('VCP'); SP_VCP = dict(_sv, order=_sv['order'] & WF2)
 
 def _mask(order, fm, t):
@@ -36,10 +37,12 @@ def today(vcp_hold=None):
     t = T - 1; d = DATES[t]
     v5 = ranked(SP_V5['order'], SP_V5['score'], F5, t)
     vc = ranked(SP_VCP['order'], SP_VCP['score'], STAGE, t)
+    v5e = ranked(SP_V5['order'], SP_V5['score'], F5E, t)
     out = dict(date=str(d.date()),
-               filters=dict(v5_KOSPI=bool(F5[t][~ISKQ].any()), vcp_stage_KOSPI=bool(STAGE[t][~ISKQ].any())),
+               filters=dict(v5_KOSPI=bool(F5[t][~ISKQ].any()), v5e_KOSPI=bool(F5E[t][~ISKQ].any()), vcp_stage_KOSPI=bool(STAGE[t][~ISKQ].any())),
                v5_buy=[info(j, t) | dict(score=round(float(SC[t, j]), 3)) for j in v5[:V5_K]],
                v5_more=[CODES[j] for j in v5[V5_K:V5_K + 5]],
+               v5e_buy=[info(j, t) | dict(score=round(float(SC[t, j]), 3)) for j in v5e[:V5_K]],
                vcp_buy=[info(j, t) | dict(stop=float(VCP_STOP[t, j]), stop_pct=round(float(VCP_STOP[t, j] / Cl[t, j] - 1) * 100, 1)) for j in vc[:VCP_K]],
                vcp_exit=[])
     idx = {c: j for j, c in enumerate(CODES)}

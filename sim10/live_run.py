@@ -112,6 +112,57 @@ def run_signal(end, livebar=None, hold=None):
     log(r.stdout.strip().splitlines()[-1])
     return json.load(open(op, encoding='utf-8'))
 
+
+# ---------- 그림자 장부 (주문 없음): v5 메인 vs v5e 완화 필터 (사전 등록 fresh/F6_PREREG_V5E.md) ----------
+SHADOW = os.path.join(LIVE, 'shadow.csv'); COST_RT = 0.0033      # 왕복 비용: 백테스트 v5 평균 (비용 전 1.17% − 비용 후 0.84%)
+SH_COLS = ['model', 'date', 'rank', 'code', 'name', 'src', 'sig_px', 'close', 'exit_date', 'exit_open', 'ret_gross', 'ret_net']
+def shadow_load():
+    return pd.read_csv(SHADOW, dtype={'code': str, 'date': str, 'exit_date': str}, encoding='utf-8-sig') if os.path.exists(SHADOW) else pd.DataFrame(columns=SH_COLS)
+def shadow_save(df): df[SH_COLS].to_csv(SHADOW, index=False, encoding='utf-8-sig')
+def shadow_record(sig, src, q=None):
+    """오늘의 v5·v5e 매수 후보를 기록 (이미 기록된 날이면 건너뜀). 신호가 없는 날도 '없음' 행으로 남긴다."""
+    df = shadow_load(); d = str(now().date())
+    if ((df.date == d) & (df.model.isin(['v5', 'v5e']))).any(): return
+    rows = []
+    for model, key in (('v5', 'v5_buy'), ('v5e', 'v5e_buy')):
+        lst = sig.get(key, [])[:V5_K]
+        if not lst: rows.append(dict(model=model, date=d, rank=0, code='', name='(신호 없음)', src=src)); continue
+        for i, x in enumerate(lst, 1):
+            sp = (q or {}).get(x['code'], {}).get('price') or x.get('close')
+            rows.append(dict(model=model, date=d, rank=i, code=x['code'], name=x.get('name', ''), src=src, sig_px=sp))
+    shadow_save(pd.concat([df, pd.DataFrame(rows)], ignore_index=True)); log('그림자 기록', src, {m: [r['code'] for r in rows if r['model'] == m and r['code']] for m in ('v5', 'v5e')})
+def shadow_settle():
+    """장 마감 후: 오늘 행의 종가(KRX) 기록 · 지난 거래일 행을 오늘 시가(KRX)로 청산"""
+    df = shadow_load(); d = str(now().date())
+    if df.empty: return
+    live = df[df.code.fillna('') != '']
+    need = set(live[(live.date == d) & live.close.isna()].code) | set(live[(live.date < d) & live.exit_open.isna()].code)
+    if not need: return
+    q = quotes(sorted(need))
+    idx = pd.read_pickle(os.path.join(HERE, 'prices10.pkl'))['KOSPI'].index
+    days = [str(x.date()) for x in idx]; prev = days[-2] if days and days[-1] == d else (days[-1] if days else '')
+    px = {}
+    for pk in ('prices10.pkl', 'pricesKSX.pkl', 'pricesKQ.pkl'): px.update({c: v for c, v in pd.read_pickle(os.path.join(HERE, pk)).items() if c in need and c not in px})
+    def settle(i, r, xd, o):
+        df.at[i, 'exit_date'] = xd; df.at[i, 'exit_open'] = o
+        df.at[i, 'ret_gross'] = round(o / r.close - 1, 5); df.at[i, 'ret_net'] = round(o / r.close - 1 - COST_RT, 5)
+    for i, r in df.iterrows():
+        if not isinstance(r.code, str) or not r.code: continue
+        x = q.get(r.code)
+        if r.date == d and pd.isna(r.close) and x and x['traded'] == d: df.at[i, 'close'] = x['price']
+        elif r.date < d and pd.isna(r.exit_open):
+            if pd.isna(r.close) and r.code in px and pd.Timestamp(r.date) in px[r.code].index:      # 종가 누락 → 데이터로 보충
+                df.at[i, 'close'] = r.close = float(px[r.code].loc[pd.Timestamp(r.date), 'Close'])
+            if pd.isna(r.close): continue
+            if r.date == prev and x and x['traded'] == d: settle(i, r, d, x['open'])                  # 정상: 다음 거래일 KRX 시가
+            elif r.code in px:                                                                        # 기록 누락 → 데이터의 다음 날 시가
+                nx = px[r.code].loc[px[r.code].index > pd.Timestamp(r.date)]
+                if len(nx): settle(i, r, str(nx.index[0].date()), float(nx.Open.iloc[0]))
+    shadow_save(df)
+    try:
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'live_review.py')], cwd=HERE, capture_output=True, text=True, encoding='utf-8'); log('그림자 비교', (r.stdout or r.stderr).strip().splitlines()[-1][:300])
+    except Exception as e: log('그림자 비교 실패', e)
+
 # ---------- 계좌 ----------
 def kis(): return KIS(allow_order=True)
 
@@ -180,6 +231,8 @@ def cmd_preclose():
     wait_until(15, 10)
     lbp, q = snapshot_livebar()
     sig = run_signal(str(now().date()), lbp, st['vcp'])
+    try: shadow_record(sig, '15:10', q)
+    except Exception as ex: log('그림자 기록 실패', ex)
     e, b, dd = equity(k, st); save_state(st)
     log(f'계좌 {e:,.0f} · 고점 대비 {dd:.1%} · 시장필터 {sig["filters"]} · v5 {len(sig["v5_buy"])} · VCP {len(sig["vcp_buy"])} · VCP 청산 {len(sig["vcp_exit"])}')
     wait_until(15, 20, 10)                                     # 종가 동시호가 (15:20~15:30)
@@ -233,6 +286,10 @@ def cmd_eod():
     save_state(st)
     r = subprocess.run([sys.executable, os.path.join(HERE, 'live_update.py')], cwd=HERE, capture_output=True, text=True, encoding='utf-8'); log(r.stdout.strip().splitlines()[-1] if r.stdout else r.stderr[-300:])
     sig = cmd_plan()
+    try:
+        if sig.get('date') == str(now().date()): shadow_record(sig, '종가')
+        shadow_settle()
+    except Exception as ex: log('그림자 정산 실패', ex)
     rep = [f'# 모의투자 일일 보고 {now():%Y-%m-%d}', '', f'- 계좌 평가: {e:,.0f}원 · 고점 대비 {dd:.1%} · 신규 매수 {"중단" if st.get("halt") else "가능"}' if e else '- 계좌 조회 실패',
            f'- 시장 필터 (종가 기준): {sig["filters"]}', f'- v5 보유 (내일 시가 매도): {[h["code"] + " " + h.get("name", "") for h in st["v5"]]}',
            f'- VCP 보유: {[(h["code"], h.get("name", ""), h.get("stop")) for h in st["vcp"]]}',
