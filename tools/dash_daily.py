@@ -62,8 +62,25 @@ def collect(day):
     cm = [l.split('\t', 1) for l in g.stdout.splitlines() if '\t' in l and not l.split('\t', 1)[1].startswith('daily:')]
     R['fixes'] = [[h, s] for h, s in cm if re.search(r'수정|버그|오류|fix|정정|폐기', s, re.I)]
     R['improves'] = [[h, s] for h, s in cm if [h, s] not in R['fixes']]
+    # 결정 품질 (Duke: 결과가 아닌 과정으로 평가) — 손익과 분리
+    q = []
+    lsig = json.load(open(os.path.join(LIVE, f'signal_{D}_live.json'), encoding='utf-8')) if os.path.exists(os.path.join(LIVE, f'signal_{D}_live.json')) else None
+    buys = {(o[2], str(o[3])) for o in R['orders'] if o[1] == 'buy'}
+    if lsig is not None:
+        want = {('v5', x['code']) for x in lsig.get('v5_buy', [])} | {('vcp', x['code']) for x in lsig.get('vcp_buy', [])}
+        miss = [c for s, c in want if (s, c) not in buys]; extra = [c for s, c in buys if (s, c) not in want]
+        q.append(['15:10 신호 = 실제 매수 주문', not miss and not extra, f'신호 {len(want)} · 주문 {len(buys)}' + (f' · 누락 {miss}' if miss else '') + (f' · 신호 밖 {extra}' if extra else '')])
+    else: q.append(['15:10 신호 = 실제 매수 주문', None, '15:10 판단 기록 없음'])
+    sells = [o for o in R['orders'] if o[1] == 'sell' and o[2] == 'v5']
+    q.append(['v5 시가 매도 10:00 전 완료', all(o[0] < '10:00' for o in sells) if sells else None, f'{len(sells)}건' if sells else '매도 대상 없음'])
+    prev_miss = [o for o in R['orders'] if o[1] == 'buy' and o[0] < '15:00']
+    q.append(['놓친 종가 매수를 다음 날 따라 사지 않음', not prev_miss, '장중 매수 0건' if not prev_miss else f'장중 매수 {len(prev_miss)}건'])
+    sfv = [float(m.group(1)) for _, msg in R['shortfall'] for m in [re.search(r'([+-]?\d+\.\d+)%', msg)] if m]
+    q.append(['체결 오차 편도 ≤ 0.2%', all(abs(x) <= 0.2 for x in sfv) if sfv else None, f'평균 {np.mean(sfv):+.3f}%' if sfv else '체결 없음'])
+    q.append(['중단선·필터 규칙 준수', not (R['halt'] and buys), '중단 중 매수 없음' if not (R['halt'] and buys) else '중단 중 매수 발생'])
+    R['quality'] = q
     # 부족한 점 (자동)
-    gaps = []
+    gaps = [f'결정 품질 위반: {n} ({d})' for n, ok, d in q if ok is False]
     for k, ok in R['steps'].items():
         if not ok: gaps.append(f'{k} 기록 없음')
     if R['minute']['minutes'] and R['minute']['minutes'] < 380: gaps.append(f"1분봉 {R['minute']['minutes']}분만 수집 (정상 약 395분)")

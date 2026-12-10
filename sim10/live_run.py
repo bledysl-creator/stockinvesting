@@ -329,6 +329,10 @@ def cmd_eod():
         out = (r.stdout or r.stderr).strip()
         log('대시보드 일지', out.splitlines()[-1][:300] if out else r.returncode)
     except Exception as ex: log('대시보드 일지 실패', ex)
+    try:                                                  # KIS 투자자 수급 누적 (F9 후보 표본, 약 40분 · 백그라운드)
+        subprocess.Popen([sys.executable, os.path.join(ROOT, 'tools', 'kis_flow.py')], cwd=ROOT, stdout=open(os.path.join(LIVE, 'kis_flow.log'), 'a', encoding='utf-8'), stderr=subprocess.STDOUT)
+        log('KIS 수급 누적 시작 (백그라운드)')
+    except Exception as ex: log('KIS 수급 누적 실패', ex)
 
 def _daemon_lock():
     """중복 실행 방지: live/daemon.pid 의 프로세스가 살아 있으면 종료"""
