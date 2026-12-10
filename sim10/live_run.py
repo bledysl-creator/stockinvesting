@@ -18,7 +18,7 @@
 - 중단선: 계좌 고점 대비 −15% → 신규 매수 중단 (청산은 계속)
 """
 import os, sys, json, time, math, subprocess, datetime as dt
-import pandas as pd, requests
+import numpy as np, pandas as pd, requests
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from kis import KIS, KISError
@@ -213,6 +213,33 @@ def cmd_open():
     st['v5'] = [h for h in st['v5'] if h in pending]; save_state(st)
     if pending: log('⚠ v5 시가 매도 실패', [h['code'] for h in pending])
 
+
+# ---------- 1분봉 수집 (F7 결과 처리: 다음 사전 등록용 장중 DB) ----------
+def minute_recorder(until=dt.time(15, 36)):
+    """09:00 ~ 15:35, 1분마다 전 종목·지수 현재가·누적 거래량(KRX·통합) → live/minute/YYYYMMDD.pkl (10분마다 저장)"""
+    import threading
+    d = os.path.join(LIVE, 'minute'); os.makedirs(d, exist_ok=True); fn = os.path.join(d, f'{now():%Y%m%d}.pkl')
+    codes = sorted({c for pk in ('prices10.pkl', 'pricesKSX.pkl', 'pricesKQ.pkl') for c in pd.read_pickle(os.path.join(HERE, pk)) if c != 'KOSPI'})
+    rows = pd.read_pickle(fn).to_dict('records') if os.path.exists(fn) else []; n = 0
+    log('1분봉 수집 시작', len(codes), '종목')
+    while now().time() < until:
+        t0 = time.time(); ts = now().replace(second=0, microsecond=0)
+        if now().time() >= dt.time(9, 0):
+            try:
+                q = quotes(codes)
+                for c, x in q.items():
+                    rows.append(dict(ts=ts, code=c, price=x['price'], vol=x['vol'], ivol=x['ivol'], high=x['high'], low=x['low'], status=x['status']))
+                for k, x in index_quotes().items(): rows.append(dict(ts=ts, code=k, price=x['price'], vol=np.nan, ivol=np.nan, high=x['high'], low=x['low'], status=''))
+                n += 1
+                if n % 10 == 0: pd.to_pickle(pd.DataFrame(rows), fn)
+            except Exception as e: log('1분봉 수집 오류', e)
+        time.sleep(max(1, 60 - (time.time() - t0)))
+    pd.to_pickle(pd.DataFrame(rows), fn); log('1분봉 수집 종료', n, '분', len(rows), '행')
+
+def start_minute_recorder():
+    import threading
+    th = threading.Thread(target=minute_recorder, daemon=True); th.start(); return th
+
 def cmd_watch(until=dt.time(15, 9)):
     log('VCP 손절 감시 시작')
     while now().time() < until:
@@ -317,6 +344,9 @@ def cmd_daemon():
         if not is_trading_day() and now().time() < dt.time(9, 30):
             wait_until(9, 6)
             if not is_trading_day(): log('휴장일'); wait_until(23, 59); time.sleep(120); continue
+        if now().time() < dt.time(15, 30):
+            try: start_minute_recorder()
+            except Exception as e: log('1분봉 수집 시작 오류', e)
         if now().time() < dt.time(9, 5):
             try: cmd_open()
             except Exception as e: log('open 오류', e)
