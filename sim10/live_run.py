@@ -245,7 +245,7 @@ def _daemon_lock():
     if os.path.exists(pf):
         try:
             pid = int(open(pf).read().strip())
-            out = subprocess.run(['tasklist', '/FI', f'PID eq {pid}', '/NH'], capture_output=True, text=True).stdout
+            out = subprocess.run(['tasklist', '/FI', f'PID eq {pid}', '/NH'], capture_output=True).stdout.decode('cp949', errors='replace')
             if str(pid) in out and 'python' in out.lower(): log('이미 실행 중인 데몬 PID', pid, '→ 종료'); sys.exit(0)
         except ValueError: pass
     open(pf, 'w').write(str(os.getpid()))
@@ -276,6 +276,8 @@ def cmd_daemon():
         wait_until(23, 59); time.sleep(120)
 
 if __name__ == '__main__':
+    if sys.stdout is None:          # pythonw (작업 스케줄러, 창 없음) → 출력·오류를 로그 파일로
+        sys.stdout = sys.stderr = open(os.path.join(LIVE, 'daemon_console.log'), 'a', encoding='utf-8', buffering=1)
     sys.stdout.reconfigure(encoding='utf-8')
     c = sys.argv[1] if len(sys.argv) > 1 else 'check'
     {'check': cmd_check, 'plan': cmd_plan, 'open': cmd_open, 'watch': cmd_watch, 'preclose': cmd_preclose, 'eod': cmd_eod, 'daemon': cmd_daemon}[c]()
