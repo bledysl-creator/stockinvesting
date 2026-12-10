@@ -57,9 +57,29 @@ def fetch(code, old):
             nv = nv[(nv.index <= CUT) & ~nv.index.isin(d.index)]
             if len(nv): d = pd.concat([d, nv[d.columns]]).sort_index()
     new = d[d.index > old.index[-1]]
-    if not len(new): return code, old, 'nochange'
-    out = pd.concat([old, new[old.columns.intersection(new.columns)]]).sort_index(); out.attrs['source'] = src
-    return code, out, f'+{len(new)}'
+    if not len(new): out, msg = old, 'nochange'
+    else:
+        out = pd.concat([old, new[old.columns.intersection(new.columns)]]).sort_index(); out.attrs['source'] = src; msg = f'+{len(new)}'
+    if code not in IDX:
+        out, m2 = sanity(code, out, src)
+        if m2: msg = m2
+    return code, out, msg
+
+def sanity(code, x, src):
+    """거래량 0(거래정지)인 날에 종가가 30% 넘게 바뀌면 의심 (12-10 STX: 야후가 정지 중 수정주가를 잘못 적용해 ×116).
+    야후 소스면 네이버 전체 이력과 대조해서 다르면 네이버로 교체하고 소스를 바꾼다. 네이버도 같으면(정지 중 병합 등 기준가 변경) 표시만 한다."""
+    t = x.iloc[-60:]; r = t.Close.pct_change()
+    bad = r[(r.abs() > 0.3) & (t.Volume == 0)]
+    if not len(bad): return x, None
+    when = f'{bad.index[-1].date()} {bad.iloc[-1]:+.0%}'
+    if src != 'naver':
+        nv = naver(code, 3000)
+        if nv is not None and len(nv):
+            nv = nv[(nv.index >= x.index[0]) & (nv.index <= CUT)]
+            if len(nv) and abs(nv.Close.iloc[-1] / x.Close.iloc[-1] - 1) > 0.05:
+                nv = nv[x.columns]; nv.attrs['source'] = 'naver'
+                return nv, f'refetch naver (zero-vol jump {when})'
+    return x, f'suspect zero-vol jump {when}'
 
 def run(pk, idx_sym):
     px = pd.read_pickle(pk); jobs = {}
@@ -81,7 +101,7 @@ if __name__ == '__main__':
         vc = pd.Series(res).str.split(' ').str[0].value_counts().to_dict()
         line = f'{pk}: {len(px)}종목 · 마지막 날짜 최빈 {last.mode()[0].date()} · {vc} · {time.time() - t0:.0f}초'
         print(line, flush=True); log.append(line)
-        issues += [(pk, c, m) for c, m in res.items() if m.startswith(('fail', 'refetch', 'adj'))]
+        issues += [(pk, c, m) for c, m in res.items() if m.startswith(('fail', 'refetch', 'adj', 'suspect'))]
         if not dry: pd.to_pickle(px, pk)
     pd.DataFrame(issues, columns=['file', 'code', 'msg']).to_csv('live_update_issues.csv', index=False, encoding='utf-8-sig')
     open('live_update.log', 'a', encoding='utf-8').write(f'{NOW:%Y-%m-%d %H:%M} CUT={CUT.date()}\n' + '\n'.join(log) + '\n')
