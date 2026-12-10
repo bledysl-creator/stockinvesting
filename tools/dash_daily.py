@@ -62,7 +62,7 @@ def collect(day):
     cm = [l.split('\t', 1) for l in g.stdout.splitlines() if '\t' in l and not l.split('\t', 1)[1].startswith('daily:')]
     R['fixes'] = [[h, s] for h, s in cm if re.search(r'수정|버그|오류|fix|정정|폐기', s, re.I)]
     R['improves'] = [[h, s] for h, s in cm if [h, s] not in R['fixes']]
-    # 결정 품질 (Duke: 결과가 아닌 과정으로 평가) — 손익과 분리
+    # 결정 품질 (의사결정 책: 결과가 아닌 과정으로 평가) — 손익과 분리
     q = []
     lsig = json.load(open(os.path.join(LIVE, f'signal_{D}_live.json'), encoding='utf-8')) if os.path.exists(os.path.join(LIVE, f'signal_{D}_live.json')) else None
     buys = {(o[2], str(o[3])) for o in R['orders'] if o[1] == 'buy'}

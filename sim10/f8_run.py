@@ -135,7 +135,7 @@ def main():
         if win[fam]['passed']: targets[win[fam]['i']] = f'{fam} 통과 변형'
     for i, lab in targets.items():
         print('반대 논리 500회:', lab, V[i]['name'], flush=True); adv[lab] = dict(i=i, name=V[i]['name'], **adversarial(V[i], rng)); print('  ', adv[lab], flush=True)
-    # 정반대 가설: 같은 날 가장 많이 떨어진 종목 하룻밤 (Fitschen 역추세)
+    # 정반대 가설: 같은 날 가장 많이 떨어진 종목 하룻밤 (시스템 신뢰성 책 역추세)
     opp = dict(fam='S', name='정반대: 낙폭 상위 하룻밤', sp=dict(order=(RET <= -0.04) & (vx >= 1.5), score=-RET, kind='close', hold='next_open'), K=3, f=F20)
     r, a, b = run_v(opp); adv['정반대'] = dict(name=opp['name'], IS=a, OOS=b)
     print('정반대', a, b, flush=True)
