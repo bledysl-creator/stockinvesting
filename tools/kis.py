@@ -117,6 +117,14 @@ class KIS:
         rows = [dict(d=x['stck_bsop_date'], o=float(x['stck_oprc']), h=float(x['stck_hgpr']), l=float(x['stck_lwpr']), c=float(x['stck_clpr']), v=float(x['acml_vol'])) for x in j.get('output2', []) if x.get('stck_bsop_date')]
         return sorted(rows, key=lambda r: r['d'])
 
+    def investor(self, code):
+        """종목별 투자자 수급 (최근 약 30거래일): 개인·외국인·기관 순매수 수량·거래대금(백만 원)"""
+        j = self._get('/uapi/domestic-stock/v1/quotations/inquire-investor', 'FHKST01010900', {'FID_COND_MRKT_DIV_CODE': 'J', 'FID_INPUT_ISCD': code})
+        g = lambda x, k: float(x[k]) if x.get(k) not in (None, '') else float('nan')
+        return [dict(d=x['stck_bsop_date'], c=g(x, 'stck_clpr'), prsn=g(x, 'prsn_ntby_qty'), frgn=g(x, 'frgn_ntby_qty'), orgn=g(x, 'orgn_ntby_qty'),
+                     prsn_amt=g(x, 'prsn_ntby_tr_pbmn'), frgn_amt=g(x, 'frgn_ntby_tr_pbmn'), orgn_amt=g(x, 'orgn_ntby_tr_pbmn'))
+                for x in j.get('output', []) if x.get('stck_bsop_date')]
+
     # ---------- 계좌 ----------
     def balance(self):
         if not self.cano: raise KISError('.env 에 KIS_ACCOUNT(12345678-01) 가 없습니다')
