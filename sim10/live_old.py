@@ -12,6 +12,7 @@ STAGE = MK['와인스타인: 지수 30주선 위·상승']
 WF2 = FILT['매출 증가'] & FILT['영업흑자 (누적)']
 SP_V5, _, F5 = base('v5')
 F5E = own(kc > KMA[20], kq > KQMA[20])      # v5e (그림자 기록 전용): 시장 필터를 20일선만으로 완화
+FALL_KS = np.ones((T, N), bool) & ~ISKQ[None, :]   # V5L (2026-12-11 사용자 지정 실험): 시장 필터 없음, 코스피만 — v5 필터가 꺼진 날에만 사용
 _sv, _, _ = base('VCP'); SP_VCP = dict(_sv, order=_sv['order'] & WF2)
 
 def dq_ok(t):
@@ -44,11 +45,13 @@ def today(vcp_hold=None):
     v5 = ranked(SP_V5['order'], SP_V5['score'], F5, t)
     vc = ranked(SP_VCP['order'], SP_VCP['score'], STAGE, t)
     v5e = ranked(SP_V5['order'], SP_V5['score'], F5E, t)
+    v5l = [] if F5[t][~ISKQ].any() else ranked(SP_V5['order'], SP_V5['score'], FALL_KS, t)
     out = dict(date=str(d.date()),
                filters=dict(v5_KOSPI=bool(F5[t][~ISKQ].any()), v5e_KOSPI=bool(F5E[t][~ISKQ].any()), vcp_stage_KOSPI=bool(STAGE[t][~ISKQ].any())),
                v5_buy=[info(j, t) | dict(score=round(float(SC[t, j]), 3)) for j in v5[:V5_K]],
                v5_more=[CODES[j] for j in v5[V5_K:V5_K + 5]],
                v5e_buy=[info(j, t) | dict(score=round(float(SC[t, j]), 3)) for j in v5e[:V5_K]],
+               v5l_buy=[info(j, t) | dict(score=round(float(SC[t, j]), 3)) for j in v5l[:V5_K]],
                vcp_buy=[info(j, t) | dict(stop=float(VCP_STOP[t, j]), stop_pct=round(float(VCP_STOP[t, j] / Cl[t, j] - 1) * 100, 1)) for j in vc[:VCP_K]],
                vcp_exit=[])
     idx = {c: j for j, c in enumerate(CODES)}
