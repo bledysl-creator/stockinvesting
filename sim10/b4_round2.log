@@ -1,0 +1,15 @@
+R2 161 44
+R3 44
+R4 44
+R5 47
+R6 48
+R7 48
+Traceback (most recent call last):
+  File "C:\stockinvesting\sim10\b4_round2.py", line 122, in <module>
+    sp = dict(sp5x); sp.update(kw); r = _go((sp, K5, f5), SEED0); add('R10', f'v5 {nm}', r['curve'], n=r['n'])
+                                        ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\stockinvesting\sim10\f_lib.py", line 29, in _go
+    r = go(sp, K, f, record=True, lot=True, drop=drop, start=start, end=end, **kw)
+  File "C:\stockinvesting\sim10\book2lib.py", line 60, in go
+    spec = S(o, sc, kind, **sp); spec.update(extra)
+TypeError: S() got an unexpected keyword argument 'xmode'
