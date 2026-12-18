@@ -120,18 +120,21 @@ SH_COLS = ['model', 'date', 'rank', 'code', 'name', 'src', 'sig_px', 'close', 'e
 def shadow_load():
     return pd.read_csv(SHADOW, dtype={'code': str, 'date': str, 'exit_date': str}, encoding='utf-8-sig') if os.path.exists(SHADOW) else pd.DataFrame(columns=SH_COLS)
 def shadow_save(df): df[SH_COLS].to_csv(SHADOW, index=False, encoding='utf-8-sig')
-def shadow_record(sig, src, q=None):
-    """오늘의 v5·v5e 매수 후보를 기록 (이미 기록된 날이면 건너뜀). 신호가 없는 날도 '없음' 행으로 남긴다."""
-    df = shadow_load(); d = str(now().date())
-    if ((df.date == d) & (df.model.isin(['v5', 'v5e']))).any(): return
-    rows = []
-    for model, key in (('v5', 'v5_buy'), ('v5e', 'v5e_buy')):
+SH_MODELS = (('v5', 'v5_buy'), ('v5e', 'v5e_buy'), ('v5l', 'v5l_buy'))
+def shadow_record(sig, src, q=None, suffix=''):
+    """오늘의 v5·v5e·V5L 매수 후보를 기록 (이미 기록된 모델·날이면 건너뜀). 신호가 없는 날도 '없음' 행으로 남긴다.
+    suffix='_종가': 16:10 종가 기준 후보를 따로 기록 → 15:10 후보와 비교해 '놓친 기회'(구현 부족분의 기회 비용, Kissell) 측정 (2026-12-18 사용자 승인)"""
+    df = shadow_load(); d = str(now().date()); rows = []
+    for model, key in SH_MODELS:
+        model = model + suffix
+        if ((df.date == d) & (df.model == model)).any(): continue
         lst = sig.get(key, [])[:V5_K]
         if not lst: rows.append(dict(model=model, date=d, rank=0, code='', name='(신호 없음)', src=src)); continue
         for i, x in enumerate(lst, 1):
             sp = (q or {}).get(x['code'], {}).get('price') or x.get('close')
             rows.append(dict(model=model, date=d, rank=i, code=x['code'], name=x.get('name', ''), src=src, sig_px=sp))
-    shadow_save(pd.concat([df, pd.DataFrame(rows)], ignore_index=True)); log('그림자 기록', src, {m: [r['code'] for r in rows if r['model'] == m and r['code']] for m in ('v5', 'v5e')})
+    if not rows: return
+    shadow_save(pd.concat([df, pd.DataFrame(rows)], ignore_index=True)); log('그림자 기록', src, {m: [r['code'] for r in rows if r['model'] == m and r['code']] for m in sorted({r['model'] for r in rows})})
 def shadow_settle():
     """장 마감 후: 오늘 행의 종가(KRX) 기록 · 지난 거래일 행을 오늘 시가(KRX)로 청산"""
     df = shadow_load(); d = str(now().date())
@@ -340,7 +343,7 @@ def cmd_eod():
     r = subprocess.run([sys.executable, os.path.join(HERE, 'live_update.py')], cwd=HERE, capture_output=True, text=True, encoding='utf-8'); log(r.stdout.strip().splitlines()[-1] if r.stdout else r.stderr[-300:])
     sig = cmd_plan()
     try:
-        if sig.get('date') == str(now().date()): shadow_record(sig, '종가')
+        if sig.get('date') == str(now().date()): shadow_record(sig, '종가'); shadow_record(sig, '종가', suffix='_종가')
         shadow_settle()
     except Exception as ex: log('그림자 정산 실패', ex)
     rep = [f'# 모의투자 일일 보고 {now():%Y-%m-%d}', '', f'- 계좌 평가: {e:,.0f}원 · 고점 대비 {dd:.1%} · 신규 매수 {"중단" if st.get("halt") else "가능"}' if e else '- 계좌 조회 실패',
