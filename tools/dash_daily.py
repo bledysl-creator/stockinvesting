@@ -26,13 +26,13 @@ def collect(day):
     prev = eq[eq.date < D].tail(1); R['pnl'] = f(row.equity.iloc[0] - prev.equity.iloc[0], 0) if len(row) and len(prev) else None
     R['pnl_pct'] = f((row.equity.iloc[0] / prev.equity.iloc[0] - 1) * 100, 2) if len(row) and len(prev) else None
     st = json.load(open(os.path.join(LIVE, 'state.json'), encoding='utf-8'))
-    R['hold_v5'] = [h['code'] + ' ' + h.get('name', '') for h in st['v5']]; R['hold_vcp'] = [h['code'] + ' ' + h.get('name', '') for h in st['vcp']]; R['halt'] = bool(st.get('halt'))
+    R['hold_v5'] = [h['code'] + ' ' + h.get('name', '') for h in st['v5']]; R['hold_vcp'] = [h['code'] + ' ' + h.get('name', '') for h in st['vcp']]; R['halt'] = bool(st.get('halt')); R['hold_n52'] = [h['code'] + ' ' + h.get('name', '') for h in st.get('n52', [])]; R['version'] = 'V6' if 'n52' in st else 'OLD'
     # 필터 (15:10 장중 판단 우선, 없으면 종가 신호)
     sig = None
     for p in (f'signal_{D}_live.json', f'signal_{D}.json'):
         if os.path.exists(os.path.join(LIVE, p)): sig = json.load(open(os.path.join(LIVE, p), encoding='utf-8')); R['sig_src'] = '15:10 장중' if 'live' in p else '종가'; break
     R['filters'] = sig.get('filters', {}) if sig else {}
-    R['sig'] = {k: [x['code'] + ' ' + x.get('name', '') for x in sig.get(k, [])] for k in ('v5_buy', 'v5e_buy', 'vcp_buy')} if sig else {}
+    R['sig'] = {k: [x['code'] + ' ' + x.get('name', '') for x in sig.get(k, [])] for k in ('v5_buy', 'v5e_buy', 'vcp_buy', 'n52_buy')} if sig else {}
     R['vcp_exit'] = [x['code'] + ' ' + x.get('name', '') + ' (' + x.get('why', '') + ')' for x in sig.get('vcp_exit', [])] if sig else []
     # 주문·체결
     jp = os.path.join(LIVE, 'journal.csv'); J = pd.read_csv(jp, dtype={'code': str}, encoding='utf-8-sig') if os.path.exists(jp) else pd.DataFrame(columns=['ts'])

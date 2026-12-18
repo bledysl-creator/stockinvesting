@@ -407,7 +407,7 @@ details.exec[open] .chev::after{content:"접기 ▴"}
 </section>
 
 <section class="page" id="p-live">
-  <h1>KIS 모의투자 — 연결 · 운영 지침 (OLD: v5 70 + VCP-WF2 30)</h1>
+  <h1>KIS 모의투자 — 연결 · 운영 지침 (V6: v5 60 · VCP-WF2 20 · N52 20, 2026-12-18~ / 이전 OLD: v5 70 + VCP-WF2 30)</h1>
   <p class="sub" style="margin-top:-8px">sim10/live_run.py daemon 가동 중 · 모의투자 계좌만 주문 가능 (실전 주문은 코드에서 차단) · 운영 지침 원문: knowledge/18_LIVE_PLAYBOOK.md · 규칙은 동결 (바꾸려면 사전 등록)</p>
   <div class="strip" id="lvStrip"></div>
   <div class="panel"><div class="panel-h"><div><h2>① 오늘 오후 진행 (12-09)</h2><div class="sub">KIS 키 입력 → 연결 → 장 마감 처리 → 자동 실행</div></div></div><div class="scroll" style="max-height:none"><table id="lvStatus"></table></div></div>
@@ -1356,7 +1356,7 @@ function renderDAILY(){const H=(D10.daily||[]).slice().reverse(),es=x=>String(x?
     const steps=Object.entries(d.steps||{}).map(([k,v])=>`<span class="${v?'up':'down'}">${v?'✓':'✗'} ${k}</span>`).join(' · ');
     return `<details class="panel" ${d===H[0]?'open':''} style="padding:14px 18px"><summary style="cursor:pointer"><b style="font-size:15px">${d.date}</b> · 평가 ${won(d.equity)}원 · 일 손익 ${won(d.pnl)}원 · 개선 ${imp.length} · 수정 ${fix.length} · <span class="${gap.length?'down':''}">부족 ${gap.length}</span></summary>
     <div class="exec" style="margin-top:10px"><div class="cols"><div class="col"><h4>✅ 개선된 것</h4>${ul(imp)}</div><div class="col"><h4>🔧 수정된 것</h4>${ul(fix)}</div><div class="col"><h4>⚠ 부족했던 것</h4>${ul(gap,'down')}</div></div></div>
-    ${(d.quality||[]).length?'<h4 style="margin:10px 0 4px">🎯 결정 품질 (결과와 분리 — 규칙대로 했는가)</h4>'+tb(['점검','결과','내용'],d.quality.map(q=>[q[0],q[1]===true?'✓ 준수':(q[1]===false?'✗ 위반':'— 해당 없음'),q[2]])):''}<p class="note" style="margin-top:10px">단계: ${steps} · 신호 기준 ${d.sig_src||'-'} · 시장 필터: ${fl(d.filters)} · 보유 v5 ${es((d.hold_v5||[]).join(', ')||'없음')} · VCP ${es((d.hold_vcp||[]).join(', ')||'없음')}</p>
+    ${(d.quality||[]).length?'<h4 style="margin:10px 0 4px">🎯 결정 품질 (결과와 분리 — 규칙대로 했는가)</h4>'+tb(['점검','결과','내용'],d.quality.map(q=>[q[0],q[1]===true?'✓ 준수':(q[1]===false?'✗ 위반':'— 해당 없음'),q[2]])):''}<p class="note" style="margin-top:10px">단계: ${steps} · 신호 기준 ${d.sig_src||'-'} · 시장 필터: ${fl(d.filters)} · 보유 v5 ${es((d.hold_v5||[]).join(', ')||'없음')} · VCP ${es((d.hold_vcp||[]).join(', ')||'없음')}${d.hold_n52?' · N52 '+es((d.hold_n52||[]).join(', ')||'없음'):''}${d.version?' · 버전 '+es(d.version):''}</p>
     <div class="row2 eq"><div><h4 style="margin:8px 0">주문</h4>${tb(['시각','구분','슬리브','종목','수량','사유','결과'],d.orders)}<h4 style="margin:8px 0">체결 오차 (구현 부족분)</h4>${tb(['종목','내용'],d.shortfall)}</div>
     <div><h4 style="margin:8px 0">그림자 기록 (오늘 후보)</h4>${tb(['모델','종목','이름','판단','종가'],d.shadow_today)}<h4 style="margin:8px 0">그림자 정산 (오늘 시가 청산, 비용 후 %)</h4>${tb(['모델','진입일','종목','이름','수익%'],d.shadow_settled)}</div></div>
     ${d.review?`<details style="margin-top:8px"><summary style="cursor:pointer">v5 vs v5e 누적 비교 보고서 (review_latest)</summary><pre style="white-space:pre-wrap;font-size:12px">${es(d.review)}</pre></details>`:''}</details>`}).join('');}

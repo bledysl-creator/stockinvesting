@@ -7,4 +7,4 @@ hold = json.load(open(sys.argv[1], encoding='utf-8')) if len(sys.argv) > 1 else 
 out = live_old.today(hold)
 out['secs'] = round(time.time() - t0, 1)
 json.dump(out, open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False, indent=1, default=str)
-print('signal ok', out['date'], len(out['v5_buy']), len(out['vcp_buy']), len(out['vcp_exit']), out['secs'])
+print('signal ok', out['date'], len(out['v5_buy']), len(out['vcp_buy']), len(out['vcp_exit']), 'N52', len(out['n52_buy']), len(out['n52_exit']), out['secs'])
