@@ -44,6 +44,16 @@ if os.environ.get('SIM_ALTSRC') == '1':
         if os.path.exists(os.path.join(HERE, _pk)):
             for _c, _d in pd.read_pickle(os.path.join(HERE, _pk)).items():
                 if _c in px and px[_c].attrs.get('source') == 'naver' and len(_d) > 200: px[_c] = _d
+# F16 A0 보정(연구용, 실전 신호에는 쓰지 않음): SIM_KISOV=1 이면 2026-09-14(애프터마켓 시작) 이후 봉을 KIS 일봉(정규장 15:30 기준)으로 바꾼다.
+# 9/14 이전 겹치는 날 종가가 같은(수정주가 기준이 같은) 종목만 바꾸고, 나머지는 KISOV_SKIP 에 남긴다.
+KISOV_N, KISOV_SKIP = 0, []
+if os.environ.get('SIM_KISOV') == '1':
+    _cols = ['Open', 'High', 'Low', 'Close', 'Volume']
+    for _c, _k in pd.read_pickle(os.path.join(HERE, 'f16', 'kis_overlay.pkl')).items():
+        if _c not in px: continue
+        _d = px[_c]; _pre = _k.index[_k.index < '2026-09-14'].intersection(_d.index); _post = _k.index[_k.index >= '2026-09-14']
+        if len(_pre) < 5 or (_k.loc[_pre, 'Close'] / _d.loc[_pre, 'Close'] - 1).abs().median() > 1e-6: KISOV_SKIP.append(_c); continue
+        _n = _d.reindex(_d.index.union(_post)); _n.loc[_post, _cols] = _k.loc[_post, _cols].to_numpy(dtype=float); _n.attrs = _d.attrs; px[_c] = _n; KISOV_N += 1
 # 실전 신호용: 장중 스냅숏(15:15 전후)을 '오늘 봉'으로 붙인다. SIM_LIVEBAR = {'_date': 날짜, 코드: {Open,High,Low,Close,Volume}, '_KOSDAQ': {...}}
 if os.environ.get('SIM_LIVEBAR'):
     _lb = pd.read_pickle(os.environ['SIM_LIVEBAR']); _ld = pd.Timestamp(_lb['_date'])
