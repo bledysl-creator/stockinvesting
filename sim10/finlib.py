@@ -44,27 +44,28 @@ def _feat(g):
     return f
 
 FEATS = ['rev_ttm', 'op_ttm', 'ni_ttm', 'cfo_ttm', 'eps_ttm_v', 'op_g', 'rev_g', 'ni_g', 'op_pos', 'turn', 'roe', 'roa', 'margin', 'debt', 'accr', 'eq_neg', 'fscore', 'accel']
-_cache = os.path.join(engine10.HERE, 'fin_arrays.pkl' if 'SIM_END' not in os.environ else f"fin_arrays_{os.environ['SIM_END']}.pkl")
-if os.path.exists(_cache) and os.path.getmtime(_cache) > os.path.getmtime(os.path.join(engine10.HERE, 'fin_reports.pkl')):
-    FA = pd.read_pickle(_cache)
-    if FA['op_ttm'].shape != (T, N): FA = None
+# (2026-12-21 속도 개선) 종목별 재무 지표(_feat)는 날짜와 무관 → fin_reports.pkl 이 바뀔 때만 계산해 fin_feat.pkl 에 저장.
+# 날짜 배열 채우기는 매번 새로 (수 초). 예전 날짜별 fin_arrays_*.pkl (665MB/일) 캐시는 더 쓰지 않음 → 15:10 신호 220~337초 단축.
+_fc = os.path.join(engine10.HERE, 'fin_feat.pkl')
+if os.path.exists(_fc) and os.path.getmtime(_fc) > os.path.getmtime(os.path.join(engine10.HERE, 'fin_reports.pkl')):
+    FEAT = pd.read_pickle(_fc)
 else:
-    FA = None
-if FA is None:
-    FA = {k: np.full((T, N), np.nan) for k in FEATS}
-    byc = dict(tuple(FR.groupby('code')))
-    for j, c in enumerate(CODES):
-        if c not in byc: continue
-        f = _feat(byc[c])
-        f = f.sort_values('avail').drop_duplicates('avail', keep='last')
-        pos = np.searchsorted(f.avail.values.astype('datetime64[ns]'), DATES.values.astype('datetime64[ns]'), side='right') - 1
-        ok = pos >= 0
-        # 15개월 넘게 새 보고서가 없으면 자료 없음
-        stale = np.zeros(T, bool); stale[ok] = (DATES.values[ok] - f.pend.values[pos[ok]]) > np.timedelta64(460, 'D')
-        ok &= ~stale
-        for k in FEATS:
-            a = f[k].to_numpy(float); FA[k][ok, j] = a[pos[ok]]
-    pd.to_pickle(FA, _cache)
+    FEAT = {}
+    for c, g in FR.groupby('code'):
+        f = _feat(g); FEAT[c] = f.sort_values('avail').drop_duplicates('avail', keep='last')[['avail', 'pend'] + FEATS].reset_index(drop=True)
+    pd.to_pickle(FEAT, _fc + '.tmp'); os.replace(_fc + '.tmp', _fc)
+FA = {k: np.full((T, N), np.nan) for k in FEATS}
+_dv = DATES.values.astype('datetime64[ns]')
+for j, c in enumerate(CODES):
+    f = FEAT.get(c)
+    if f is None or not len(f): continue
+    pos = np.searchsorted(f.avail.values.astype('datetime64[ns]'), _dv, side='right') - 1
+    ok = pos >= 0
+    # 15개월 넘게 새 보고서가 없으면 자료 없음
+    stale = np.zeros(T, bool); stale[ok] = (_dv[ok] - f.pend.values.astype('datetime64[ns]')[pos[ok]]) > np.timedelta64(460, 'D')
+    ok &= ~stale
+    for k in FEATS:
+        a = f[k].to_numpy(float); FA[k][ok, j] = a[pos[ok]]
 
 HAS = np.isfinite(FA['op_ttm'])
 nz = lambda k: np.nan_to_num(FA[k], nan=-np.inf)
