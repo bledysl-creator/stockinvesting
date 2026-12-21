@@ -1,0 +1,59 @@
+C:\stockinvesting\sim10\engine10.py:102: RuntimeWarning: divide by zero encountered in divide
+  BODY = (Cl - O) / O
+C:\stockinvesting\sim10\engine10.py:105: RuntimeWarning: divide by zero encountered in divide
+  UPW = (H - np.maximum(O, Cl)) / O
+C:\stockinvesting\sim10\engine10.py:308: RuntimeWarning: Mean of empty slice
+  BREADTH = np.nanmean(np.where(UNIV, (Cl > MA[20]).astype(float), np.nan), axis=1)
+1 007660 {'calls': 66, 'cache': 0, 'err': 0}
+2 174900 {'calls': 132, 'cache': 0, 'err': 0}
+3 222080 {'calls': 198, 'cache': 0, 'err': 0}
+4 139130 {'calls': 264, 'cache': 0, 'err': 0}
+5 053030 {'calls': 330, 'cache': 0, 'err': 0}
+6 068270 {'calls': 396, 'cache': 0, 'err': 0}
+7 105560 {'calls': 462, 'cache': 0, 'err': 0}
+8 388720 {'calls': 528, 'cache': 0, 'err': 0}
+9 356860 {'calls': 594, 'cache': 0, 'err': 0}
+10 021240 {'calls': 660, 'cache': 0, 'err': 0}
+11 073240 {'calls': 726, 'cache': 0, 'err': 0}
+12 026960 {'calls': 792, 'cache': 0, 'err': 0}
+13 001450 {'calls': 858, 'cache': 0, 'err': 0}
+14 131290 {'calls': 924, 'cache': 0, 'err': 0}
+15 003230 {'calls': 990, 'cache': 0, 'err': 0}
+16 001720 {'calls': 1056, 'cache': 0, 'err': 0}
+17 263750 {'calls': 1122, 'cache': 0, 'err': 0}
+18 004170 {'calls': 1188, 'cache': 0, 'err': 0}
+19 058470 {'calls': 1254, 'cache': 0, 'err': 0}
+20 065350 {'calls': 1320, 'cache': 0, 'err': 0}
+21 424870 {'calls': 1386, 'cache': 0, 'err': 0}
+22 011780 {'calls': 1452, 'cache': 0, 'err': 0}
+23 041960 {'calls': 1518, 'cache': 0, 'err': 0}
+24 015760 {'calls': 1584, 'cache': 0, 'err': 0}
+25 006260 {'calls': 1650, 'cache': 0, 'err': 0}
+26 018670 {'calls': 1716, 'cache': 0, 'err': 0}
+27 319660 {'calls': 1782, 'cache': 0, 'err': 0}
+28 017670 {'calls': 1848, 'cache': 0, 'err': 0}
+29 005490 {'calls': 1914, 'cache': 0, 'err': 0}
+30 090710 {'calls': 1980, 'cache': 0, 'err': 0}
+31 005930 {'calls': 2046, 'cache': 0, 'err': 0}
+32 000660 {'calls': 2112, 'cache': 0, 'err': 0}
+
+표본 2080 종목-일 · 비교 가능 2070 · 날짜 불일치(휴장/정지) 0 · 15:30봉 없음 10
+DB 종가 ≠ 15:30 동시호가 체결가: 663건 · KIS 일봉 ≠ 15:30: 30건 · DB ≠ KIS 일봉: 645건
+  code        d      db  kis_day     auc  auc_v last_bar  date_ok
+007660 20261119 83000.0  83000.0 82100.0 8626.0   153100     True
+174900 20260914 20050.0  20250.0 20250.0 2447.0   153000     True
+174900 20260915 20900.0  20700.0 20700.0  992.0   153000     True
+174900 20260916 20450.0  20250.0 20250.0  755.0   153000     True
+174900 20260917 19850.0  20150.0 20150.0 1272.0   153000     True
+174900 20260918 19550.0  19560.0 19560.0 2440.0   153000     True
+174900 20260921 19580.0  19460.0 19460.0 2616.0   153000     True
+174900 20260922 19440.0  19220.0 19220.0 2210.0   153000     True
+174900 20260923 19710.0  19600.0 19600.0 1758.0   153000     True
+174900 20260928 19410.0  19310.0 19310.0 1143.0   153000     True
+174900 20260929 22000.0  21750.0 21750.0 3325.0   153000     True
+174900 20260930 22250.0  22350.0 22350.0 1962.0   153000     True
+174900 20261001 26500.0  26900.0 26900.0 3319.0   153000     True
+174900 20261002 28250.0  27900.0 27900.0 2140.0   153000     True
+174900 20261006 28900.0  28800.0 28800.0 3636.0   153000     True
+9/14 이전 288 건 중 DB≠동시호가 0
+9/14 이후 1782 건 중 DB≠동시호가 663

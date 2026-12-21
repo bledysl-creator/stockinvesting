@@ -22,3 +22,4 @@ dash_src/
 # 책 목록 (로컬 전용, 대시보드에서는 비밀번호로 잠김)
 fresh/*BOOKLIST*
 .ocrenv/
+sim10/f16/
