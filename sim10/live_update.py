@@ -112,18 +112,23 @@ def kis_fix(pxs, refetched, only=None):
     from kis import KIS
     k = KIS(); end = min(CUT, pd.Timestamp(NOW.date()) - pd.Timedelta(days=1)); t0 = time.time()
     codes = sorted({c for px in pxs.values() for c, d in px.items() if c != 'KOSPI' and d.index[-1] >= end - pd.Timedelta(days=20) and (only is None or c in only)})
-    st = dict(codes=len(codes), fixed=0, skip=0, fail=0, cells=0); iss = []
+    st = dict(codes=len(codes), fixed=0, skip=0, fail=0, cells=0); iss = []; streak = 0
     for c in codes:
+        if streak >= 5:                                   # KIS 장애(연속 5종목 실패) → 교정 중단. 30일 창이라 다음 정상 실행 때 메워짐
+            st['abort'] = f'KIS 연속 실패 {streak}종목 → 나머지 건너뜀'; break
+        if time.time() - t0 > 3000:                       # 50분 넘으면 중단 (EOD 지연 방지)
+            st['abort'] = '50분 초과 → 나머지 건너뜀'; break
         a = KRX_FIX0 if c in refetched else max(KRX_FIX0, end - pd.Timedelta(days=30)); rows = []; b = end
         while b >= a:
             a2 = max(a, b - pd.Timedelta(days=120))
             r = None
-            for at in range(3):                              # 접속 끊김 등 일시 오류 재시도
+            for at in range(3 if streak == 0 else 1):        # 접속 끊김 등 일시 오류 재시도 (실패가 이어지면 재시도 생략)
                 try: r = k.daily(c, a2.strftime('%Y%m%d'), b.strftime('%Y%m%d')); break
                 except Exception as e: err = e; time.sleep(5 * (at + 1))
             if r is None: iss.append((c, f'kis fail {err!r}'[:120])); break
             rows += r
             b = a2 - pd.Timedelta(days=1)
+        streak = streak + 1 if not rows else 0
         if not rows: st['fail'] += 1; continue
         kd = pd.DataFrame(rows).drop_duplicates('d').assign(d=lambda x: pd.to_datetime(x.d)).set_index('d').sort_index().rename(columns=dict(o='Open', h='High', l='Low', c='Close', v='Volume'))
         kd = kd[(kd.index >= a) & (kd.index <= end) & (kd.Open > 0) & (kd.Close > 0) & (kd.High >= kd.Low)]
