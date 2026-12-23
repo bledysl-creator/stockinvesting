@@ -81,9 +81,13 @@ class KIS:
         for attempt in range(6):
             w = gap - (time.time() - self._last)
             if w > 0: time.sleep(w)
-            r = self.s.get(self.base + path, headers=self._h(tr_id), params=params, timeout=15); self._last = time.time()
-            j = r.json()
-            if j.get('msg_cd') != 'EGW00201': break           # 초당 거래건수 초과 → 쉬었다가 재시도
+            try:                                              # 조회는 다시 보내도 안전 → 연결 끊김·시간 초과는 재시도
+                r = self.s.get(self.base + path, headers=self._h(tr_id), params=params, timeout=15); self._last = time.time(); j = r.json()
+            except (requests.RequestException, ValueError) as e:
+                self._last = time.time()
+                if attempt >= 3: raise
+                time.sleep(2 + 2 * attempt); continue
+            if j.get('msg_cd') not in ('EGW00201', 'EGW00215'): break   # 초당 거래건수 초과(API·원장) → 쉬었다가 재시도
             time.sleep(1.0 + attempt)
         if j.get('rt_cd') not in ('0', None): raise KISError(f'{tr_id} 실패: [{j.get("msg_cd")}] {j.get("msg1")}')
         return j
@@ -146,7 +150,7 @@ class KIS:
             if w > 0: time.sleep(w)
             r = self.s.post(self.base + path, headers=self._h(tr_id), json=body, timeout=15); self._last = time.time()
             j = r.json()
-            if j.get('msg_cd') != 'EGW00201': break           # 초당 거래건수 초과 → 쉬었다가 재시도
+            if j.get('msg_cd') not in ('EGW00201', 'EGW00215'): break   # 초당 거래건수 초과(API·원장) → 쉬었다가 재시도
             time.sleep(1.0 + attempt)
         return j
 
@@ -159,14 +163,65 @@ class KIS:
         body = {'CANO': self.cano, 'ACNT_PRDT_CD': self.prdt, 'PDNO': code, 'ORD_DVSN': '01' if kind == 'market' else '00',
                 'ORD_QTY': str(qty), 'ORD_UNPR': '0' if kind == 'market' else str(int(price))}
         errs = []
+        try: snap = self.totals()                                   # 주문 전 당일 합계 (끊김 시 접수 확인 · 모의투자 체결 확인용)
+        except Exception: snap = None
         for tr in ({'buy': ('VTTC0012U', 'VTTC0802U'), 'sell': ('VTTC0011U', 'VTTC0801U')}[side]):   # 신규 TR → 구 TR 순서
-            j = self._post('/uapi/domestic-stock/v1/trading/order-cash', tr, body)
+            t_sent = dt.datetime.now()
+            try: j = self._post('/uapi/domestic-stock/v1/trading/order-cash', tr, body)
+            except (requests.RequestException, ValueError) as e:
+                # 주문은 다시 보내면 두 번 체결될 수 있음 → 재전송 금지, 주문 내역으로 접수 여부 확인
+                f = self._find_order(side, code, qty, t_sent)
+                if f: return dict(ok=True, odno=f['odno'], time=f['time'], tr=tr, msg=f'연결 끊김 후 주문 내역에서 접수 확인 ({type(e).__name__})', verified=True, snap=snap)
+                if snap is not None:                                    # 모의투자: 목록이 비어 오므로 합계 증가로 확인
+                    try:
+                        n = self.totals()
+                        if n['ord_qty'] - snap['ord_qty'] >= int(qty): return dict(ok=True, odno=None, time=None, tr=tr, msg=f'연결 끊김 후 당일 주문 합계 증가로 접수 확인 ({type(e).__name__})', verified=True, snap=snap)
+                    except Exception: pass
+                return dict(ok=False, unknown=True, msg=f'{tr}: 연결 끊김 ({type(e).__name__}) · 주문 내역에 없음 → 재전송하지 않음, 잔고로 확인 필요')
             if j.get('rt_cd') == '0':
                 o = j.get('output', {})
-                return dict(ok=True, odno=o.get('ODNO'), time=o.get('ORD_TMD'), tr=tr, msg=j.get('msg1'))
+                return dict(ok=True, odno=o.get('ODNO'), time=o.get('ORD_TMD'), tr=tr, msg=j.get('msg1'), snap=snap)
             errs.append(f"{tr}: [{j.get('msg_cd')}] {j.get('msg1')}")
             if j.get('msg_cd') not in ('EGW00004', 'OPSQ0002', 'EGW00002', 'OPSQ0001'): break   # TR 문제(미지원)일 때만 구 TR 재시도
         return dict(ok=False, msg=' | '.join(errs))
+
+    def _find_order(self, side, code, qty, t_sent, tries=3):
+        """연결이 끊긴 주문이 실제로 접수됐는지 당일 주문 내역에서 찾는다 (같은 종목·방향·수량, 보낸 시각 −10초 이후)"""
+        t0 = (t_sent - dt.timedelta(seconds=10)).strftime('%H%M%S')
+        for i in range(tries):
+            time.sleep(3 + 2 * i)
+            try:
+                for f in self.fills(t_sent.strftime('%Y%m%d')):
+                    if f['side'] == side and f['code'] == code and f['qty'] == int(qty) and (f.get('time') or '') >= t0: return f
+            except Exception: pass
+        return None
+
+    def totals(self, day=None):
+        """당일 주문·체결 합계 (모의투자는 주문별 목록이 비어 오고 합계만 옴)"""
+        d0 = day or dt.date.today().strftime('%Y%m%d'); tr = 'VTTC8001R' if self.mode == 'paper' else 'TTTC8001R'
+        j = self._get('/uapi/domestic-stock/v1/trading/inquire-daily-ccld', tr,
+                      {'CANO': self.cano, 'ACNT_PRDT_CD': self.prdt, 'INQR_STRT_DT': d0, 'INQR_END_DT': d0, 'SLL_BUY_DVSN_CD': '00', 'INQR_DVSN': '00',
+                       'PDNO': '', 'CCLD_DVSN': '00', 'ORD_GNO_BRNO': '', 'ODNO': '', 'INQR_DVSN_3': '00', 'INQR_DVSN_1': '', 'CTX_AREA_FK100': '', 'CTX_AREA_NK100': ''})
+        o = j.get('output2') or {}; o = o[0] if isinstance(o, list) and o else o
+        f = lambda k: float(o.get(k) or 0)
+        return dict(ord_qty=f('tot_ord_qty'), ccld_qty=f('tot_ccld_qty'), ccld_amt=f('tot_ccld_amt'))
+
+    def order_fill(self, odno, wait=30, qty=None, snap=None):
+        """주문의 체결 수량·평균가 (최대 wait 초). 주문별 목록이 비면(모의투자) 주문 전 합계 snap 과의 차이로 계산 — 그 사이 다른 주문이 없어야 정확."""
+        t_end = time.time() + wait; last = None
+        while True:
+            try:
+                fs = [f for f in self.fills() if odno and str(f.get('odno') or '').lstrip('0') == str(odno).lstrip('0')]
+                if fs:
+                    q = sum(f['filled'] for f in fs); last = dict(ordered=sum(f['qty'] for f in fs), filled=q, avg=(sum(f['amount'] for f in fs) / q) if q else 0.0, src='주문별')
+                    if q >= last['ordered']: return last
+                elif snap is not None and qty:
+                    n = self.totals(); dq = n['ccld_qty'] - snap['ccld_qty']; da = n['ccld_amt'] - snap['ccld_amt']
+                    last = dict(ordered=int(qty), filled=int(dq), avg=(da / dq) if dq > 0 else 0.0, src='합계 차이')
+                    if dq >= qty: return last
+            except Exception: pass
+            if time.time() > t_end: return last
+            time.sleep(3)
 
     def buyable(self, code, price=0):
         """미수 없는 매수 가능 금액·수량"""

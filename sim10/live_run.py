@@ -172,8 +172,19 @@ def shadow_settle():
 # ---------- 계좌 ----------
 def kis(): return KIS(allow_order=True)
 
+MANUAL_BOOK = os.path.join(LIVE, 'manual_book.json')       # 사용자 직접 주문 보유 (tools/manual_order.py 가 관리) — V6 계산에서 제외
+def manual_book():
+    try: return {c: int(q) for c, q in json.load(open(MANUAL_BOOK, encoding='utf-8')).get('hold', {}).items() if int(q) > 0}
+    except Exception: return {}
+
 def equity(k, st):
     b = k.balance(); e = b['eval']
+    mb = manual_book()
+    try: net_cash = float(json.load(open(MANUAL_BOOK, encoding='utf-8')).get('net_cash', 0))   # 직접 매매로 빠져나간 현금 순액 (매수 − 매도)
+    except Exception: net_cash = 0.0
+    if mb or net_cash:                                      # 직접 매매 손익(평가액 − 쓴 현금)만 빼서 V6 고점·중단선이 섞이지 않게
+        px = {h['code']: h['price'] for h in b.get('holdings', [])}
+        e -= sum(q * px.get(c, 0) for c, q in mb.items()) - net_cash
     st['peak'] = max(st.get('peak') or e, e); dd = e / st['peak'] - 1
     if dd <= HALT_DD and not st.get('halt'): st['halt'] = True; log(f'⚠ 중단선 도달: 고점 대비 {dd:.1%} → 신규 매수 중단')
     return e, b, dd
@@ -183,7 +194,7 @@ def send(k, side, code, qty, why, sig_px=None, exp_px=None, sleeve=''):
     if DRY: r = dict(ok=True, odno='DRY', msg='dry')
     else:
         try: r = k.order(side, code, qty)
-        except KISError as e: r = dict(ok=False, msg=str(e))
+        except Exception as e: r = dict(ok=False, msg=f'{type(e).__name__}: {e}'[:300])     # 연결 끊김 등 어떤 오류도 나머지 주문을 막지 않게
     journal(side=side, sleeve=sleeve, code=code, qty=qty, why=why, sig_px=sig_px, exp_px=exp_px, ok=r['ok'], odno=r.get('odno'), msg=r.get('msg'))
     log(f'{"주문" if r["ok"] else "실패"} {side} {sleeve} {code} {qty}주 ({why}) {r.get("msg", "")}')
     return r
@@ -361,27 +372,46 @@ def cmd_preclose():
             if sleeve == 'vcp': pos['stop'] = x['stop']
             st.setdefault(sleeve, []).append(pos); save_state(st)
 
+def reconcile(k, st, fl):
+    """오늘 매수한 V6 보유의 체결 수량·가격 반영 (주문별 목록 → 없으면 잔고 대체). 체결 확인 안 된 오늘 매수는 장부에서 뺀다."""
+    # 체결가·수량 반영 + 구현 부족분 (매수: 체결가/신호가 − 1, 매도: 신호가/체결가 − 1 → +면 손해)
+    by, byo = {}, {}
+    try: mo = set(pd.read_csv(os.path.join(LIVE, 'manual_orders.csv'), dtype=str, encoding='utf-8-sig').odno.dropna().str.lstrip('0'))
+    except Exception: mo = set()
+    for f in fl:
+        if f['filled'] > 0 and str(f.get('odno') or '').lstrip('0') not in mo:     # 사용자 직접 주문은 V6 대조에서 제외
+            by.setdefault((f['code'], f['side']), []).append(f)
+            if f.get('odno'): byo.setdefault(str(f['odno']).lstrip('0'), []).append(f)
+    # 모의투자 서버는 주문별 체결 목록을 비워 보냄(합계만) → 목록이 비면 잔고(종목별 수량·평균가)로 대조 (2026-12-23 발견)
+    bal = {x['code']: x for x in k.balance()['holdings']} if not by else {}
+    mbk = manual_book(); used = {}
+    for sleeve in ('v5', 'vcp', 'v5l', 'n52'):                  # 오늘 전에 들어온 V6 보유는 잔고에서 먼저 뺀다
+        for h in st.get(sleeve, []):
+            if h.get('entry_date') != str(now().date()): used[h['code']] = used.get(h['code'], 0) + int(h.get('qty', 0))
+    for sleeve in ('v5', 'vcp', 'v5l', 'n52'):
+        st.setdefault(sleeve, [])
+        for h in st.get(sleeve, []):
+            f = byo.get(str(h.get('odno') or '').lstrip('0')) if h.get('odno') else None      # V6: 주문번호로 대조 (같은 날 두 바구니가 같은 종목을 사도 안 섞임)
+            f = f or by.get((h['code'], 'buy'))
+            if not f and bal and h.get('entry_date') == str(now().date()) and h['code'] in bal:
+                x = bal[h['code']]; free = int(x['qty']) - used.get(h['code'], 0) - mbk.get(h['code'], 0)
+                q = max(0, min(int(h.get('qty', 0)), free))
+                if q > 0:
+                    used[h['code']] = used.get(h['code'], 0) + q
+                    f = [dict(filled=q, amount=q * float(x['avg']))]
+                    log('체결 대조(잔고 대체)', sleeve, h['code'], q, '주 평균', x['avg'], '· 같은 종목을 전에 보유했으면 평균가는 섞인 값')
+            if f and h.get('entry_date') == str(now().date()):
+                qty = sum(x['filled'] for x in f); avg = sum(x['amount'] for x in f) / max(qty, 1)
+                h['qty'] = qty; h['entry_px'] = avg; h['shortfall'] = round(avg / h['sig_px'] - 1, 5)
+                journal(side='fill', sleeve=sleeve, code=h['code'], qty=qty, why='매수 체결', sig_px=h['sig_px'], exp_px=avg, ok=True, msg=f'구현 부족분 {h["shortfall"]:+.3%}')
+        st[sleeve] = [h for h in st[sleeve] if h.get('qty', 0) > 0 and not (h.get('entry_date') == str(now().date()) and 'entry_px' not in h and not DRY)]
+
 def cmd_eod():
     st = load_state(); today = now().strftime('%Y%m%d'); k = None
     try:
         k = kis(); fl = k.fills(today)
         pd.DataFrame(fl).to_csv(os.path.join(LIVE, f'fills_{today}.csv'), index=False, encoding='utf-8-sig')
-        # 체결가·수량 반영 + 구현 부족분 (매수: 체결가/신호가 − 1, 매도: 신호가/체결가 − 1 → +면 손해)
-        by, byo = {}, {}
-        for f in fl:
-            if f['filled'] > 0:
-                by.setdefault((f['code'], f['side']), []).append(f)
-                if f.get('odno'): byo.setdefault(str(f['odno']).lstrip('0'), []).append(f)
-        for sleeve in ('v5', 'vcp', 'v5l', 'n52'):
-            st.setdefault(sleeve, [])
-            for h in st.get(sleeve, []):
-                f = byo.get(str(h.get('odno') or '').lstrip('0')) if h.get('odno') else None      # V6: 주문번호로 대조 (같은 날 두 바구니가 같은 종목을 사도 안 섞임)
-                f = f or by.get((h['code'], 'buy'))
-                if f and h.get('entry_date') == str(now().date()):
-                    qty = sum(x['filled'] for x in f); avg = sum(x['amount'] for x in f) / max(qty, 1)
-                    h['qty'] = qty; h['entry_px'] = avg; h['shortfall'] = round(avg / h['sig_px'] - 1, 5)
-                    journal(side='fill', sleeve=sleeve, code=h['code'], qty=qty, why='매수 체결', sig_px=h['sig_px'], exp_px=avg, ok=True, msg=f'구현 부족분 {h["shortfall"]:+.3%}')
-            st[sleeve] = [h for h in st[sleeve] if h.get('qty', 0) > 0 and not (h.get('entry_date') == str(now().date()) and 'entry_px' not in h and not DRY)]
+        reconcile(k, st, fl)
         e, b, dd = equity(k, st)
         ep = os.path.join(LIVE, 'equity.csv')
         pd.DataFrame([dict(date=str(now().date()), equity=e, cash=b.get('cash'), peak=st.get('peak'), dd=dd, n_hold=len(b.get('holdings', [])))]).to_csv(ep, mode='a', header=not os.path.exists(ep), index=False, encoding='utf-8')
