@@ -8,6 +8,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from kis import KIS
 LIVE = os.path.join(ROOT, 'sim10', 'live'); LOG = os.path.join(LIVE, 'manual_orders.csv'); BOOK = os.path.join(LIVE, 'manual_book.json'); STATE = os.path.join(LIVE, 'state.json')
+FEE, TAX = 0.00014, 0.0020      # 모의 수수료·매도세 추정 (12/24 실측: 왕복 108.9만 원에 1,233원 ≈ 0.20%·매도 + 0.014%·양쪽)
 NAMES = {}
 for _m in ('meta10.csv', 'metaKSX.csv', 'metaKQ.csv'):
     try: _d = pd.read_csv(os.path.join(ROOT, 'sim10', _m), dtype={'Code': str}); NAMES.update(dict(zip(_d.Code.str.zfill(6), _d.Name)))
@@ -75,7 +76,8 @@ def main():
     if q:
         h = bk['hold']; h[code] = max(0, int(h.get(code, 0)) + (q if a.side == 'buy' else -q))
         if a.side == 'sell' and q > mq: h[code] = 0                     # V6 몫까지 판 경우 직접 보유는 0
-        bk['net_cash'] = round(float(bk.get('net_cash', 0)) + (q * avg if a.side == 'buy' else -q * avg), 2)     # V6 계산에서 직접 매매 손익만 빼기 위한 현금 순액
+        amt = q * avg; cost = amt * (FEE + (TAX if a.side == 'sell' else 0))  # 수수료·세금 추정치 포함 (빠지면 비용이 V6 손익으로 샘, 12/24 실측 1,233원)
+        bk['net_cash'] = round(float(bk.get('net_cash', 0)) + (amt + cost if a.side == 'buy' else -amt + cost), 2)     # V6 계산에서 직접 매매 손익만 빼기 위한 현금 순액
         bk['hold'] = {c: v for c, v in h.items() if v > 0}; bk['updated'] = f'{dt.datetime.now():%Y-%m-%d %H:%M:%S}'
         json.dump(bk, open(BOOK, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f'✓ 주문번호 {r.get("odno")} · 체결 {q}/{a.qty}주' + (f' · 평균 {avg:,.0f}원' if q else ' · 아직 미체결(지정가면 대기 중)') + (f' · {r["msg"]}' if r.get('verified') else ''))
