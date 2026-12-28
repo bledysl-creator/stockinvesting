@@ -176,7 +176,7 @@ if __name__ == '__main__':
         except Exception as e: iss = []; line = f'KIS 교정 실패 {e!r}'
         print(line, flush=True); log.append(line); issues += [('kis', c, m) for c, m in iss]
     if not dry:
-        for pk, px in pxs.items(): pd.to_pickle(px, pk)
+        for pk, px in pxs.items(): pd.to_pickle(px, pk + '.tmp'); os.replace(pk + '.tmp', pk)     # 원자적 교체 (가격 DB가 쓰는 중 끊겨 깨지지 않게)
     pd.DataFrame(issues, columns=['file', 'code', 'msg']).to_csv('live_update_issues.csv', index=False, encoding='utf-8-sig')
     open('live_update.log', 'a', encoding='utf-8').write(f'{NOW:%Y-%m-%d %H:%M} CUT={CUT.date()}\n' + '\n'.join(log) + '\n')
     print('issues', len(issues), 'cut', CUT.date())
