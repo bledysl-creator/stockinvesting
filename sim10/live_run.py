@@ -240,6 +240,8 @@ def n52_open(k=None):
     st = load_state(); plan = st.get('n52_plan') or {}
     items = plan.get('items', [])
     if not items: log('N52 매수 계획 없음'); return
+    if now().time() > dt.time(9, 5):                       # 늦게 깨어남(절전 등) → 시가가 아닌 값에 사게 되므로 백테스트와 다름 → 건너뜀
+        log('⚠ N52 시가 매수 시간 지남 → 오늘 건너뜀', [x['code'] for x in items]); st['n52_plan'] = {}; save_state(st); return
     if plan.get('date', '') >= str(now().date()) or (now() - pd.Timestamp(plan['date'])).days > 5:
         log('N52 계획 날짜 이상 → 건너뜀', plan.get('date')); st['n52_plan'] = {}; save_state(st); return
     if st.get('halt'): log('중단선 상태 → N52 매수 없음'); st['n52_plan'] = {}; save_state(st); return
@@ -284,7 +286,8 @@ def minute_recorder(until=dt.time(15, 36), gen=0):
         codes = sorted({c for pk in ('prices10.pkl', 'pricesKSX.pkl', 'pricesKQ.pkl') for c in pd.read_pickle(os.path.join(HERE, pk)) if c != 'KOSPI'})
         rows = pd.read_pickle(fn).to_dict('records') if os.path.exists(fn) else []; n = 0
         MINREC['last'] = time.time(); log('1분봉 수집 시작', len(codes), '종목 · 세대', gen)
-        while now().time() < until and MINREC['gen'] == gen:
+        d0 = now().date()
+        while now().time() < until and MINREC['gen'] == gen and now().date() == d0:     # 날짜가 바뀌면(절전 후 다음 날 깨어남) 어제 파일에 쓰지 않게 종료
             t0 = time.time(); ts = now().replace(second=0, microsecond=0)
             if now().time() >= dt.time(9, 0):
                 try:
@@ -315,8 +318,8 @@ def check_minute_recorder(stall=180):
         log(f'⚠ 1분봉 저장 {int(time.time() - MINREC["last"])}초 끊김 → 수집 스레드 재시작'); start_minute_recorder()
 
 def cmd_watch(until=dt.time(15, 9)):
-    log('VCP 손절 감시 시작')
-    while now().time() < until:
+    log('VCP 손절 감시 시작'); d0 = now().date()
+    while now().time() < until and now().date() == d0:          # 절전 후 다음 날 깨어나면 끝내고 데몬이 새 날 작업(늦은 시가 매도 등)부터
         st = load_state(); hv = [h for h in st['vcp'] if h.get('stop')]
         if hv:
             q = quotes([h['code'] for h in hv]); k = None
@@ -329,7 +332,7 @@ def cmd_watch(until=dt.time(15, 9)):
         time.sleep(60)
 
 def cmd_preclose():
-    st = load_state(); k = kis()
+    st = load_state(); k = kis(); day = now().date()
     wait_until(15, 10)
     lbp, q = snapshot_livebar()
     sig = run_signal(str(now().date()), lbp, hold_in(st))
@@ -338,6 +341,8 @@ def cmd_preclose():
     e, b, dd = equity(k, st); save_state(st)
     log(f'{VERSION} 계좌 {e:,.0f} · 고점 대비 {dd:.1%} · 시장필터 {sig["filters"]} · v5 {len(sig["v5_buy"])} · VCP {len(sig["vcp_buy"])} · VCP 청산 {len(sig["vcp_exit"])} · N52 청산 {len(sig.get("n52_exit", []))}')
     wait_until(15, 20, 10)                                     # 종가 동시호가 (15:20~15:30)
+    if now().time() > dt.time(15, 29) or now().date() != day:  # 절전 등으로 장 마감 뒤에 깨어남 → 끝난 장에 주문하지 않음
+        log('⚠ 종가 동시호가 시간 지남 → 오늘 종가 주문 건너뜀', now()); return
     held = {h['code']: h['qty'] for h in k.balance()['holdings']}
     for x in sig['vcp_exit']:
         h = next((h for h in st['vcp'] if h['code'] == x['code']), None)
@@ -372,10 +377,10 @@ def cmd_preclose():
             if sleeve == 'vcp': pos['stop'] = x['stop']
             st.setdefault(sleeve, []).append(pos); save_state(st)
 
-def reconcile(k, st, fl):
+def reconcile(k, st, fl, day=None):
     """오늘 매수한 V6 보유의 체결 수량·가격 반영 (주문별 목록 → 없으면 잔고 대체). 체결 확인 안 된 오늘 매수는 장부에서 뺀다."""
     # 체결가·수량 반영 + 구현 부족분 (매수: 체결가/신호가 − 1, 매도: 신호가/체결가 − 1 → +면 손해)
-    by, byo = {}, {}
+    day = day or str(now().date()); by, byo = {}, {}
     try: mo = set(pd.read_csv(os.path.join(LIVE, 'manual_orders.csv'), dtype=str, encoding='utf-8-sig').odno.dropna().str.lstrip('0'))
     except Exception: mo = set()
     for f in fl:
@@ -387,24 +392,39 @@ def reconcile(k, st, fl):
     mbk = manual_book(); used = {}
     for sleeve in ('v5', 'vcp', 'v5l', 'n52'):                  # 오늘 전에 들어온 V6 보유는 잔고에서 먼저 뺀다
         for h in st.get(sleeve, []):
-            if h.get('entry_date') != str(now().date()): used[h['code']] = used.get(h['code'], 0) + int(h.get('qty', 0))
+            if h.get('entry_date') != day: used[h['code']] = used.get(h['code'], 0) + int(h.get('qty', 0))
     for sleeve in ('v5', 'vcp', 'v5l', 'n52'):
         st.setdefault(sleeve, [])
         for h in st.get(sleeve, []):
             f = byo.get(str(h.get('odno') or '').lstrip('0')) if h.get('odno') else None      # V6: 주문번호로 대조 (같은 날 두 바구니가 같은 종목을 사도 안 섞임)
             f = f or by.get((h['code'], 'buy'))
-            if not f and bal and h.get('entry_date') == str(now().date()) and h['code'] in bal:
+            if not f and bal and h.get('entry_date') == day and h['code'] in bal:
                 x = bal[h['code']]; free = int(x['qty']) - used.get(h['code'], 0) - mbk.get(h['code'], 0)
                 q = max(0, min(int(h.get('qty', 0)), free))
                 if q > 0:
                     used[h['code']] = used.get(h['code'], 0) + q
                     f = [dict(filled=q, amount=q * float(x['avg']))]
                     log('체결 대조(잔고 대체)', sleeve, h['code'], q, '주 평균', x['avg'], '· 같은 종목을 전에 보유했으면 평균가는 섞인 값')
-            if f and h.get('entry_date') == str(now().date()):
+            if f and h.get('entry_date') == day:
                 qty = sum(x['filled'] for x in f); avg = sum(x['amount'] for x in f) / max(qty, 1)
                 h['qty'] = qty; h['entry_px'] = avg; h['shortfall'] = round(avg / h['sig_px'] - 1, 5)
                 journal(side='fill', sleeve=sleeve, code=h['code'], qty=qty, why='매수 체결', sig_px=h['sig_px'], exp_px=avg, ok=True, msg=f'구현 부족분 {h["shortfall"]:+.3%}')
-        st[sleeve] = [h for h in st[sleeve] if h.get('qty', 0) > 0 and not (h.get('entry_date') == str(now().date()) and 'entry_px' not in h and not DRY)]
+        st[sleeve] = [h for h in st[sleeve] if h.get('qty', 0) > 0 and not (h.get('entry_date') == day and 'entry_px' not in h and not DRY)]
+
+def late_reconcile():
+    """절전 등으로 지난 장날 16:10 마감 대조를 놓친 경우: 그날 매수분을 지금 잔고로 대조 (장 시작 매도 전에 호출해야 잔고가 전날 종가 그대로).
+    체결 확인 안 된 매수는 장부에서 빠진다 → 없는 주식을 계속 팔려는 '유령 보유' 방지 (2026-12-28 점검)"""
+    st = load_state(); today = str(now().date())
+    days = sorted({h['entry_date'] for sl in ('v5', 'vcp', 'v5l', 'n52') for h in st.get(sl, [])
+                   if h.get('entry_date', today) < today and 'entry_px' not in h
+                   and not os.path.exists(os.path.join(LIVE, f"report_{h['entry_date'].replace('-', '')}.md"))})
+    if not days or DRY: return
+    k = kis()
+    for d in days:
+        log('⚠ 지난 장날 마감 대조 누락 → 지금 잔고로 대조', d)
+        try: reconcile(k, st, [], day=d)
+        except Exception as ex: log('늦은 대조 실패', d, ex)
+    save_state(st)
 
 def cmd_eod():
     st = load_state(); today = now().strftime('%Y%m%d'); k = None
@@ -462,26 +482,32 @@ def cmd_daemon():
     _daemon_lock()
     log('데몬 시작', '(DRY)' if DRY else '', 'PID', os.getpid())
     while True:
-        d = now()
+        d = now(); day = d.date()
         if d.weekday() >= 5: time.sleep(3600); continue
         if d.time() < dt.time(8, 40): wait_until(8, 40)
+        if now().date() != day: continue                        # 기다리는 동안 날짜가 바뀜(절전 등) → 새 날로 다시
         if not is_trading_day() and now().time() < dt.time(9, 30):
             wait_until(9, 6)
             if not is_trading_day(): log('휴장일'); wait_until(23, 59); time.sleep(120); continue
+        try: late_reconcile()
+        except Exception as e: log('늦은 대조 오류', e)
         if now().time() < dt.time(15, 30):
             try: start_minute_recorder()
             except Exception as e: log('1분봉 수집 시작 오류', e)
-        if now().time() < dt.time(9, 5):
+        if now().time() < dt.time(15, 15):                      # 09:05 뒤에 깨어나도 v5·V5L은 늦게라도 판다 (N52 시가 매수는 n52_open이 09:05 뒤면 건너뜀)
+            if now().time() > dt.time(9, 5): log('⚠ 장 시작 작업 늦게 실행 (절전 등)', now().strftime('%H:%M'))
             try: cmd_open()
             except Exception as e: log('open 오류', e)
-        if now().time() < dt.time(15, 9):
+        if now().time() < dt.time(15, 9) and now().date() == day:
             try: cmd_watch()
             except Exception as e: log('watch 오류', e)
-        if now().time() < dt.time(15, 19):
+        if now().time() < dt.time(15, 19) and now().date() == day:
             try: cmd_preclose()
             except Exception as e: log('preclose 오류', e)
-        if now().time() < dt.time(16, 10): wait_until(16, 10)
-        if now().time() < dt.time(23, 0) and os.path.exists(os.path.join(LIVE, f'report_{now():%Y%m%d}.md')):
+        if now().date() == day and now().time() < dt.time(16, 10): wait_until(16, 10)
+        if now().date() != day:                                 # 16:10 전에 잠들어 다음 날 깨어남 → 어제 마감 작업을 오늘 장중에 돌리지 않음 (다음 루프의 late_reconcile가 대조)
+            log('⚠ 날짜가 바뀜 (절전 등) → 어제 마감 작업 건너뜀', day); continue
+        if now().time() < dt.time(23, 0) and os.path.exists(os.path.join(LIVE, f'report_{day:%Y%m%d}.md')):
             log('오늘 마감 작업 이미 끝남 → 건너뜀 (재시작 중복 방지)')
         elif now().time() < dt.time(23, 0):
             try: cmd_eod()
