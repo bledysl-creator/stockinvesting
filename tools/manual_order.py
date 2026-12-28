@@ -79,7 +79,8 @@ def main():
         amt = q * avg; cost = amt * (FEE + (TAX if a.side == 'sell' else 0))  # 수수료·세금 추정치 포함 (빠지면 비용이 V6 손익으로 샘, 12/24 실측 1,233원)
         bk['net_cash'] = round(float(bk.get('net_cash', 0)) + (amt + cost if a.side == 'buy' else -amt + cost), 2)     # V6 계산에서 직접 매매 손익만 빼기 위한 현금 순액
         bk['hold'] = {c: v for c, v in h.items() if v > 0}; bk['updated'] = f'{dt.datetime.now():%Y-%m-%d %H:%M:%S}'
-        json.dump(bk, open(BOOK, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        with open(BOOK + '.tmp', 'w', encoding='utf-8') as fh: json.dump(bk, fh, ensure_ascii=False, indent=1)
+        os.replace(BOOK + '.tmp', BOOK)                                  # 원자적 교체 (쓰는 중 끊겨도 장부 안 깨짐)
     print(f'✓ 주문번호 {r.get("odno")} · 체결 {q}/{a.qty}주' + (f' · 평균 {avg:,.0f}원' if q else ' · 아직 미체결(지정가면 대기 중)') + (f' · {r["msg"]}' if r.get('verified') else ''))
     print('  직접 보유:', book_load()['hold'])
 

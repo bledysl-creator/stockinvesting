@@ -40,7 +40,11 @@ def log(*a):
 def load_state():
     if os.path.exists(STATE): st = json.load(open(STATE, encoding='utf-8')); st.setdefault('v5l', []); return st
     return dict(v5=[], vcp=[], v5l=[], peak=None, halt=False, created=str(now().date()))
-def save_state(st): json.dump(st, open(STATE, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+def save_state(st):
+    """임시 파일에 다 쓴 뒤 한 번에 교체 → 쓰는 중에 끊겨도(재시작·전원) 장부가 깨지지 않음 (2026-12-28 점검)"""
+    tmp = STATE + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f: json.dump(st, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, STATE)
 
 def journal(**kw):
     row = dict(ts=f'{now():%Y-%m-%d %H:%M:%S}', dry=DRY) | kw
