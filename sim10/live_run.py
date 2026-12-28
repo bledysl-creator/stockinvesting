@@ -332,7 +332,11 @@ def cmd_watch(until=dt.time(15, 9)):
             for h in hv:
                 px = q.get(h['code'], {}).get('price')
                 if px and px <= h['stop']:
-                    k = k or kis(); r = send(k, 'sell', h['code'], h['qty'], f'VCP 손절 {px:,.0f} ≤ {h["stop"]:,.0f}', sig_px=h['stop'], exp_px=px, sleeve='vcp')
+                    k = k or kis(); held = {x['code']: x['qty'] for x in k.balance()['holdings']}
+                    qty = min(h['qty'], held.get(h['code'], 0))       # 실제 보유만큼만 (일부 체결·직접 매도 시 헛주문 반복 방지)
+                    if qty <= 0:
+                        log('⚠ 계좌에 없는 VCP 보유 → 장부에서 삭제', h['code']); st['vcp'] = [x for x in st['vcp'] if x['code'] != h['code']]; save_state(st); continue
+                    r = send(k, 'sell', h['code'], qty, f'VCP 손절 {px:,.0f} ≤ {h["stop"]:,.0f}', sig_px=h['stop'], exp_px=px, sleeve='vcp')
                     if r and r['ok']: st['vcp'] = [x for x in st['vcp'] if x['code'] != h['code']]; save_state(st)
         check_minute_recorder()
         time.sleep(60)
