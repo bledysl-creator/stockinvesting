@@ -205,8 +205,13 @@ def equity(k, st):
     if mb or net_cash:                                      # 직접 매매 손익(평가액 − 쓴 현금)만 빼서 V6 고점·중단선이 섞이지 않게
         px = {h['code']: h['price'] for h in b.get('holdings', [])}
         e -= sum(q * px.get(c, 0) for c, q in mb.items()) - net_cash
-    st['peak'] = max(st.get('peak') or e, e); dd = e / st['peak'] - 1
-    if dd <= HALT_DD and not st.get('halt'): st['halt'] = True; log(f'⚠ 중단선 도달: 고점 대비 {dd:.1%} → 신규 매수 중단')
+    # 고점·중단선은 두 번 연속 관측된 값으로만 움직인다: 모의 서버가 장 마감 뒤 이미 들어온 매도 대금을 '전날 매도분'으로 한 번 더 잡아
+    # 총평가가 일시적으로 부풀었음 (2026-12-28 17시, +366,417원). 한 번 튄 값이 고점을 영구히 올리거나 중단선을 잘못 거는 것을 막음 (판단은 최대 반나절 늦어짐)
+    prev = st.get('eq_last'); st['eq_last'] = e
+    up = min(e, prev) if prev else e; dn = max(e, prev) if prev else e
+    st['peak'] = max(st.get('peak') or up, up); dd = e / st['peak'] - 1
+    if dn / st['peak'] - 1 <= HALT_DD and not st.get('halt'): st['halt'] = True; log(f'⚠ 중단선 도달: 고점 대비 {dd:.1%} (두 번 연속) → 신규 매수 중단')
+    elif dd <= HALT_DD and not st.get('halt'): log(f'⚠ 고점 대비 {dd:.1%} — 한 번만 관측, 다음 관측에서도 같으면 중단')
     return e, b, dd
 
 def send(k, side, code, qty, why, sig_px=None, exp_px=None, sleeve=''):

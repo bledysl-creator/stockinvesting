@@ -66,11 +66,21 @@ class KIS:
             except Exception:
                 pass
         if self._tok and not force: return self._tok
-        r = self.s.post(self.base + '/oauth2/tokenP', json={'grant_type': 'client_credentials', 'appkey': self.key, 'appsecret': self.secret}, timeout=15)
-        j = r.json()
-        if 'access_token' not in j: raise KISError(f'토큰 발급 실패: {j.get("error_description") or j}')
+        for attempt in range(4):
+            try:
+                j = self.s.post(self.base + '/oauth2/tokenP', json={'grant_type': 'client_credentials', 'appkey': self.key, 'appsecret': self.secret}, timeout=15).json()
+            except (requests.RequestException, ValueError) as e: j = {'error_description': repr(e)[:200]}
+            if 'access_token' in j: break
+            # 발급은 1분에 1번(EGW00133): 다른 프로세스(데몬·따라잡기 갱신·수급 수집)가 방금 받았을 수 있음 → 캐시를 다시 읽고, 없으면 기다렸다 재시도 (2026-12-28 점검)
+            time.sleep(3 if attempt == 0 else 62)
+            try:
+                c = json.load(open(p, encoding='utf-8'))
+                if c.get('key_tail') == self.key[-6:] and c['exp'] > time.time() + 600 and (force is False or c['token'] != self._tok): self._tok = c['token']; return self._tok
+            except Exception: pass
+        else: raise KISError(f'토큰 발급 실패: {j.get("error_description") or j}')
         self._tok = j['access_token']
-        json.dump({'token': self._tok, 'exp': time.time() + int(j.get('expires_in', 86400)), 'key_tail': self.key[-6:]}, open(p, 'w', encoding='utf-8'))
+        with open(p + '.tmp', 'w', encoding='utf-8') as f: json.dump({'token': self._tok, 'exp': time.time() + int(j.get('expires_in', 86400)), 'key_tail': self.key[-6:]}, f)
+        os.replace(p + '.tmp', p)                             # 원자적 교체: 다른 프로세스가 반쯤 쓴 파일을 읽지 않게
         return self._tok
 
     def _h(self, tr_id):
