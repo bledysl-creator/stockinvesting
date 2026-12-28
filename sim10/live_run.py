@@ -450,9 +450,8 @@ def late_reconcile():
     """절전 등으로 지난 장날 16:10 마감 대조를 놓친 경우: 그날 매수분을 지금 잔고로 대조 (장 시작 매도 전에 호출해야 잔고가 전날 종가 그대로).
     체결 확인 안 된 매수는 장부에서 빠진다 → 없는 주식을 계속 팔려는 '유령 보유' 방지 (2026-12-28 점검)"""
     st = load_state(); today = str(now().date())
-    days = sorted({h['entry_date'] for sl in ('v5', 'vcp', 'v5l', 'n52') for h in st.get(sl, [])
-                   if h.get('entry_date', today) < today and 'entry_px' not in h
-                   and not os.path.exists(os.path.join(LIVE, f"report_{h['entry_date'].replace('-', '')}.md"))})
+    days = sorted({h['entry_date'] for sl in ('v5', 'vcp', 'v5l', 'n52') for h in st.get(sl, [])     # 대조가 끝난 매수는 모두 entry_px가 있거나 빠짐 → 없는 지난 매수 = 대조 누락
+                   if h.get('entry_date', today) < today and 'entry_px' not in h})          # (절전으로 마감을 놓친 날 + 12/22처럼 마감은 돌았지만 KIS 장애로 대조만 실패한 날)
     if not days or DRY: return
     k = kis()
     for d in days:
