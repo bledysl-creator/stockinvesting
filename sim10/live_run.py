@@ -220,11 +220,14 @@ def cmd_open():
     todo = [('v5', h) for h in st['v5']] + [('v5l', h) for h in st.get('v5l', [])]
     if not todo: log('v5·V5L 보유 없음 → 시가 매도 없음'); n52_open(); return
     k = kis(); held = {h['code']: h['qty'] for h in k.balance()['holdings']}
+    gone = [(sl, h) for sl, h in todo if held.get(h['code'], 0) <= 0]       # 계좌에 없는 보유 → 팔 수 없으니 장부에서 뺀다 (10시까지 헛주문 반복 방지)
+    if gone: log('⚠ 계좌에 없는 v5·V5L 보유 → 장부에서 삭제', [(sl, h['code']) for sl, h in gone])
+    todo = [x for x in todo if x not in gone]
     pending = list(todo)
     for attempt in range(200):
         left = []
         for sl, h in pending:
-            qty = min(h['qty'], held.get(h['code'], h['qty']))
+            qty = min(h['qty'], held[h['code']])
             r = send(k, 'sell', h['code'], qty, f'{sl} 다음 날 시가 청산', sleeve=sl)
             if not (r and r['ok']): left.append((sl, h))
         pending = left
@@ -344,14 +347,15 @@ def cmd_preclose():
     if now().time() > dt.time(15, 29) or now().date() != day:  # 절전 등으로 장 마감 뒤에 깨어남 → 끝난 장에 주문하지 않음
         log('⚠ 종가 동시호가 시간 지남 → 오늘 종가 주문 건너뜀', now()); return
     held = {h['code']: h['qty'] for h in k.balance()['holdings']}
-    for x in sig['vcp_exit']:
-        h = next((h for h in st['vcp'] if h['code'] == x['code']), None)
-        if h and send(k, 'sell', h['code'], min(h['qty'], held.get(h['code'], h['qty'])), 'VCP ' + x['why'], sig_px=x.get('close'), sleeve='vcp')['ok']:
-            st['vcp'] = [y for y in st['vcp'] if y['code'] != h['code']]
-    for x in sig.get('n52_exit', []):
-        h = next((h for h in st.get('n52', []) if h['code'] == x['code']), None)
-        if h and send(k, 'sell', h['code'], min(h['qty'], held.get(h['code'], h['qty'])), 'N52 ' + x['why'], sig_px=x.get('close'), sleeve='n52')['ok']:
-            st['n52'] = [y for y in st['n52'] if y['code'] != h['code']]
+    for sl, exits in (('vcp', sig['vcp_exit']), ('n52', sig.get('n52_exit', []))):
+        for x in exits:
+            h = next((h for h in st.get(sl, []) if h['code'] == x['code']), None)
+            if not h: continue
+            qty = min(h['qty'], held.get(h['code'], 0))
+            if qty <= 0:                                    # 장부엔 있는데 계좌엔 없음(직접 매도·미체결) → 주문 없이 장부에서 삭제 (예전엔 None['ok'] 오류로 종가 매수 전체가 멈췄음)
+                log('⚠ 계좌에 없는 V6 보유 → 장부에서 삭제', sl, h['code']); st[sl] = [y for y in st[sl] if y['code'] != h['code']]; continue
+            r = send(k, 'sell', h['code'], qty, sl.upper() + ' ' + x['why'], sig_px=x.get('close'), sleeve=sl)
+            if r and r['ok']: st[sl] = [y for y in st[sl] if y['code'] != h['code']]
     save_state(st)
     if st.get('halt'): log('중단선 상태 → 신규 매수 없음'); return
     plans = [('v5', x, W_V5 * e / V5_K) for x in sig['v5_buy'][:V5_K - len(st['v5'])]]
