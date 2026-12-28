@@ -101,6 +101,9 @@ def snapshot_livebar():
     lb['KOSPI'] = dict(Open=iq['KOSPI']['open'], High=iq['KOSPI']['high'], Low=iq['KOSPI']['low'], Close=iq['KOSPI']['price'], Volume=kv)
     lb['_KOSDAQ'] = dict(Open=iq['KOSDAQ']['open'], High=iq['KOSDAQ']['high'], Low=iq['KOSDAQ']['low'], Close=iq['KOSDAQ']['price'], Volume=qv)
     p = os.path.join(LIVE, f'livebar_{now():%Y%m%d_%H%M}.pkl'); pd.to_pickle(lb, p)
+    cov = (len(lb) - 3) / max(len(src), 1)                  # 시세를 일부만 받으면 일부 종목만으로 후보를 고르게 됨 → 그날 종가 판단 중단 (안전한 쪽 실패, 2026-12-28 점검)
+    if cov < 0.8 or not iq['KOSPI']['price'] > 0:
+        raise RuntimeError(f'스냅숏 부족: {len(lb) - 3}/{len(src)}종목 ({cov:.0%}) · 코스피 {iq["KOSPI"]["price"]} → 오늘 종가 판단 중단')
     log(f'스냅숏 {len(lb) - 3}종목 · 코스피 {iq["KOSPI"]["price"]:,.2f} · 코스닥 {iq["KOSDAQ"]["price"]:,.2f}')
     return p, q
 
@@ -337,6 +340,8 @@ def cmd_watch(until=dt.time(15, 9)):
 def cmd_preclose():
     st = load_state(); k = kis(); day = now().date()
     wait_until(15, 10)
+    if not wait_catchup(dt.time(15, 19), '15:10 판단'):          # 자료 파일을 쓰는 중이거나 어제 봉이 아직 없음 → 오늘 종가 판단 중단
+        log('⚠ 데이터 따라잡기 갱신이 안 끝남 → 오늘 종가 판단 중단'); return
     lbp, q = snapshot_livebar()
     sig = run_signal(str(now().date()), lbp, hold_in(st))
     try: shadow_record(sig, '15:10', q)
@@ -430,6 +435,26 @@ def late_reconcile():
         except Exception as ex: log('늦은 대조 실패', d, ex)
     save_state(st)
 
+CATCHUP = {}
+def catchup_update():
+    """지난 장날 데이터 갱신(16:10 마감 작업)을 놓쳤으면 지금 백그라운드로 갱신. live_update는 15:40 전 실행이면 어제까지만 붙여 미완성 봉이 없다.
+    없으면 15:10 신호가 하루 빠진 자료에 오늘 봉을 붙여 계산됨 (2026-12-28 점검). 직전 평일이 휴장이었으면 헛갱신 한 번 (해 없음)."""
+    pd_ = now().date() - dt.timedelta(days=1)
+    while pd_.weekday() >= 5: pd_ -= dt.timedelta(days=1)
+    if os.path.exists(os.path.join(LIVE, f'report_{pd_:%Y%m%d}.md')): return
+    last = pd.read_pickle(os.path.join(HERE, 'prices10.pkl'))['KOSPI'].index[-1].date()
+    if last >= pd_: return
+    log('⚠ 지난 장날 데이터 갱신 누락 → 백그라운드 갱신 시작', pd_, '· 데이터 마지막', last)
+    CATCHUP['p'] = subprocess.Popen([sys.executable, os.path.join(HERE, 'live_update.py')], cwd=HERE, stdout=open(os.path.join(LIVE, 'catchup_update.log'), 'a', encoding='utf-8'), stderr=subprocess.STDOUT)
+
+def wait_catchup(until, why):
+    """따라잡기 갱신이 돌고 있으면 until까지 기다림. 끝나면 True, 아직이면 False"""
+    p = CATCHUP.get('p')
+    if not p or p.poll() is not None: return True
+    log('데이터 따라잡기 갱신 진행 중 → 기다림', why)
+    while p.poll() is None and now().time() < until: time.sleep(20)
+    return p.poll() is not None
+
 def cmd_eod():
     st = load_state(); today = now().strftime('%Y%m%d'); k = None
     try:
@@ -442,6 +467,7 @@ def cmd_eod():
     except Exception as ex:
         log('체결 대조 실패', ex); e, dd = None, None
     save_state(st)
+    wait_catchup(dt.time(23, 0), '마감 갱신')                        # 같은 자료 파일에 두 갱신이 동시에 쓰지 않게
     r = subprocess.run([sys.executable, os.path.join(HERE, 'live_update.py')], cwd=HERE, capture_output=True, text=True, encoding='utf-8'); log(r.stdout.strip().splitlines()[-1] if r.stdout else r.stderr[-300:])
     sig = cmd_plan()
     try:
@@ -495,6 +521,8 @@ def cmd_daemon():
             if not is_trading_day(): log('휴장일'); wait_until(23, 59); time.sleep(120); continue
         try: late_reconcile()
         except Exception as e: log('늦은 대조 오류', e)
+        try: catchup_update()
+        except Exception as e: log('따라잡기 갱신 오류', e)
         if now().time() < dt.time(15, 30):
             try: start_minute_recorder()
             except Exception as e: log('1분봉 수집 시작 오류', e)
