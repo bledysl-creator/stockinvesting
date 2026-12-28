@@ -474,12 +474,13 @@ def backup_data(keep=5):
     for x in days[:-keep]: shutil.rmtree(os.path.join(root, x), ignore_errors=True)
     return d
 
+FIXED_CLOSED = {(1, 1), (3, 1), (5, 1), (5, 5), (6, 6), (8, 15), (10, 3), (10, 9), (12, 25), (12, 31)}   # 날짜가 고정된 KRX 휴장일 (설·추석·대체휴일은 해마다 달라 제외 → 그날 뒤엔 헛갱신 한 번)
 CATCHUP = {}
 def catchup_update():
     """지난 장날 데이터 갱신(16:10 마감 작업)을 놓쳤으면 지금 백그라운드로 갱신. live_update는 15:40 전 실행이면 어제까지만 붙여 미완성 봉이 없다.
     없으면 15:10 신호가 하루 빠진 자료에 오늘 봉을 붙여 계산됨 (2026-12-28 점검). 직전 평일이 휴장이었으면 헛갱신 한 번 (해 없음)."""
     pd_ = now().date() - dt.timedelta(days=1)
-    while pd_.weekday() >= 5: pd_ -= dt.timedelta(days=1)
+    while pd_.weekday() >= 5 or (pd_.month, pd_.day) in FIXED_CLOSED: pd_ -= dt.timedelta(days=1)
     if os.path.exists(os.path.join(LIVE, f'report_{pd_:%Y%m%d}.md')): return
     last = pd.read_pickle(os.path.join(HERE, 'prices10.pkl'))['KOSPI'].index[-1].date()
     if last >= pd_: return
