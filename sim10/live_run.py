@@ -80,7 +80,20 @@ def index_quotes(sess=None):
     return {d['itemCode']: dict(price=_num(d.get('closePriceRaw')), open=_num(d.get('openPriceRaw')), high=_num(d.get('highPriceRaw')), low=_num(d.get('lowPriceRaw')),
                                 status=d.get('marketStatus'), traded=d.get('localTradedAt', '')[:10]) for d in ds}
 
+LATE_OPEN_EXTRA = set()      # 10:00 개장하는 다른 날(수능일 등)을 'YYYY-MM-DD'로 추가. 수능일은 마감도 16:30으로 밀려 15:10·16:10 일정이 안 맞음 → 그날은 수동 점검
+def late_open_day(d=None):
+    """KRX 새해 첫 거래일은 10:00 개장. 1/2는 공휴일이 아니므로 '1/2 이후 첫 평일'이 첫 거래일 (2026-12-28 점검: 네이버 지수 날짜가
+    10시 전엔 지난해로 남아 하루 전체를 휴장일로 건너뛸 위험)"""
+    d = d or now().date()
+    if d.isoformat() in LATE_OPEN_EXTRA: return True
+    if d.month != 1 or d.day < 2 or d.weekday() >= 5: return False
+    return all(dt.date(d.year, 1, x).weekday() >= 5 for x in range(2, d.day))
+def oshift(h, m):
+    """장 시작 관련 시각: 늦게 여는 날은 1시간 뒤로"""
+    return dt.time(h + 1, m) if late_open_day() else dt.time(h, m)
+
 def is_trading_day():
+    if late_open_day(): return True
     try:
         q = index_quotes()['KOSPI']; return q['traded'] == str(now().date())
     except Exception as e:
@@ -231,14 +244,14 @@ def cmd_open():
     if gone: log('⚠ 계좌에 없는 v5·V5L 보유 → 장부에서 삭제', [(sl, h['code']) for sl, h in gone])
     todo = [x for x in todo if x not in gone]
     pending = list(todo)
-    for attempt in range(200):
+    for attempt in range(1000):                         # 횟수가 아니라 시각(oshift(10,0))으로 멈춤 (예전 200회 × 20초는 09:47에 끝나 '10시까지'가 아니었음)
         left = []
         for sl, h in pending:
             qty = min(h['qty'], held[h['code']])
             r = send(k, 'sell', h['code'], qty, f'{sl} 다음 날 시가 청산', sleeve=sl)
             if not (r and r['ok']): left.append((sl, h))
         pending = left
-        if not pending or now().time() > dt.time(10, 0): break
+        if not pending or now().time() > oshift(10, 0): break
         time.sleep(20)          # 모의투자가 장 시작 전 주문을 거부하면 09:00 이후 재시도. 반대 논리 R10: v5는 늦게라도 반드시 판다 (다음 날 종가까지 들면 수익 소멸)
     for sl in ('v5', 'v5l'): st[sl] = [h for h in st.get(sl, []) if (sl, h) in pending]
     save_state(st)
@@ -250,7 +263,7 @@ def n52_open(k=None):
     st = load_state(); plan = st.get('n52_plan') or {}
     items = plan.get('items', [])
     if not items: log('N52 매수 계획 없음'); return
-    if now().time() > dt.time(9, 5):                       # 늦게 깨어남(절전 등) → 시가가 아닌 값에 사게 되므로 백테스트와 다름 → 건너뜀
+    if now().time() > oshift(9, 5):                        # 늦게 깨어남(절전 등) → 시가가 아닌 값에 사게 되므로 백테스트와 다름 → 건너뜀
         log('⚠ N52 시가 매수 시간 지남 → 오늘 건너뜀', [x['code'] for x in items]); st['n52_plan'] = {}; save_state(st); return
     if plan.get('date', '') >= str(now().date()) or (now() - pd.Timestamp(plan['date'])).days > 5:
         log('N52 계획 날짜 이상 → 건너뜀', plan.get('date')); st['n52_plan'] = {}; save_state(st); return
@@ -259,7 +272,7 @@ def n52_open(k=None):
     have = {h['code'] for sl in ('n52', 'vcp') for h in st.get(sl, [])}
     todo = [x for x in items if x['code'] not in have][:N52_K - len(st.get('n52', []))]
     log('N52 시가 매수 계획', [x['code'] + ' ' + x.get('name', '') for x in todo])
-    for attempt in range(60):
+    for attempt in range(1000):                         # 시각(oshift(9,30))으로 멈춤 (예전 60회 × 20초는 약 09:00에 끝나 '09:30까지'가 아니었음)
         left = []
         for x in todo:
             c = x['code']; sp = x['close']
@@ -277,7 +290,7 @@ def n52_open(k=None):
                 st.setdefault('n52', []).append(dict(code=c, name=x.get('name', ''), qty=qty, entry_date=str(now().date()), sig_px=sp, exp_px=exp, odno=r.get('odno'))); save_state(st)
             else: left.append(x)
         todo = left
-        if not todo or now().time() > dt.time(9, 30): break
+        if not todo or now().time() > oshift(9, 30): break
         time.sleep(20)          # 모의투자가 장 시작 전 주문을 거부하면 09:00 이후 재시도 (09:30까지)
     if todo: log('⚠ N52 매수 실패', [x['code'] for x in todo])
     st['n52_plan'] = {}; save_state(st)
@@ -550,7 +563,7 @@ def cmd_daemon():
             try: start_minute_recorder()
             except Exception as e: log('1분봉 수집 시작 오류', e)
         if now().time() < dt.time(15, 15):                      # 09:05 뒤에 깨어나도 v5·V5L은 늦게라도 판다 (N52 시가 매수는 n52_open이 09:05 뒤면 건너뜀)
-            if now().time() > dt.time(9, 5): log('⚠ 장 시작 작업 늦게 실행 (절전 등)', now().strftime('%H:%M'))
+            if now().time() > oshift(9, 5): log('⚠ 장 시작 작업 늦게 실행 (절전 등)', now().strftime('%H:%M'))
             try: cmd_open()
             except Exception as e: log('open 오류', e)
         if now().time() < dt.time(15, 9) and now().date() == day:
