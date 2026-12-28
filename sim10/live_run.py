@@ -443,6 +443,19 @@ def late_reconcile():
         except Exception as ex: log('늦은 대조 실패', d, ex)
     save_state(st)
 
+BACKUP_FILES = ('prices10.pkl', 'pricesKSX.pkl', 'pricesKQ.pkl', 'kis_flow.pkl', 'kis_prog.pkl')
+def backup_data(keep=5):
+    """마감 갱신 직전 가격 DB·수급 누적 파일을 live/backup/YYYYMMDD 로 복사, 최근 keep일만 남김 (약 160MB/일).
+    git 제외 파일이라 다른 사본이 없음 → 깨지거나 잘못 갱신되면 여기서 되살림 (2026-12-28 점검)"""
+    import shutil
+    root = os.path.join(LIVE, 'backup'); d = os.path.join(root, f'{now():%Y%m%d}'); os.makedirs(d, exist_ok=True)
+    for f in BACKUP_FILES:
+        src = os.path.join(HERE, f)
+        if os.path.exists(src): shutil.copy2(src, os.path.join(d, f))
+    days = sorted(x for x in os.listdir(root) if x.isdigit())
+    for x in days[:-keep]: shutil.rmtree(os.path.join(root, x), ignore_errors=True)
+    return d
+
 CATCHUP = {}
 def catchup_update():
     """지난 장날 데이터 갱신(16:10 마감 작업)을 놓쳤으면 지금 백그라운드로 갱신. live_update는 15:40 전 실행이면 어제까지만 붙여 미완성 봉이 없다.
@@ -476,6 +489,8 @@ def cmd_eod():
         log('체결 대조 실패', ex); e, dd = None, None
     save_state(st)
     wait_catchup(dt.time(23, 0), '마감 갱신')                        # 같은 자료 파일에 두 갱신이 동시에 쓰지 않게
+    try: backup_data()
+    except Exception as ex: log('자료 백업 실패', ex)
     r = subprocess.run([sys.executable, os.path.join(HERE, 'live_update.py')], cwd=HERE, capture_output=True, text=True, encoding='utf-8'); log(r.stdout.strip().splitlines()[-1] if r.stdout else r.stderr[-300:])
     sig = cmd_plan()
     try:
