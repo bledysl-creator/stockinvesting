@@ -21,7 +21,7 @@ import os, sys, json, time, math, subprocess, datetime as dt
 import numpy as np, pandas as pd, requests
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-from kis import KIS, KISError
+from kis import KIS, KISError, redact
 LIVE = os.path.join(HERE, 'live'); os.makedirs(LIVE, exist_ok=True)
 STATE = os.path.join(LIVE, 'state.json'); JOURNAL = os.path.join(LIVE, 'journal.csv'); LOG = os.path.join(LIVE, 'live.log')
 DRY = '--dry' in sys.argv
@@ -35,6 +35,8 @@ S = requests.Session(); S.headers['User-Agent'] = 'Mozilla/5.0'
 def now(): return dt.datetime.now()
 def log(*a):
     line = f'{now():%Y-%m-%d %H:%M:%S} ' + ' '.join(str(x) for x in a)
+    try: line = redact(line)                 # 예외 문자열의 계좌번호·쿼리 제거 (2026-12-30 감사 P0)
+    except Exception: pass
     print(line, flush=True); open(LOG, 'a', encoding='utf-8').write(line + '\n')
 
 def load_state():
@@ -175,7 +177,8 @@ def shadow_settle():
     for i, r in df.iterrows():
         if not isinstance(r.code, str) or not r.code: continue
         x = q.get(r.code)
-        if r.date == d and pd.isna(r.close) and x and x['traded'] == d: df.at[i, 'close'] = x['price']
+        if r.date == d and pd.isna(r.close):        # 오늘 종가: 16:10 갱신된 DB 정규장 종가 (실시간 시세는 16시 이후 시간외 가격이 섞임 — 12/29 한화솔루션 27,650 vs 27,200)
+            if r.code in px and pd.Timestamp(d) in px[r.code].index: df.at[i, 'close'] = float(px[r.code].loc[pd.Timestamp(d), 'Close'])
         elif r.date < d and pd.isna(r.exit_open):
             if pd.isna(r.close) and r.code in px and pd.Timestamp(r.date) in px[r.code].index:      # 종가 누락 → 데이터로 보충
                 df.at[i, 'close'] = r.close = float(px[r.code].loc[pd.Timestamp(r.date), 'Close'])

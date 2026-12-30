@@ -12,7 +12,7 @@
     k.daily('005930', '20260101', '20261204')
     k.balance()                  # 잔고
 """
-import os, json, time, datetime as dt
+import os, re, json, time, datetime as dt
 import requests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,6 +34,18 @@ def load_env(path=os.path.join(ROOT, '.env')):
 
 class KISError(Exception):
     pass
+
+
+_RX_Q = re.compile(r"(?<=[/A-Za-z0-9_.\-])\?[^\s'\"()]*")          # URL 쿼리 문자열 전체 (CANO·ODNO 등 계좌 식별자 포함)
+_RX_ID = re.compile(r"(?i)(CANO|ACNT_PRDT_CD|ODNO|appkey|appsecret|authorization)([\"']?\s*[:=]\s*[\"']?)[^&\s\"',}]+")
+_RX_BEARER = re.compile(r'(?i)Bearer\s+[A-Za-z0-9._\-]+')
+def redact(x):
+    """로그·예외 문자열에서 계좌번호·주문번호·키·토큰·URL 쿼리를 지운다 (.env 계좌번호 원문도 제거)"""
+    s = _RX_Q.sub('?<쿼리 생략>', str(x)); s = _RX_BEARER.sub('Bearer <가림>', s)
+    s = _RX_ID.sub(lambda m: m.group(1) + m.group(2) + '<가림>', s)
+    a = load_env().get('KIS_ACCOUNT', '').replace('-', '').replace(' ', '')
+    if len(a) >= 8: s = s.replace(a[:8], '<계좌>')
+    return s
 
 
 class KIS:
@@ -95,7 +107,7 @@ class KIS:
                 r = self.s.get(self.base + path, headers=self._h(tr_id), params=params, timeout=15); self._last = time.time(); j = r.json()
             except (requests.RequestException, ValueError) as e:
                 self._last = time.time()
-                if attempt >= 3: raise
+                if attempt >= 3: raise KISError(f'{tr_id} 연결 실패 ({type(e).__name__}): {redact(e)}') from None   # 원 예외에는 쿼리(계좌번호) 포함 URL이 들어 있음
                 time.sleep(2 + 2 * attempt); continue
             if j.get('msg_cd') not in ('EGW00201', 'EGW00215'): break   # 초당 거래건수 초과(API·원장) → 쉬었다가 재시도
             time.sleep(1.0 + attempt)
@@ -208,10 +220,10 @@ class KIS:
 
     def totals(self, day=None):
         """당일 주문·체결 합계 (모의투자는 주문별 목록이 비어 오고 합계만 옴)"""
-        d0 = day or dt.date.today().strftime('%Y%m%d'); tr = 'VTTC8001R' if self.mode == 'paper' else 'TTTC8001R'
+        d0 = day or dt.date.today().strftime('%Y%m%d'); tr = 'VTTC0081R' if self.mode == 'paper' else 'TTTC0081R'
         j = self._get('/uapi/domestic-stock/v1/trading/inquire-daily-ccld', tr,
                       {'CANO': self.cano, 'ACNT_PRDT_CD': self.prdt, 'INQR_STRT_DT': d0, 'INQR_END_DT': d0, 'SLL_BUY_DVSN_CD': '00', 'INQR_DVSN': '00',
-                       'PDNO': '', 'CCLD_DVSN': '00', 'ORD_GNO_BRNO': '', 'ODNO': '', 'INQR_DVSN_3': '00', 'INQR_DVSN_1': '', 'CTX_AREA_FK100': '', 'CTX_AREA_NK100': ''})
+                       'PDNO': '', 'CCLD_DVSN': '00', 'ORD_GNO_BRNO': '', 'ODNO': '', 'INQR_DVSN_3': '00', 'INQR_DVSN_1': '', 'CTX_AREA_FK100': '', 'CTX_AREA_NK100': '', 'EXCG_ID_DVSN_CD': 'KRX'})
         o = j.get('output2') or {}; o = o[0] if isinstance(o, list) and o else o
         f = lambda k: float(o.get(k) or 0)
         return dict(ord_qty=f('tot_ord_qty'), ccld_qty=f('tot_ccld_qty'), ccld_amt=f('tot_ccld_amt'))
@@ -244,10 +256,10 @@ class KIS:
     def fills(self, start=None, end=None):
         """일별 주문·체결 (최근 3개월)"""
         d0 = start or dt.date.today().strftime('%Y%m%d'); d1 = end or d0
-        tr = 'VTTC8001R' if self.mode == 'paper' else 'TTTC8001R'
+        tr = 'VTTC0081R' if self.mode == 'paper' else 'TTTC0081R'
         j = self._get('/uapi/domestic-stock/v1/trading/inquire-daily-ccld', tr,
                       {'CANO': self.cano, 'ACNT_PRDT_CD': self.prdt, 'INQR_STRT_DT': d0, 'INQR_END_DT': d1, 'SLL_BUY_DVSN_CD': '00', 'INQR_DVSN': '00',
-                       'PDNO': '', 'CCLD_DVSN': '00', 'ORD_GNO_BRNO': '', 'ODNO': '', 'INQR_DVSN_3': '00', 'INQR_DVSN_1': '', 'CTX_AREA_FK100': '', 'CTX_AREA_NK100': ''})
+                       'PDNO': '', 'CCLD_DVSN': '00', 'ORD_GNO_BRNO': '', 'ODNO': '', 'INQR_DVSN_3': '00', 'INQR_DVSN_1': '', 'CTX_AREA_FK100': '', 'CTX_AREA_NK100': '', 'EXCG_ID_DVSN_CD': 'KRX'})
         return [dict(date=x.get('ord_dt'), time=x.get('ord_tmd'), odno=x.get('odno'), side='sell' if x.get('sll_buy_dvsn_cd') == '01' else 'buy',
                      code=x.get('pdno'), name=x.get('prdt_name'), qty=int(float(x.get('ord_qty') or 0)), filled=int(float(x.get('tot_ccld_qty') or 0)),
                      avg=float(x.get('avg_prvs') or 0), amount=float(x.get('tot_ccld_amt') or 0)) for x in j.get('output1', [])]
